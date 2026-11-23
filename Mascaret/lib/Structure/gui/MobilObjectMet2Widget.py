@@ -253,6 +253,11 @@ class ClassMobilObjectMet2Widget(QWidget):
         :return: None
         """
         self.d_var["ZINITREG"]["vdef"] = self.lvls[idx]
+        # Limit ZMAXFG to ZmaxSection0 when direction is "U" (idx == 1)
+        if idx == 1:
+            self.ui.sb_stop_elev.setMaximum(self.lvls[1])
+        else:
+            self.ui.sb_stop_elev.setMaximum(1e10)
         if not self.ui.cc_init_lvl.isChecked():
             self.ui.cc_init_lvl.setChecked(True)
             self.ui.cc_init_lvl.setChecked(False)
