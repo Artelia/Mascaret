@@ -461,7 +461,7 @@ class ClassMethRegul:
             param["level"] = param["level0"]
             param["ZmaxSection"] = min(param["ZINITREG"], param["ZmaxSection0"])
             param["CSection"] = param["width0"] * min((param["ZmaxSection"] - param["level"]), 0)
-            param["ZLIMITGATE"] = max(param["ZMAXFG"], param["level0"])
+            param["ZLIMITGATE"] = min(max(param["ZMAXFG"], param["level0"]), param["ZmaxSection0"])
         else:
             self.add_info(f"[WARNING] Non-consistency type floodgate with the moving part {id_lk}.")
 
