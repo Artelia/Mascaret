@@ -28,7 +28,7 @@ class ClassUpdate700:
         self.cht = check_tab
 
     def update700(self):
-        self.mgis.add_info("*** Update 7.0.0  ***")
+        # self.mgis.add_info("*** Update 7.0.0  ***")
         tabs = self.mdb.list_tables(self.mdb.SCHEMA)
         lst_add_tab = [
             "assim_config",

@@ -1,0 +1,38 @@
+# Configuration Ruff - plugin QGIS (PEP 8 + docstrings NumPy)
+line-length = 88            # PEP 8 strict = 79 ; 88 = valeur usuelle Black/Ruff
+target-version = "py312"    # Python embarqué QGIS 3.40
+extend-exclude = [
+    "resources.py", "resources_rc.py",   # fichiers générés pyrcc
+    "*_ui.py", "ui_*.py",                # fichiers générés pyuic
+    "i18n", "help", ".venv",
+]
+
+[lint]
+select = [
+    "E", "W",   # pycodestyle (PEP 8)
+    "F",        # pyflakes
+    "I",        # tri des imports
+    "N",        # nommage PEP 8
+    "D",        # docstrings (pydocstyle)
+    "UP",       # modernisation syntaxe
+    "B",        # bugbear (bugs probables)
+]
+
+[lint.pydocstyle]
+convention = "numpy"
+
+[lint.pep8-naming]
+# Méthodes Qt/QGIS surchargées : ne jamais les renommer
+extend-ignore-names = [
+    "initGui", "unload", "classFactory", "setupUi", "retranslateUi",
+    "closeEvent", "showEvent", "paintEvent", "keyPressEvent",
+    "mousePressEvent", "resizeEvent", "createAlgorithm", "initAlgorithm",
+    "processAlgorithm", "shortHelpString", "displayName", "groupId",
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["D"]
+
+[format]
+quote-style = "double"
+docstring-code-format = true
