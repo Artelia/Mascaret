@@ -745,6 +745,14 @@ class GraphProfil(GraphCommon):
         """Save les modification du à la translation de la topo"""
         for nom, t in self.topo.items():
             for x, z, gid, ordre in zip(t["x"], t["z"], t["gid"], t["ordre"]):
+                # Convert numpy types to native Python types for database compatibility
+                if hasattr(x, 'item'):
+                    x = x.item()
+                if hasattr(z, 'item'):
+                    z = z.item()
+                if hasattr(ordre, 'item'):
+                    ordre = ordre.item()
+                
                 for f in self.coucheProfils.getFeatures():
                     if f["name"] == self.nom:
                         if x < 0:
