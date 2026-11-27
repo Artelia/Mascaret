@@ -28,9 +28,8 @@ import numpy as np
 import psycopg2
 import psycopg2.extras
 from psycopg2 import sql as pgsql
-from qgis.core import QgsDataSourceUri
+from qgis.core import Qgis, QgsDataSourceUri
 from qgis.core import QgsVectorLayer, QgsProject
-from qgis.gui import QgsMessageBar
 
 from . import MasObject as Maso
 from .Check_tab import CheckTab
@@ -96,16 +95,19 @@ class ClassMasDatabase(object):
         """
         msg = "None"
         try:
-            conn_params = "dbname={0} host={1} port={2} user={3} password={4}".format(
-                self.dbname, self.host, self.port, self.USER, self.password
+            self.con = psycopg2.connect(
+                dbname=self.dbname,
+                host=self.host,
+                port=self.port,
+                user=self.USER,
+                password=self.password,
             )
-            self.con = psycopg2.connect(conn_params)
             msg = "Connection established."
         except (psycopg2.OperationalError, UnicodeDecodeError):
             self.mgis.iface.messageBar().pushMessage(
                 "Error",
                 "Can't connect to PostGIS database. Check connection details!",
-                level=QgsMessageBar.CRITICAL,
+                level=Qgis.Critical,
                 duration=10,
             )
             msg = 'Error: Can\'t connect to PostGIS database "{}".'.format(self.dbname)
