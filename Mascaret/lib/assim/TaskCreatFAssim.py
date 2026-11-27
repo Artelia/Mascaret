@@ -31,7 +31,7 @@ import time
 from qgis.core import Qgis, QgsMessageLog, QgsTask
 from qgis.PyQt.QtCore import pyqtSignal, QObject
 from ..python_exec import resolve_python_executable
-from ..subprocess_utils import run_cancellable
+from ..process_utils import run_cancellable
 
 
 MESSAGE_CATEGORY = "TaskCreatFAssim"
