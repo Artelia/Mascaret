@@ -101,7 +101,7 @@ class ClassMasDatabase(object):
             )
             self.con = psycopg2.connect(conn_params)
             msg = "Connection established."
-        except psycopg2.OperationalError:
+        except (psycopg2.OperationalError, UnicodeDecodeError):
             self.mgis.iface.messageBar().pushMessage(
                 "Error",
                 "Can't connect to PostGIS database. Check connection details!",
@@ -110,9 +110,8 @@ class ClassMasDatabase(object):
             )
             msg = 'Error: Can\'t connect to PostGIS database "{}".'.format(self.dbname)
 
-        finally:
-            self.mgis.add_info(msg)
-            return msg
+        self.mgis.add_info(msg)
+        return msg
 
     def disconnect_pg(self):
         """
@@ -220,21 +219,19 @@ class ClassMasDatabase(object):
                     'There is no opened connection! Use "connect_pg" method before running query.'
                 )
         except Exception as e:
-            self.con.rollback()
+            if self.con and not self.con.closed:
+                self.con.rollback()
             if be_quiet is False:
                 txt = "{}".format(repr(e))
                 self.mgis.add_info(txt)
             else:
                 pass
             err = True
-        finally:
-            # description pb voir ou utilisé
-            if not fetch:
-                return err
-            if namvar:
-                return result, descr
-            else:
-                return result
+        if not fetch:
+            return err
+        if namvar:
+            return result, descr
+        return result
 
     @staticmethod
     def result_iter(cursor, arraysize):
