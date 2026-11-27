@@ -87,10 +87,13 @@ from .lib.model.ClassMascaret import ClassMascaret
 from .lib.model.ClassInitializeModel import ClassInitializeModel
 from .lib.model.Fct_model_file import compress_run_file
 from .lib.model.ClassDictRun import ClassDictRun
+from .lib.model.TaskMascaret import TaskMascaret
 from .lib.scores.ClassScoresDialog import ClassScoresDialog
 from .ui.custom_control import ClassWarningBox, exec_dialog
 
 from .lib.assim.ClassAssimilationDialog import ClassAssimilationDialog
+from .lib.assim.TaskBLUE import TaskBLUE
+from .lib.assim.TaskCreatFAssim import TaskCreatFAssim
 from .lib.ClassLisDialog import ClassLisDialog
 
 QT_VERSION = [int(v) for v in qVersion().split(".")][0]
@@ -468,7 +471,35 @@ class MascPlugDialog(QMainWindow):
         else:
             self.DEBUG = False
 
+    def _running_tasks(self):
+        """Return the plugin tasks that are still running.
+
+        Returns
+        -------
+        list of QgsTask
+            Active tasks launched by the plugin.
+        """
+        own_types = (TaskMascaret, TaskBLUE, TaskCreatFAssim, CloneTask)
+        own_refs = [
+            t for t in (self.task_mas, self.task_exp, self.task_imp) if t is not None
+        ]
+        return [
+            task
+            for task in QgsApplication.taskManager().activeTasks()
+            if isinstance(task, own_types) or any(task is ref for ref in own_refs)
+        ]
+
     def closeEvent(self, e):
+        # Worker threads still use this window and its database connection
+        if self._running_tasks():
+            self.box.info(
+                "Mascaret tasks are still running.\n"
+                "Cancel them before closing the window.",
+                title="Warning",
+            )
+            e.ignore()
+            return
+
         # save the window state
         settings = QSettings()
         settings.setValue("/MasPlug/mainWindow/windowState", self.saveState())
@@ -481,6 +512,9 @@ class MascPlugDialog(QMainWindow):
 
         if self.dockwidgetAssim is not None:
             self.dockwidgetAssim.close()
+
+        if self.mdb:
+            self.mdb.disconnect_pg()
 
         QMainWindow.closeEvent(self, e)
 
