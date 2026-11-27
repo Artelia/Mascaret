@@ -40,6 +40,7 @@ from .ClassGetResults import ClassGetResults
 from .ClassBCWriter import ClassBCWriter
 from ..assim.ClassStorageDB import ClassStorageDB
 from ..python_exec import resolve_python_executable
+from ..subprocess_utils import run_cancellable
 
 MESSAGE_CATEGORY = "TaskMascaret"
 
@@ -387,8 +388,9 @@ class TaskMascaret(QgsTask):
                 api_dir = os.path.join(script_dir, "..", "api")
                 py_exec = resolve_python_executable()
                 run_kwargs = self.creat_kwargs(api_dir)
-                process = subprocess.run(
+                process = run_cancellable(
                     [py_exec, "ClassAPIMascaret.py", param_file],
+                    self.isCanceled,
                     **run_kwargs,
                 )
             else:
@@ -412,8 +414,9 @@ class TaskMascaret(QgsTask):
                 shutil.copy2(source_file, params.get("RUN_REP"))
                 run_rep = params.get("RUN_REP")
                 executable = os.path.join(run_rep, soft)
-                process = subprocess.run(
+                process = run_cancellable(
                     [executable],
+                    self.isCanceled,
                     cwd=run_rep,
                     text=True,  # stdout/stderr as str
                     check=True,  # raise exception if return code != 0

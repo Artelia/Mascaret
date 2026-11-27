@@ -31,6 +31,7 @@ import shutil
 from qgis.core import Qgis, QgsMessageLog, QgsTask
 from qgis.PyQt.QtCore import pyqtSignal, QObject
 from ..python_exec import resolve_python_executable
+from ..subprocess_utils import run_cancellable
 
 
 MESSAGE_CATEGORY = "TaskBlue"
@@ -177,8 +178,9 @@ class TaskBLUE(QgsTask):
             script_dir = os.path.dirname(os.path.abspath(__file__))
             py_exec = resolve_python_executable()
             run_kwargs = self.creat_kwargs(script_dir)
-            process = subprocess.run(
+            process = run_cancellable(
                 [py_exec, "ClassBLUE.py", path_scen, self.ctrl_type, str(int(self.debug))],
+                self.isCanceled,
                 **run_kwargs,
             )
             results.update(
