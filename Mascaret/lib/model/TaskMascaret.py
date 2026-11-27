@@ -178,7 +178,18 @@ class TaskMascaret(QgsTask):
 
                         try:
                             result = future.result()
+                            if not isinstance(result, dict):
+                                raise TypeError(f"Invalid result: {result!r}")
+                        except Exception as e:
+                            # Keep a failed result so in-order emission is never blocked
+                            result = {
+                                "model_index": index,
+                                "success": False,
+                                "output": "",
+                                "error": f"Error processing model {index + 1}: {e}",
+                            }
 
+                        try:
                             # Store the result
                             self.completed_results[index] = result
                             self.completed_count += 1
@@ -392,8 +403,9 @@ class TaskMascaret(QgsTask):
                     source_file = os.path.join(path_exe, soft)
                 else:
                     txt = "{0} platform  doesn't allow to run simulation.".format(test)
-                    self.log_mess(txt, "ErrPlatform", "critic")
-                    return False
+                    results["error"] = txt
+                    results["execution_time"] = time.time() - results["start_time"]
+                    return results
 
                 # Linux (2.x and 3.x) = 'linux2' or 'linux'
                 # Windows = 'win32'
