@@ -21,7 +21,6 @@ email                :
 
 import json
 import os
-import re
 
 import pandas as pd
 
@@ -173,27 +172,22 @@ class ClassGetResults:
 
     def _process_data_values(self, data, columns):
         """Process and convert data values to appropriate types."""
-        dico_val = {key: [] for key in columns}
         int_columns = ["BRANCHE", "SECTION"]
+        dico_val = {}
 
-        for row in data:
-            for key in dico_val.keys():
-                val = row[key]
-
-                if key == "PK":
-                    val = round(float(val), 2)
-                elif key in int_columns:
-                    val = int(val)
-                elif key == "BNUM":
-                    masc_num = int(re.findall(r"\d+", val)[0])
-                    val = float(str(self.dico_basinnum[masc_num]))
-                elif key == "LNUM":
-                    masc_num = int(re.findall(r"\d+", val)[0])
-                    val = float(str(self.dico_linknum[masc_num]))
-                else:
-                    val = float(val)
-
-                dico_val[key].append(val)
+        # Column-wise conversion: same rules as the former row-by-row loop
+        for key in dict.fromkeys(columns):
+            col = data[key]
+            if key == "PK":
+                dico_val[key] = [round(v, 2) for v in col.astype(float).tolist()]
+            elif key in int_columns:
+                dico_val[key] = col.astype(int).tolist()
+            elif key in ("BNUM", "LNUM"):
+                mapping = self.dico_basinnum if key == "BNUM" else self.dico_linknum
+                masc_nums = col.astype(str).str.extract(r"(\d+)", expand=False).astype(int)
+                dico_val[key] = [float(str(mapping[num])) for num in masc_nums.tolist()]
+            else:
+                dico_val[key] = col.astype(float).tolist()
 
         return dico_val
 
@@ -227,7 +221,7 @@ class ClassGetResults:
             data = data.drop_duplicates()
 
             # Convert to dictionary and process values
-            dico_val = self._process_data_values(data.to_dict(orient="records"), col_cplt)
+            dico_val = self._process_data_values(data, col_cplt)
         # Remove unwanted variables
         for var_id in var_to_delete:
             dico_val.pop(var_id, None)
