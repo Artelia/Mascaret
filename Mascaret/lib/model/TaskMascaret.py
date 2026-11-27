@@ -527,6 +527,11 @@ class TaskMascaret(QgsTask):
                 destination_file = current_dir.parent / source_file.name
                 shutil.copy2(source_file, destination_file)
         except Exception:
+            QgsMessageLog.logMessage(
+                f"Copy of .lig files failed:\n{traceback.format_exc()}",
+                MESSAGE_CATEGORY,
+                Qgis.Warning,
+            )
             return False
         return True
 

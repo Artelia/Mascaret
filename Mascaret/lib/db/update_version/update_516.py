@@ -17,7 +17,10 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+import traceback
+
 from lib.db import MasObject as Maso
+from qgis.core import Qgis, QgsMessageLog
 
 
 class ClassUpdate516:
@@ -306,4 +309,9 @@ class ClassUpdate516:
                         self.mdb.run_query(sql, be_quiet=True)
             return True
         except Exception:
+            QgsMessageLog.logMessage(
+                f"Update 5.1.6 failed:\n{traceback.format_exc()}",
+                "Mascaret",
+                Qgis.Warning,
+            )
             return False

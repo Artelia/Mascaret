@@ -21,7 +21,10 @@ import importlib
 import json
 import os
 import sys
+import traceback
 from copy import deepcopy
+
+from qgis.core import Qgis, QgsMessageLog
 
 from . import MasObject as Maso
 from ..Function import read_version, fill_zminbed
@@ -733,6 +736,11 @@ class CheckTab:
                 self.mdb.delete("parametres")
                 self.mdb.insert_res("parametres", liste_value, liste_col)
             except Exception:
+                QgsMessageLog.logMessage(
+                    f"Update of the parametres table failed:\n{traceback.format_exc()}",
+                    "Mascaret",
+                    Qgis.Warning,
+                )
                 valid = False
         return valid
 

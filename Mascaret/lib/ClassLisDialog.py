@@ -19,6 +19,7 @@ email                :
 """
 
 import os
+import traceback
 from pathlib import Path
 
 from qgis.PyQt.QtCore import QDir, QModelIndex, QSortFilterProxyModel, qVersion
@@ -30,7 +31,7 @@ except ImportError:
     from qgis.PyQt.QtGui import QFileSystemModel
 
 from qgis.PyQt.uic import loadUi
-from qgis.core import QgsApplication
+from qgis.core import Qgis, QgsApplication, QgsMessageLog
 from qgis.utils import QDesktopServices, QUrl
 
 QT_VERSION = [int(v) for v in qVersion().split('.')][0]
@@ -145,6 +146,11 @@ class ClassLisDialog(QDialog):
         try:
             content = Path(path).read_text(encoding="utf-8", errors="replace")
         except Exception:
+            QgsMessageLog.logMessage(
+                f"Cannot read {path}:\n{traceback.format_exc()}",
+                "Mascaret",
+                Qgis.Warning,
+            )
             return
 
         # Optimization 6: block signals during text update
