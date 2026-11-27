@@ -26,6 +26,7 @@ Comment:
 """
 
 import os
+import traceback
 
 import matplotlib.image as mpimg
 import numpy as np
@@ -44,7 +45,7 @@ from qgis.PyQt.QtWidgets import (
     QTableWidgetSelectionRange,
 )
 from qgis.PyQt.uic import loadUi
-from qgis.core import QgsExpression, QgsFeatureRequest
+from qgis.core import Qgis, QgsExpression, QgsFeatureRequest, QgsMessageLog
 from qgis.gui import QgsMapToolIdentify
 
 from .ClassMassGraph import MassGraph
@@ -900,6 +901,11 @@ class GraphProfil(GraphCommon):
                                     tab["z"].append(z)
                                     tab["geom"].append(geom)
                         except Exception:
+                            QgsMessageLog.logMessage(
+                                f"Topo import failed:\n{traceback.format_exc()}",
+                                "Mascaret",
+                                Qgis.Warning,
+                            )
                             err = True
 
                     if err:
