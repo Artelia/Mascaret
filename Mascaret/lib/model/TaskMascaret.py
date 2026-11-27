@@ -30,7 +30,6 @@ import subprocess
 import time
 from pathlib import Path
 import shutil
-import datetime
 import threading
 import traceback
 
@@ -618,15 +617,7 @@ class TaskMascaret(QgsTask):
         :param scen: Scenario name.
         :return: Assigned run ID from database.
         """
-        maintenant = datetime.datetime.now()
-        tab = {run_: {"scenario": scen, "date": "{:%Y-%m-%d %H:%M}".format(maintenant)}}
-        listimport = ["run", "scenario", "date"]
-        mdb.insert("runs", tab, listimport)
-        info = mdb.select(
-            "runs", where="run='{}' AND scenario='{}'".format(run_, scen), list_var=["id"]
-        )
-        id_run = info["id"][0]
-        return id_run
+        return mdb.insert_run(run_, scen)
 
     def creat_kwargs(self, script_dir):
         """

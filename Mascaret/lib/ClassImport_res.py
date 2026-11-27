@@ -149,14 +149,4 @@ class ClassImportRes(QDialog):
         :param scen: scenario name
         :return (id_run): run id
         """
-        maintenant = datetime.datetime.now()
-        tab = {run_: {"scenario": scen, "date": "{:%Y-%m-%d %H:%M}".format(maintenant)}}
-        listimport = ["run", "scenario", "date"]
-        mdb.insert("runs", tab, listimport)
-        # info = mdb.select(
-        #     "runs",
-        #     where="run = %s AND scenario = %s",
-        #     list_var=["id"],
-        #     params=[run_, scen],
-        # )
-        # print(info)
+        return mdb.insert_run(run_, scen)

@@ -19,7 +19,6 @@ email                :
 
 """
 
-import datetime
 import json
 import os
 import re
@@ -88,14 +87,7 @@ class ClassGetResults:
         Returns:
             ID of the created run
         """
-        maintenant = datetime.datetime.now()
-        tab = {run: {"scenario": scen, "date": "{:%Y-%m-%d %H:%M}".format(maintenant)}}
-        listimport = ["run", "scenario", "date"]
-
-        self.mdb.insert("runs", tab, listimport)
-        info = self.mdb.select("runs", where=f"run='{run}' AND scenario='{scen}'", list_var=["id"])
-
-        return info["id"][0]
+        return self.mdb.insert_run(run, scen)
 
     def _check_result_files(self, path):
         """
