@@ -31,6 +31,7 @@ import time
 from pathlib import Path
 import shutil
 import datetime
+import threading
 import traceback
 
 from qgis.core import Qgis, QgsMessageLog, QgsTask
@@ -66,6 +67,8 @@ class TaskMascaret(QgsTask):
         self.task_params = task_params
         self.mdb = database
         self.cond_api = cond_api
+        # The psycopg2 connection is shared: serialize database writes between workers
+        self._db_lock = threading.Lock()
 
         self.exc_start_time = None
         self.error_txt = ""
@@ -437,7 +440,8 @@ class TaskMascaret(QgsTask):
                     results["success"] = False
                     raise Exception(f"No .lig files found #{index}")
 
-                results_save = self._save_db(params)
+                with self._db_lock:
+                    results_save = self._save_db(params)
                 results["id_run"] = results_save.get("id_run", None)
                 results["save_time"] = results_save["save_time"]
                 results["output"] += f"{results_save['output']}"
@@ -447,7 +451,8 @@ class TaskMascaret(QgsTask):
 
                 if is_init and not self.cond_api:
                     try:
-                        self.generate_lig(params)
+                        with self._db_lock:
+                            self.generate_lig(params)
                         if not self._copy_lig_files(params.get("RUN_REP")):
                             raise Exception()
                     except Exception:

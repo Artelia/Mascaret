@@ -22,7 +22,7 @@ import math
 import os
 import posixpath
 
-from qgis.PyQt.QtCore import Qt, QSettings, qVersion
+from qgis.PyQt.QtCore import Qt, QSettings, qVersion, pyqtSignal
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import (
     QMainWindow,
@@ -98,6 +98,8 @@ QT_VERSION = [int(v) for v in qVersion().split(".")][0]
 
 class MascPlugDialog(QMainWindow):
     OPT_GENERAL, OPT_mdb, OPT_DTM = range(3)
+    # Queued across threads: lets worker threads log without touching widgets
+    sig_info = pyqtSignal(str)
 
     def __init__(self, iface, parent=None):
         QMainWindow.__init__(self, parent)
@@ -111,6 +113,7 @@ class MascPlugDialog(QMainWindow):
 
         self.masplugPath = os.path.dirname(__file__)
         self.ui = loadUi(os.path.join(self.masplugPath, "ui/MascPlug_dialog_base.ui"), self)
+        self.sig_info.connect(self.ui.text_edit.append)
         # variables
         self.DEBUG = True
         self.task_use = True
@@ -367,11 +370,8 @@ class MascPlugDialog(QMainWindow):
         return True
 
     def add_info(self, text, dbg=False, box=False, btype="INFO"):
-        if dbg:
-            if self.DEBUG:
-                self.ui.text_edit.append(text)
-        else:
-            self.ui.text_edit.append(text)
+        if not dbg or self.DEBUG:
+            self.sig_info.emit(text)
 
         if box:
             if btype == "CRITICAL":
