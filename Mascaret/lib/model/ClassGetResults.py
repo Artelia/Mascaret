@@ -254,18 +254,14 @@ class ClassGetResults:
             id_z = self.mdb.check_id_var(var_info)
 
             if id_z in list_var and compute_max:
-                for pknum in set(val["PK"]):
-                    query = (
-                        "SELECT MAX(val) FROM {schema}.results "
-                        "WHERE var = %s AND id_runs = %s AND pknum = %s;"
-                    )
-                    rows = self.mdb.run_query(
-                        query, fetch=True, params=[id_z, id_run, pknum], schema=True
-                    )
-                    try:
-                        dico_zmax[pknum] = rows[0][0]
-                    except Exception:
-                        dico_zmax[pknum] = None
+                # Values are already in memory: no need to query the results view per PK
+                for pknum, z_val in zip(val["PK"], val[id_z], strict=False):
+                    if z_val is None or z_val != z_val:  # skip missing and NaN values
+                        dico_zmax.setdefault(pknum, None)
+                        continue
+                    current = dico_zmax.get(pknum)
+                    if current is None or z_val > current:
+                        dico_zmax[pknum] = z_val
         return dico_zmax
 
     def _compute_plani_stock(self, dico_zmax, id_run):
