@@ -366,11 +366,12 @@ class TaskMascaret(QgsTask):
         }
         results_save = {}
 
-        if not os.path.isdir(params.get("RUN_REP")):
+        if not params.get("RUN_REP") or not os.path.isdir(params["RUN_REP"]):
             results["error"] = (
                 f"Process failed because the folder is not found: {params.get('RUN_REP')}"
             )
             results["execution_time"] = time.time() - results["start_time"]
+            return results
         try:
 
             # Change to the script directory
