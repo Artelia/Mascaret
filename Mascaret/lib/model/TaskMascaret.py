@@ -40,7 +40,7 @@ from .ClassGetResults import ClassGetResults
 from .ClassBCWriter import ClassBCWriter
 from ..assim.ClassStorageDB import ClassStorageDB
 from ..python_exec import resolve_python_executable
-from ..subprocess_utils import run_cancellable
+from ..process_utils import run_cancellable
 
 MESSAGE_CATEGORY = "TaskMascaret"
 
