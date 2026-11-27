@@ -68,9 +68,11 @@ class MascPlug:
         self.iface.removePluginMenu(
             QApplication.translate(self.name_plug, self.name_plug), self.action
         )
+        self.action.triggered.disconnect(self.run)
+        self.action.deleteLater()
 
-        if self.dlg is not None:
-            self.dlg.close()
+        if self.dlg is not None and self.dlg.close():
+            self.dlg = None
 
     def run(self):
         # keep opened only one instance
