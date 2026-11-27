@@ -423,9 +423,12 @@ class ClassResProfil:
     def insert_lst_mdb(self, list_insert, point_bas):
         if list_insert:
             col_tab = ["id_runs", "pknum", "id_type", "id_order", "line"]
+            seen = set()
             list_insert2 = []
             for lst in list_insert:
-                if lst not in list_insert2:
+                key = tuple(lst)
+                if key not in seen:
+                    seen.add(key)
                     list_insert2.append(lst)
             self.mdb.insert_res("runs_plani", list_insert2, col_tab)
 
