@@ -163,13 +163,12 @@ class ScoreDistWidget(QWidget):
             range_r = range(0, cur_tw_abs.rowCount())
             range_c = range(0, cur_tw_abs.columnCount())
             clipboard_abs = self.tw_to_txt(cur_tw, range_r, range_c, ";")
-            file = open(file_name_path, "w")
-            file.write("Error quantiles\n\n")
-            file.write(clipboard)
-            file.write("\n\n")
-            file.write("Absolute error quantiles\n\n")
-            file.write(clipboard_abs)
-            file.close()
+            with open(file_name_path, "w") as file:
+                file.write("Error quantiles\n\n")
+                file.write(clipboard)
+                file.write("\n\n")
+                file.write("Absolute error quantiles\n\n")
+                file.write(clipboard_abs)
 
     def tw_to_txt(self, tw, range_r, range_c, sep):
         """

@@ -199,9 +199,8 @@ class ScoreResallWidget(QWidget):
         )
         if file_name_path:
             self.windmain.mgis.up_rep_project(file_name_path)
-            file = open(file_name_path, "w")
-            file.write(clipboard)
-            file.close()
+            with open(file_name_path, "w") as file:
+                file.write(clipboard)
 
     def clipboard_fill(self, sep=";"):
         """

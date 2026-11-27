@@ -532,30 +532,29 @@ class ClassMobilObjectMet1Widget(QWidget):
             mdl = self.ui.tab_sets.model()
             r = 0
 
-            filein = open(listf[0], "r")
-            for num_ligne, ligne in enumerate(filein):
-                if ligne[0] != "#":
-                    liste = ligne.replace("\n", "").replace("\t", " ").split(";")
-                    if len(liste) == nb_col:
-                        if first_ligne:
-                            val = data_to_float(liste[0])
-                            if val is not None:
-                                self.mgis.add_info("Error the value is not float.")
-                            first_ligne = False
-                        mdl.insertRow(r)
-                        for c, val in enumerate(liste):
-                            itm = QStandardItem()
-                            itm.setData(data_to_float(val), 0)
-                            if c == 0:
-                                mdl.setItem(r, c, itm)
-                            else:
-                                mdl.setItem(r, c + 3, itm)
-                        r += 1
-                    else:
-                        # print('e2')
-                        error = True
-                        break
-            filein.close()
+            with open(listf[0], "r") as filein:
+                for num_ligne, ligne in enumerate(filein):
+                    if ligne[0] != "#":
+                        liste = ligne.replace("\n", "").replace("\t", " ").split(";")
+                        if len(liste) == nb_col:
+                            if first_ligne:
+                                val = data_to_float(liste[0])
+                                if val is not None:
+                                    self.mgis.add_info("Error the value is not float.")
+                                first_ligne = False
+                            mdl.insertRow(r)
+                            for c, val in enumerate(liste):
+                                itm = QStandardItem()
+                                itm.setData(data_to_float(val), 0)
+                                if c == 0:
+                                    mdl.setItem(r, c, itm)
+                                else:
+                                    mdl.setItem(r, c + 3, itm)
+                            r += 1
+                        else:
+                            # print('e2')
+                            error = True
+                            break
             self.filling_tab = False
 
             if not error:

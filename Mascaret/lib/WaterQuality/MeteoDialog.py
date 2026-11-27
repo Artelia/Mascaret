@@ -280,48 +280,47 @@ class ClassMeteoDialog(QDialog):
             model = self.create_tab_model()
             r = 0
 
-            filein = open(listf[0], "r")
-            for num_ligne, ligne in enumerate(filein):
-                if ligne[0] != "#":
-                    liste = ligne.replace("\n", "").replace("\t", " ").split(";")
-                    if len(liste) == nb_col:
-                        if first_ligne:
-                            val = data_to_float(liste[0])
-                            if val is not None:
-                                typ_time = "num"
-                            else:
-                                val = data_to_date(liste[0])
+            with open(listf[0], "r") as filein:
+                for num_ligne, ligne in enumerate(filein):
+                    if ligne[0] != "#":
+                        liste = ligne.replace("\n", "").replace("\t", " ").split(";")
+                        if len(liste) == nb_col:
+                            if first_ligne:
+                                val = data_to_float(liste[0])
                                 if val is not None:
-                                    typ_time = "date"
-                                    date_ref = val
-                                    self.ui.cb_date.setChecked(True)
-                                    date_ref_str = datetime.strftime(date_ref, "%Y-%m-%d %H:%M:%S")
-                                    self.ui.de_date.setDateTime(
-                                        QDateTime().fromString(date_ref_str, "yyyy-MM-dd HH:mm:ss")
-                                    )
+                                    typ_time = "num"
                                 else:
-                                    # print('e1')
-                                    error = True
-                                    break
-                            first_ligne = False
-                        model.insertRow(r)
-                        for c, val in enumerate(liste):
-                            if c == 0 and typ_time == "date":
-                                date_tmp = data_to_date(val)
-                                delta = date_tmp - date_ref
-                                val = delta.total_seconds()
-                            itm = QStandardItem()
-                            itm.setData(data_to_float(val), 0)
-                            if c == 0:
-                                model.setItem(r, c, itm)
-                            else:
-                                model.setItem(r, c + 4, itm)
-                        r += 1
-                    else:
-                        # print('e2')
-                        error = True
-                        break
-            filein.close()
+                                    val = data_to_date(liste[0])
+                                    if val is not None:
+                                        typ_time = "date"
+                                        date_ref = val
+                                        self.ui.cb_date.setChecked(True)
+                                        date_ref_str = datetime.strftime(date_ref, "%Y-%m-%d %H:%M:%S")
+                                        self.ui.de_date.setDateTime(
+                                            QDateTime().fromString(date_ref_str, "yyyy-MM-dd HH:mm:ss")
+                                        )
+                                    else:
+                                        # print('e1')
+                                        error = True
+                                        break
+                                first_ligne = False
+                            model.insertRow(r)
+                            for c, val in enumerate(liste):
+                                if c == 0 and typ_time == "date":
+                                    date_tmp = data_to_date(val)
+                                    delta = date_tmp - date_ref
+                                    val = delta.total_seconds()
+                                itm = QStandardItem()
+                                itm.setData(data_to_float(val), 0)
+                                if c == 0:
+                                    model.setItem(r, c, itm)
+                                else:
+                                    model.setItem(r, c + 4, itm)
+                            r += 1
+                        else:
+                            # print('e2')
+                            error = True
+                            break
             self.filling_tab = False
 
             if not error:

@@ -551,8 +551,8 @@ class CheckTab:
         """
         file_path = os.path.join(self.mgis.masplugPath, "bin", "conf.json")
         if os.path.isfile(file_path):
-            f = open(file_path, "r")
-            jso = json.loads(f.read())
+            with open(file_path, "r") as f:
+                jso = json.loads(f.read())
             data = jso["masc_version"]
         else:
             data = ""
