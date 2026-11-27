@@ -86,7 +86,7 @@ class ClassDownloadMasc:
         timer = QTimer()
         timer.setSingleShot(True)
         timer.timeout.connect(lambda: loop.exit(1))
-        timer.start(100000)  # 10 second time-out
+        timer.start(100000)  # 100 second time-out
         # req = QNetworkRequest(QUrl('https://www.python.org/'))
         req = QNetworkRequest(QUrl(url))
         result = self.manager.get(req)
@@ -96,14 +96,14 @@ class ClassDownloadMasc:
             ret = loop.exec()  # PyQt6
         else:
             ret = loop.exec_()  # PyQt5
+        timer.stop()
         if ret == 0:
-            timer.stop()
-            self.print_(
-                "{} is received: {}".format(os.path.basename(path_file), result.readAll().count()),
-                self.dbg,
-            )
-        else:
+            self.print_("{} is received".format(os.path.basename(path_file)), self.dbg)
+        elif result.isRunning():
+            # Time-out: abort so the reply cannot write the file later
+            result.abort()
             self.print_("request timed-out")
+        result.deleteLater()
 
     def print_(self, txt, dbg=True):
         if self.parent is None and dbg:
@@ -137,6 +137,5 @@ class ClassDownloadMasc:
         :param data: data in file
         :return:
         """
-        fch = open(self.file_install, "wb")
-        with fch:
+        with open(self.file_install, "wb") as fch:
             fch.write(data)
