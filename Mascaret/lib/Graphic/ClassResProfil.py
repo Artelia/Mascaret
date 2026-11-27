@@ -370,6 +370,7 @@ class ClassResProfil:
         point_bas = {}
         list_insert_plani = []
         list_pt_bas = []
+        errors = []
 
         if prof:
             for id, pk in enumerate(prof["abscissa"]):
@@ -409,14 +410,15 @@ class ClassResProfil:
                                 point_bas[pk][id_type] = dico["pt_bas"]
 
                     except Exception as err:
-                        if self.debug:
-                            txt = "Warning Plani \n" + err
-                            return txt
+                        # Keep processing the other profiles
+                        errors.append(f"Warning Plani pk={pk}: {err}")
             if self.mdb:
                 if point_bas:
                     list_pt_bas = [[id_run, "opt", "pt_bas", json.dumps(point_bas)]]
                 self.insert_lst_mdb(list_insert_plani, list_pt_bas)
-            return None
+        if errors and self.debug:
+            return "\n".join(errors)
+        return None
 
     def insert_lst_mdb(self, list_insert, point_bas):
         if list_insert:
