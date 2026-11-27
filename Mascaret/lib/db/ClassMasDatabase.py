@@ -147,7 +147,7 @@ class ClassMasDatabase(object):
             self.con.rollback()
             if verbose:
                 print(f"[SQL ERROR] {err.pgerror}")
-            raise err.pgerror
+            raise
 
     def run_query(
         self,
