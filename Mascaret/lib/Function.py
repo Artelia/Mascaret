@@ -522,7 +522,7 @@ def filter_dist_perpendiculaire(pr_x, pr_z, seuil, fixe_x=[], dist_detection_ver
     points = list(zip(pr_x, pr_z))
     if len(points) < 3:
         err = "Warning: The filter works if there are a minimum of 3 points"
-        return
+        return list(pr_x), list(pr_z), err
     # traitement des paroi vertical a conserver  et fix conserver
     pointvert = []
     pointfixe = []
@@ -552,6 +552,8 @@ def filter_dist_perpendiculaire(pr_x, pr_z, seuil, fixe_x=[], dist_detection_ver
     tmp_points = []
     cmpt = 0
     nbph = len(pointhori)
+    x_fixes = {x for x, _ in pointfixe}
+    x_verts = {x for x, _ in pointvert}
     if nbph > 0:
         xh1 = pointhori[cmpt][0][0]
         xh2 = pointhori[cmpt][1][0]
@@ -560,11 +562,10 @@ def filter_dist_perpendiculaire(pr_x, pr_z, seuil, fixe_x=[], dist_detection_ver
         xh2 = 0
 
     for idp, point in enumerate(new_points[:-1]):
-        if point[0] in [x for x, y in pointfixe]:
+        if point[0] in x_fixes:
             continue
-        if len(pointvert) > 0:
-            if point[0] in [x for x, y in pointvert]:
-                continue
+        if point[0] in x_verts:
+            continue
         if cmpt < nbph:
             if xh1 <= point[0] <= xh2:
                 continue
@@ -583,9 +584,8 @@ def filter_dist_perpendiculaire(pr_x, pr_z, seuil, fixe_x=[], dist_detection_ver
     # adition des point
     new_points = tmp_points + pointvert + pointfixe + pointh
     new_points.sort(key=lambda x: x[0])
-    # traitement des berge qui n'ont pas de point
-    tmp = np.array(pointfixe)
-    lst_interp = [ptx for ptx in fixe_x if ptx not in tmp[:, 0]]
+    # banks without any profile point
+    lst_interp = [ptx for ptx in fixe_x if ptx not in x_fixes]
     if len(lst_interp) > 0:
         new_points = interp_point_fix(new_points, lst_interp)
     # supprimer double
