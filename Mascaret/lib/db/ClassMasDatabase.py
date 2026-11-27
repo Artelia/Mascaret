@@ -2127,7 +2127,7 @@ $BODY$
 
         return namesh
 
-    def vacuum(self, lst_table=[], anal=False, full=False):
+    def vacuum(self, lst_table=None, anal=False, full=False):
         """
         Run the sql command "VACUUM"
         :param lst_table: table list if empty then on database
@@ -2135,29 +2135,33 @@ $BODY$
         :param full: run VACUUM FULL
         :return:
         """
+        lst_table = lst_table or []
         old_isolation_level = self.con.isolation_level
-        self.con.set_isolation_level(0)
-        cur = self.con.cursor(cursor_factory=psycopg2.extras.DictCursor)
         sql_add = ""
         if anal:
             sql_add = "ANALYSE"
         if full:
-            sql_add = "FULL"  # recreer table peut être lourd
+            sql_add = "FULL"  # rebuilding tables can be heavy
 
-        if len(lst_table) > 0:
-            for tbl in lst_table:
-                query = pgsql.SQL("VACUUM {sql_add} {schema}.{table};").format(
-                    sql_add=pgsql.SQL(sql_add),
-                    schema=pgsql.Identifier(self.SCHEMA),
-                    table=pgsql.Identifier(tbl),
-                )
-                cur.execute(query)
-        else:
-            query = pgsql.SQL("VACUUM {sql_add};").format(
-                sql_add=pgsql.SQL(sql_add),
-            )
-            cur.execute(query)
-        self.con.set_isolation_level(old_isolation_level)
+        self.con.set_isolation_level(0)
+        try:
+            with self.con.cursor() as cur:
+                if len(lst_table) > 0:
+                    for tbl in lst_table:
+                        query = pgsql.SQL("VACUUM {sql_add} {schema}.{table};").format(
+                            sql_add=pgsql.SQL(sql_add),
+                            schema=pgsql.Identifier(self.SCHEMA),
+                            table=pgsql.Identifier(tbl),
+                        )
+                        cur.execute(query)
+                else:
+                    query = pgsql.SQL("VACUUM {sql_add};").format(
+                        sql_add=pgsql.SQL(sql_add),
+                    )
+                    cur.execute(query)
+        finally:
+            # VACUUM needs autocommit: always restore the transactional mode
+            self.con.set_isolation_level(old_isolation_level)
         self.con.commit()
 
     def planim_select(self):
