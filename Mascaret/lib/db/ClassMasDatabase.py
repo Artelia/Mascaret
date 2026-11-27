@@ -1226,9 +1226,14 @@ $BODY$
                 var=pgsql.SQL(var), schema=self.schema_id, table=pgsql.Identifier(table)
             )
         results = self.run_query(qry, fetch=True, arraysize=1, params=params)
+        if results is None:
+            self.mgis.add_info("error : ")
+            self.mgis.add_info(str(qry))
+            return None
+        value = None
         for row in results:
-            var = row[0][0]
-        return var
+            value = row[0][0]
+        return value
 
     def delete(self, table, where=None, params=None, verbose=False):
         """
