@@ -728,9 +728,8 @@ class GraphProfilResultDialog(QWidget):
             range_r = range(0, cur_tw.rowCount())
             range_c = range(0, cur_tw.columnCount())
             clipboard = tw_to_txt(cur_tw, range_r, range_c, ";")
-            file = open(file_name_path, "w")
-            file.write(clipboard)
-            file.close()
+            with open(file_name_path, "w") as file:
+                file.write(clipboard)
 
 
 class CopySelectedCellsAction(QAction):

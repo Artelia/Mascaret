@@ -1299,11 +1299,10 @@ class ClassLaws:
         :return:
         """
 
-        f = open(os.path.join(masplug_path, name), "w")
-        f.write("q ;zav ;zam \n")
-        for val in list_final:
-            f.write("{}; {} ;{} \n".format(val[0], val[1], val[2]))
-        f.close()
+        with open(os.path.join(masplug_path, name), "w") as f:
+            f.write("q ;zav ;zam \n")
+            for val in list_final:
+                f.write("{}; {} ;{} \n".format(val[0], val[1], val[2]))
 
     def sort_law(self, list_final):
         """

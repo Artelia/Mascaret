@@ -1269,74 +1269,74 @@ class ClassHydroLawsDialog(QDialog):
         :param sep: (str) separator
         :return:
         """
-        filein = open(file, "r")
+        with open(file, "r") as filein:
+            error = False
+            first_ligne = True
+            format_time = None
+            nb_col = len(self.param_law["var"])
 
-        error = False
-        first_ligne = True
-        format_time = None
-        nb_col = len(self.param_law["var"])
+            self.filling_tab = True
 
-        self.filling_tab = True
-
-        r = 0
-        model = self.create_tab_model()
-        coef_time = 1.0
-        for num_ligne, ligne in enumerate(filein):
-            if ligne[0] != "#":
-                ligne = del_2space(ligne)
-                liste = ligne.replace("\n", "").replace("\t", " ").strip().split(sep)
-                if self.param_law["xIsTime"] and liste[0] in ["S", "M", "H", "J"]:
-                    if liste[0] == "M":
-                        coef_time = 1.0 * 60.0
-                    elif liste[0] == "H":
-                        coef_time = 1.0 * 60.0 * 60.0
-                    elif liste[0] == "J":
-                        coef_time = 1.0 * 60.0 * 60.0 * 24.0
-                    continue
-                if len(liste) == nb_col:
-                    if first_ligne:
-                        first_ligne = False
-                        if self.param_law["xIsTime"]:
-                            val = data_to_float(liste[0])
-                            if val is not None:
-                                format_time = "numeric"
-                            else:
-                                val = data_to_date(liste[0])
-                                if val is not None:
-                                    format_time = "date"
-                                    date_ref = val
-                                    self.cc_date_ref.setChecked(True)
-                                    self.de_start.setDateTime(date_ref)
-                                else:
-                                    print("[ ERROR ] e1")
-                                    error = True
-                                    break
-
-                    model.insertRow(r)
-                    for c, val in enumerate(liste):
-                        if c == 0:
-                            if format_time == "date":
-                                date_tmp = data_to_date(val)
-                                delta = date_tmp - date_ref
-                                val = delta.total_seconds()
-                            elif format_time == "numeric":
-                                val = data_to_float(val) * coef_time
-
-                        itm = QStandardItem()
-                        itm.setData(data_to_float(val), 0)
-                        if c == 0:
-                            model.setItem(r, c, itm)
-                        else:
+            r = 0
+            model = self.create_tab_model()
+            coef_time = 1.0
+            for num_ligne, ligne in enumerate(filein):
+                if ligne[0] != "#":
+                    ligne = del_2space(ligne)
+                    liste = (
+                        ligne.replace("\n", "").replace("\t", " ").strip().split(sep)
+                    )
+                    if self.param_law["xIsTime"] and liste[0] in ["S", "M", "H", "J"]:
+                        if liste[0] == "M":
+                            coef_time = 1.0 * 60.0
+                        elif liste[0] == "H":
+                            coef_time = 1.0 * 60.0 * 60.0
+                        elif liste[0] == "J":
+                            coef_time = 1.0 * 60.0 * 60.0 * 24.0
+                        continue
+                    if len(liste) == nb_col:
+                        if first_ligne:
+                            first_ligne = False
                             if self.param_law["xIsTime"]:
-                                model.setItem(r, c + 4, itm)
-                            else:
+                                val = data_to_float(liste[0])
+                                if val is not None:
+                                    format_time = "numeric"
+                                else:
+                                    val = data_to_date(liste[0])
+                                    if val is not None:
+                                        format_time = "date"
+                                        date_ref = val
+                                        self.cc_date_ref.setChecked(True)
+                                        self.de_start.setDateTime(date_ref)
+                                    else:
+                                        print("[ ERROR ] e1")
+                                        error = True
+                                        break
+
+                        model.insertRow(r)
+                        for c, val in enumerate(liste):
+                            if c == 0:
+                                if format_time == "date":
+                                    date_tmp = data_to_date(val)
+                                    delta = date_tmp - date_ref
+                                    val = delta.total_seconds()
+                                elif format_time == "numeric":
+                                    val = data_to_float(val) * coef_time
+
+                            itm = QStandardItem()
+                            itm.setData(data_to_float(val), 0)
+                            if c == 0:
                                 model.setItem(r, c, itm)
-                    r += 1
-                else:
-                    print("e2")
-                    error = True
-                    break
-        filein.close()
+                            else:
+                                if self.param_law["xIsTime"]:
+                                    model.setItem(r, c + 4, itm)
+                                else:
+                                    model.setItem(r, c, itm)
+                        r += 1
+                    else:
+                        print("e2")
+                        error = True
+                        break
         self.filling_tab = False
 
         if not error:
@@ -1355,36 +1355,37 @@ class ClassHydroLawsDialog(QDialog):
         :param sep: (str) separator
         :return:
         """
-        filein = open(file, "r")
-        if QT_VERSION > 5:
-            qt_hori = Qt.Orientation.Horizontal
-            qt_vert = Qt.Orientation.Vertical
-            qt_disr = Qt.ItemDataRole.DisplayRole
-        else:
-            qt_hori = Qt.Horizontal
-            qt_vert = Qt.Vertical
-            qt_disr = Qt.DisplayRole
-        error = False
-        nb_col = 3
+        with open(file, "r") as filein:
+            if QT_VERSION > 5:
+                qt_hori = Qt.Orientation.Horizontal
+                qt_vert = Qt.Orientation.Vertical
+                qt_disr = Qt.ItemDataRole.DisplayRole
+            else:
+                qt_hori = Qt.Horizontal
+                qt_vert = Qt.Vertical
+                qt_disr = Qt.DisplayRole
+            error = False
+            nb_col = 3
 
-        rows = list()
-        for num_ligne, ligne in enumerate(filein):
-            if ligne[0] != "#":
-                ligne = ligne.replace("\n", "").replace("\t", " ").strip().split(sep)
-                if len(ligne) == nb_col:
-                    row = [data_to_float(r) for r in ligne]
-                    if None in row:
-                        print("e2")
+            rows = list()
+            for num_ligne, ligne in enumerate(filein):
+                if ligne[0] != "#":
+                    ligne = (
+                        ligne.replace("\n", "").replace("\t", " ").strip().split(sep)
+                    )
+                    if len(ligne) == nb_col:
+                        row = [data_to_float(r) for r in ligne]
+                        if None in row:
+                            print("e2")
+                            error = True
+                            break
+                        else:
+                            rows.append([data_to_float(r) for r in row])
+                    else:
+                        print("e1")
                         error = True
                         break
-                    else:
-                        rows.append([data_to_float(r) for r in row])
-                else:
-                    print("e1")
-                    error = True
-                    break
 
-        filein.close()
 
         if not error:
             self.filling_tab = True

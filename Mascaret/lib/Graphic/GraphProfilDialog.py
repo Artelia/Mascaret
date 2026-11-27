@@ -923,15 +923,13 @@ class GraphProfil(GraphCommon):
         self.mgis.up_rep_project(fichier)
 
         try:
-            fich = open(fichier + "w", "r")
+            with open(fichier + "w", "r") as fich:
+                x0 = float(fich.readline())
+                z0 = float(fich.readline())
+                lon = float(fich.readline())
+                h = float(fich.readline())
         except OSError:
             self.mgis.add_info('File "{}" cannot open.'.format(fichier + "w"))
-        else:
-            x0 = float(fich.readline())
-            z0 = float(fich.readline())
-            lon = float(fich.readline())
-            h = float(fich.readline())
-            fich.close()
         try:
             img = mpimg.imread(fichier)
         except Exception:

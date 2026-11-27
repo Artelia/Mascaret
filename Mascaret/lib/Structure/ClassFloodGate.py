@@ -137,15 +137,14 @@ class ClassFloodGate:
             # self.write("fin.csv",nbq, nbzav,num)
 
     def write(self, name, nbq, nbzav, num):
-        file = open(name, "w")
-        file.write("q;zav;zam\n")
-        for ii in range(nbq):
-            q = self.masc.get("Model.Weir.PtQ", i=num, j=ii, k=0)
-            for jj in range(nbzav):
-                zav = self.masc.get("Model.Weir.PtZds", i=num, j=jj, k=0)
-                zam = self.masc.get("Model.Weir.PtZus", i=num, j=ii, k=jj)
-                file.write("{};{};{}\n".format(q, zav, zam))
-        file.close()
+        with open(name, "w") as file:
+            file.write("q;zav;zam\n")
+            for ii in range(nbq):
+                q = self.masc.get("Model.Weir.PtQ", i=num, j=ii, k=0)
+                for jj in range(nbzav):
+                    zav = self.masc.get("Model.Weir.PtZds", i=num, j=jj, k=0)
+                    zam = self.masc.get("Model.Weir.PtZus", i=num, j=ii, k=jj)
+                    file.write("{};{};{}\n".format(q, zav, zam))
 
     def finalize(self, tfin):
         if len(self.results_fg_mv) > 0:

@@ -126,26 +126,25 @@ class ClassMascWQ:
                         schema=True,
                     )
                     # write law
-                    fich = open(os.path.join(dossier, del_symbol(name.lower()) + "_tra.loi"), "w")
-                    header = "# {}\n".format(name)
-                    header += "# Times (s) "
-                    for sigle in list_trac["sigle"]:
-                        header += "C_{} ".format(sigle)
+                    with open(os.path.join(dossier, del_symbol(name.lower()) + "_tra.loi"), "w") as fich:
+                        header = "# {}\n".format(name)
+                        header += "# Times (s) "
+                        for sigle in list_trac["sigle"]:
+                            header += "C_{} ".format(sigle)
 
-                    header += "\n"
-                    header += "         S\n"
-                    fich.write(header)
-                    t_pre = loi_val[0][1]
-                    ligne = "{} ".format(t_pre)
-                    for id, temps, val in loi_val:
-                        if t_pre != temps:
-                            fich.write(ligne + "\n")
-                            t_pre = temps
-                            ligne = "{} {} ".format(t_pre, val)
-                        else:
-                            ligne += "{} ".format(val)
-                    fich.write(ligne)
-                    fich.close()
+                        header += "\n"
+                        header += "         S\n"
+                        fich.write(header)
+                        t_pre = loi_val[0][1]
+                        ligne = "{} ".format(t_pre)
+                        for id, temps, val in loi_val:
+                            if t_pre != temps:
+                                fich.write(ligne + "\n")
+                                t_pre = temps
+                                ligne = "{} {} ".format(t_pre, val)
+                            else:
+                                ligne += "{} ".format(val)
+                        fich.write(ligne)
                     # # case Steady
                     # if init_case:
                     #     # initial_ law with first value
@@ -200,32 +199,30 @@ class ClassMascWQ:
             self.mgis.add_info("Warning: Please fill the initial conditions for tracers")
             return
         # fich = open(os.path.join(self.dossier_file_masc, self.cur_wq_mod.lower() + '.conc'), 'w')
-        fich = open(os.path.join(dossier, "mascaret.conc"), "w")
+        with open(os.path.join(dossier, "mascaret.conc"), "w") as fich:
+            fich.write("[variables]\n")
+            for i, var in enumerate(self.dico_phy[self.cur_wq_mod]["tracer"]):
+                fich.write('"{}";"C{}";"";11\n'.format(var["text"], i + 1))
 
-        fich.write("[variables]\n")
-        for i, var in enumerate(self.dico_phy[self.cur_wq_mod]["tracer"]):
-            fich.write('"{}";"C{}";"";11\n'.format(var["text"], i + 1))
-
-        fich.write("[resultats]")
-        id_pre = init_val[0][1]
-        abs_pre = init_val[0][2]
-        ligne = ""
-        first = True
-        for i, val in enumerate(init_val):
-            if val[3] is None:
-                val[3] = 0
-            if id_pre != val[1] or abs_pre != val[2] or first:
-                first = False
-                fich.write(ligne + "\n")
-                id_pre = val[1]
-                abs_pre = val[2]
-                ligne = '        0.0;"  {}";"   {}";  {};  {};'.format(
-                    val[1], i + 1, val[2], val[3]
-                )
-            else:
-                ligne += "  {};".format(val[3])
-        fich.write(ligne)
-        fich.close()
+            fich.write("[resultats]")
+            id_pre = init_val[0][1]
+            abs_pre = init_val[0][2]
+            ligne = ""
+            first = True
+            for i, val in enumerate(init_val):
+                if val[3] is None:
+                    val[3] = 0
+                if id_pre != val[1] or abs_pre != val[2] or first:
+                    first = False
+                    fich.write(ligne + "\n")
+                    id_pre = val[1]
+                    abs_pre = val[2]
+                    ligne = '        0.0;"  {}";"   {}";  {};  {};'.format(
+                        val[1], i + 1, val[2], val[3]
+                    )
+                else:
+                    ligne += "  {};".format(val[3])
+            fich.write(ligne)
 
     def create_filemet(self, dossier=None, typ_time=None, datefirst=None, dateend=None):
         """creation .met file"""
@@ -281,55 +278,53 @@ class ClassMascWQ:
             exit_satus = True
             return exit_satus, txt
 
-        fich = open(os.path.join(dossier, "mascaret.met"), "w")
+        with open(os.path.join(dossier, "mascaret.met"), "w") as fich:
+            header = "# {}\n".format(meteo_trac["name"][0])
+            header += "# Times (s) "
+            for info in self.tbwq.dico_meteo:
+                header += "{} ".format(info["name"])
 
-        header = "# {}\n".format(meteo_trac["name"][0])
-        header += "# Times (s) "
-        for info in self.tbwq.dico_meteo:
-            header += "{} ".format(info["name"])
+            header += "\n"
+            header += "         S\n"
+            fich.write(header)
 
-        header += "\n"
-        header += "         S\n"
-        fich.write(header)
+            t_pre = meteo_val[0][1] - deb_time
+            if t_pre > 0:
+                temps_list = self.mdb.run_query(
+                    "SELECT DISTINCT time FROM {schema}.laws_meteo ORDER BY time",
+                    fetch=True,
+                    schema=True,
+                )
+                time_inter = 0
+                for i, time in enumerate(temps_list):
+                    if time[0] >= deb_time:
+                        time_inter = temps_list[i - 1][0]
+                        break
 
-        t_pre = meteo_val[0][1] - deb_time
-        if t_pre > 0:
-            temps_list = self.mdb.run_query(
-                "SELECT DISTINCT time FROM {schema}.laws_meteo ORDER BY time",
-                fetch=True,
-                schema=True,
-            )
-            time_inter = 0
-            for i, time in enumerate(temps_list):
-                if time[0] >= deb_time:
-                    time_inter = temps_list[i - 1][0]
-                    break
+                val = self.mdb.run_query(
+                    "SELECT DISTINCT id_var, value FROM {schema}.laws_meteo "
+                    "WHERE id_config = %s AND time = %s "
+                    "ORDER BY id_var",
+                    fetch=True,
+                    params=[meteo_trac["id"][0], time_inter],
+                    schema=True,
+                )
+                list_val = []
+                for id, valu in val:
+                    valf = interpole(deb_time, [time_inter, meteo_val[0][1]], [valu, meteo_val[0][2]])
+                    # valf= (deb_time-time_inter)/(meteo_val[0][1]-time_inter) *\
+                    #       (meteo_val[0][2]-valu)+ valu
+                    list_val.append([id, deb_time, valf])
+                meteo_val = list_val + meteo_val
 
-            val = self.mdb.run_query(
-                "SELECT DISTINCT id_var, value FROM {schema}.laws_meteo "
-                "WHERE id_config = %s AND time = %s "
-                "ORDER BY id_var",
-                fetch=True,
-                params=[meteo_trac["id"][0], time_inter],
-                schema=True,
-            )
-            list_val = []
-            for id, valu in val:
-                valf = interpole(deb_time, [time_inter, meteo_val[0][1]], [valu, meteo_val[0][2]])
-                # valf= (deb_time-time_inter)/(meteo_val[0][1]-time_inter) *\
-                #       (meteo_val[0][2]-valu)+ valu
-                list_val.append([id, deb_time, valf])
-            meteo_val = list_val + meteo_val
-
-        t_pre = meteo_val[0][1] - deb_time
-        ligne = "{} ".format(t_pre)
-        for id, temps, val in meteo_val:
-            if t_pre != temps - deb_time:
-                fich.write(ligne + "\n")
-                t_pre = temps - deb_time
-                ligne = "{} {} ".format(t_pre, val)
-            else:
-                ligne += "{} ".format(val)
-        fich.write(ligne)
-        fich.close()
+            t_pre = meteo_val[0][1] - deb_time
+            ligne = "{} ".format(t_pre)
+            for id, temps, val in meteo_val:
+                if t_pre != temps - deb_time:
+                    fich.write(ligne + "\n")
+                    t_pre = temps - deb_time
+                    ligne = "{} {} ".format(t_pre, val)
+                else:
+                    ligne += "{} ".format(val)
+            fich.write(ligne)
         return exit_satus, ""
