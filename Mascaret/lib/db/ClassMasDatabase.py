@@ -1249,6 +1249,24 @@ $BODY$
             self.mgis.add_info(qry.as_string(self.con))
         self.run_query(qry, params=params)
 
+    @staticmethod
+    def _to_db_value(value):
+        """Convert numpy scalars to native Python types for psycopg2.
+
+        Parameters
+        ----------
+        value : object
+            Value to convert.
+
+        Returns
+        -------
+        object
+            Value that psycopg2 can adapt.
+        """
+        if isinstance(value, np.generic):
+            return value.item()
+        return value
+
     def insert(self, table, tab, colonnes, delim=" ", verbose=False):
         """
         Insert rows into table using nested dictionary structure.
@@ -1262,36 +1280,56 @@ $BODY$
         tmp = [colonnes[0]]
         tmp += sorted(colonnes[1:])
         var = ",".join(tmp)
-        valeurs = ""
-        for id in tab.keys():
-            if isinstance(id, str):
-                valeurs += "('" + str(id) + "',"
-            else:
-                valeurs += "(" + str(id) + ","
-            for k in sorted(tab[id].keys()):
-                if isinstance(tab[id][k], str):
-                    valeurs += "'" + tab[id][k] + "',"
-                elif isinstance(tab[id][k], list):
-                    valeurs += "'" + delim.join(tab[id][k]) + "',"
-                else:
-                    if tab[id][k] is not None:
-                        valeurs += str(tab[id][k]) + ","
-                    else:
-                        valeurs += "NULL,"
-            valeurs = valeurs[:-1] + "),"
-
-        valeurs = valeurs[:-1]
+        rows = []
+        params = []
+        for key, rec in tab.items():
+            row = [key]
+            for k in sorted(rec.keys()):
+                val = rec[k]
+                if isinstance(val, list):
+                    val = delim.join(val)
+                row.append(self._to_db_value(val))
+            placeholders = pgsql.SQL(",").join([pgsql.Placeholder()] * len(row))
+            rows.append(pgsql.SQL("({})").format(placeholders))
+            params.extend(row)
+        if not rows:
+            return True
 
         qry = pgsql.SQL("INSERT INTO {schema}.{table}({cols}) VALUES {vals};").format(
             schema=self.schema_id,
             table=pgsql.Identifier(table),
             cols=pgsql.SQL(var),
-            vals=pgsql.SQL(valeurs),
+            vals=pgsql.SQL(",").join(rows),
         )
         if verbose:
             self.mgis.add_info(qry.as_string(self.con))
-        err = self.run_query(qry)
+        err = self.run_query(qry, params=params)
         return err
+
+    def insert_run(self, run, scen):
+        """Insert a run entry in the runs table and return its id.
+
+        Parameters
+        ----------
+        run : str
+            Run name.
+        scen : str
+            Scenario name.
+
+        Returns
+        -------
+        int
+            Id of the inserted run.
+        """
+        date = "{:%Y-%m-%d %H:%M}".format(datetime.now())
+        qry = (
+            "INSERT INTO {schema}.runs (run, scenario, date) "
+            "VALUES (%s, %s, %s) RETURNING id;"
+        )
+        rows = self.run_query(qry, fetch=True, params=[run, scen, date], schema=True)
+        if not rows:
+            raise RuntimeError(f"Unable to create run {run} / {scen}")
+        return rows[0][0]
 
     def insert2(self, table, tab, verbose=False):
         """
@@ -1404,15 +1442,15 @@ $BODY$
         """
         for nom, t in tab.items():
             tab_var = []
+            params = []
             for k, v in tab[nom].items():
                 if not v and not isinstance(v, float) and not isinstance(v, int):
                     tab_var.append("{0}=NULL".format(k))
-                elif isinstance(v, str):
-                    tab_var.append("{0}='{1}'".format(k, v))
-                elif isinstance(v, list):
-                    tab_var.append("{0}='{1}'".format(k, " ".join(map(str, v))))
-                else:
-                    tab_var.append("{0}={1}".format(k, v))
+                    continue
+                if isinstance(v, list):
+                    v = " ".join(map(str, v))
+                tab_var.append("{0}=%s".format(k))
+                params.append(self._to_db_value(v))
 
             qry = pgsql.SQL("UPDATE {schema}.{table} SET {setters} WHERE {var}=%s;").format(
                 schema=self.schema_id,
@@ -1420,7 +1458,7 @@ $BODY$
                 setters=pgsql.SQL(", ".join(tab_var)),
                 var=pgsql.Identifier(var),
             )
-            self.run_query(qry, params=[nom])
+            self.run_query(qry, params=params + [self._to_db_value(nom)])
 
     def update_scalar(self, table, col, var_where, val, where_val):
         """
