@@ -44,6 +44,7 @@ from qgis.PyQt.QtWidgets import (
     QTableWidgetSelectionRange,
 )
 from qgis.PyQt.uic import loadUi
+from qgis.core import QgsExpression, QgsFeatureRequest
 from qgis.gui import QgsMapToolIdentify
 
 from .ClassMassGraph import MassGraph
@@ -742,64 +743,62 @@ class GraphProfil(GraphCommon):
         refresh_minor_bed_layer(self.mdb, self.mgis.iface)
 
     def sauve_topo(self):
-        """Save les modification du à la translation de la topo"""
+        """Save the topo changes due to the profile translation."""
+        req = QgsFeatureRequest().setFilterExpression(
+            QgsExpression.createFieldEqualityExpression("name", self.nom)
+        )
+        feat = next(self.coucheProfils.getFeatures(req), None)
+        geom_prof = feat.geometry() if feat is not None else None
+        srid = self.mdb.SRID
+
+        upd_null, upd_geom, ins_null, ins_geom = [], [], [], []
         for nom, t in self.topo.items():
             for x, z, gid, ordre in zip(t["x"], t["z"], t["gid"], t["ordre"]):
                 # Convert numpy types to native Python types for database compatibility
-                if hasattr(x, 'item'):
+                if hasattr(x, "item"):
                     x = x.item()
-                if hasattr(z, 'item'):
+                if hasattr(z, "item"):
                     z = z.item()
-                if hasattr(ordre, 'item'):
+                if hasattr(ordre, "item"):
                     ordre = ordre.item()
-                
-                for f in self.coucheProfils.getFeatures():
-                    if f["name"] == self.nom:
-                        if x < 0:
-                            geom = "NULL"
-                        else:
-                            interp = f.geometry().interpolate(x)
-                            if interp.isNull():
-                                geom = "NULL"
-                            else:
-                                # if interp.isNull():
-                                #     self.mgis.add_info(
-                                #         "Warning : Check the profil lenght")
 
-                                p = f.geometry().interpolate(x).asPoint()
-                                geom = "ST_SetSRID(ST_MakePoint({0}, {1}),{2})".format(
-                                    p.x(), p.y(), self.mdb.SRID
-                                )
+                p = None
+                if geom_prof is not None and x >= 0:
+                    interp = geom_prof.interpolate(x)
+                    if not interp.isNull():
+                        p = interp.asPoint()
 
                 if gid:
-                    if geom == "NULL":
-                        sql = "UPDATE {schema}.topo SET x=%s, geom=NULL, order_=%s WHERE gid=%s"
-                        self.mdb.run_query(sql, params=[x, ordre, gid], schema=True)
+                    if p is None:
+                        upd_null.append([x, ordre, gid])
                     else:
-                        sql = (
-                            "UPDATE {schema}.topo SET x = %s, "
-                            "geom = ST_SetSRID(ST_MakePoint(%s, %s), %s), order_=%s WHERE gid = %s"
-                        )
-                        self.mdb.run_query(
-                            sql, params=[x, p.x(), p.y(), self.mdb.SRID, ordre, gid], schema=True
-                        )
+                        upd_geom.append([x, p.x(), p.y(), srid, ordre, gid])
+                elif p is None:
+                    ins_null.append([nom, self.nom, ordre, x, z])
                 else:
-                    if geom == "NULL":
-                        sql = (
-                            "INSERT INTO {schema}.topo (name, profile, order_, x, z, geom) "
-                            "VALUES (%s, %s, %s, %s, %s, NULL)"
-                        )
-                        self.mdb.run_query(sql, params=[nom, self.nom, ordre, x, z], schema=True)
-                    else:
-                        sql = (
-                            "INSERT INTO {schema}.topo (name, profile, order_, x, z, geom) "
-                            "VALUES (%s, %s, %s, %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), %s))"
-                        )
-                        self.mdb.run_query(
-                            sql,
-                            params=[nom, self.nom, ordre, x, z, p.x(), p.y(), self.mdb.SRID],
-                            schema=True,
-                        )
+                    ins_geom.append([nom, self.nom, ordre, x, z, p.x(), p.y(), srid])
+
+        queries = [
+            ("UPDATE {schema}.topo SET x=%s, geom=NULL, order_=%s WHERE gid=%s", upd_null),
+            (
+                "UPDATE {schema}.topo SET x = %s, "
+                "geom = ST_SetSRID(ST_MakePoint(%s, %s), %s), order_=%s WHERE gid = %s",
+                upd_geom,
+            ),
+            (
+                "INSERT INTO {schema}.topo (name, profile, order_, x, z, geom) "
+                "VALUES (%s, %s, %s, %s, %s, NULL)",
+                ins_null,
+            ),
+            (
+                "INSERT INTO {schema}.topo (name, profile, order_, x, z, geom) "
+                "VALUES (%s, %s, %s, %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), %s))",
+                ins_geom,
+            ),
+        ]
+        for sql, rows in queries:
+            if rows:
+                self.mdb.run_query(sql, many=True, list_many=rows, schema=True)
 
         self.extrait_topo()
 
