@@ -100,20 +100,14 @@ class ClassXcasWriter:
                 if param in up_param.keys():
                     valeur = str(up_param[param])
             if b1:
-                try:
-                    cas.find(b1).text
-                except Exception:
+                balise1 = cas.find(b1)
+                if balise1 is None:
                     balise1 = SubElement(cas, b1)
-                # if not cas.find(b1):
-                #     balise1 = SubElement(cas, b1)
 
                 if b2:
-                    try:
-                        balise1.find(b2).text
-                    except Exception:
+                    balise2 = balise1.find(b2)
+                    if balise2 is None:
                         balise2 = SubElement(balise1, b2)
-                    # if not balise1.find(b2):
-                    #     balise2 = SubElement(balise1, b2)
                     par = SubElement(balise2, param)
 
                     par.text = valeur.lower()
