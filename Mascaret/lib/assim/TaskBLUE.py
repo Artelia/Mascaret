@@ -228,6 +228,12 @@ class TaskBLUE(QgsTask):
                 # Shutdown executor without waiting for remaining tasks
                 self.executor.shutdown(wait=False, cancel_futures=True)
                 return False
+            # Block until a model finishes (timeout keeps cancellation responsive)
+            concurrent.futures.wait(
+                list(self.running_futures.values()),
+                timeout=0.5,
+                return_when=concurrent.futures.FIRST_COMPLETED,
+            )
             # Check for completed futures
             done_indices = []
             for index, future in list(self.running_futures.items()):
@@ -266,8 +272,6 @@ class TaskBLUE(QgsTask):
                 del self.running_futures[index]
                 # Submit the next model if available
                 self._submit_next_model()
-            # Small sleep to avoid CPU spin
-            time.sleep(0.05)
             # Ensure all results are processed
         self._process_completed_results()
 
