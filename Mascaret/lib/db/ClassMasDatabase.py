@@ -1375,18 +1375,30 @@ $BODY$
         if not colonnes:
             raise ValueError("Column list cannot be empty")
 
-        # Construction optimisée en une ligne
-        placeholders = ",".join(["%s"] * len(colonnes))
         cols_sql = pgsql.SQL(",").join(pgsql.Identifier(c) for c in colonnes)
-        sql = pgsql.SQL("INSERT INTO {schema}.{table} ({cols}) VALUES ({vals});").format(
+        sql = pgsql.SQL("INSERT INTO {schema}.{table} ({cols}) VALUES %s;").format(
             schema=self.schema_id,
             table=pgsql.Identifier(table),
             cols=cols_sql,
-            vals=pgsql.SQL(placeholders),
         )
+        if not self.con:
+            self.mgis.add_info(
+                'There is no opened connection! Use "connect_pg" method before running query.'
+            )
+            return
         for i in range(0, len(liste_value), batch_size):
             batch = liste_value[i : i + batch_size]
-            self.run_query(sql, many=True, list_many=batch)
+            cur = self.con.cursor()
+            try:
+                # One multi-row INSERT per page instead of one statement per row
+                psycopg2.extras.execute_values(cur, sql, batch, page_size=1000)
+                self.con.commit()
+            except Exception as e:
+                if not self.con.closed:
+                    self.con.rollback()
+                self.mgis.add_info(repr(e))
+            finally:
+                cur.close()
 
     def buff_file(self, liste):
         txt = ""
