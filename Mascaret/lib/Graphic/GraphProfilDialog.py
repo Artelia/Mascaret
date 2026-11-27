@@ -1791,7 +1791,7 @@ class GraphProfil(GraphCommon):
                         geom = "NULL"
                     else:
                         geo_tmp = f.geometry().interpolate(x)
-                        if not geo_tmp.isNull:
+                        if not geo_tmp.isNull():
                             p = geo_tmp.asPoint()
                             # geom = "ST_MakePoint({0}, {1})".format(p.x(), p.y())
                             geom = "ST_SetSRID(ST_MakePoint({0}, {1}),{2})".format(
