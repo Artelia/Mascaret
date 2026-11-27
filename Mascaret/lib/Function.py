@@ -307,13 +307,11 @@ def read_version(masplug_path):
     :return: (str) version
     """
     val = None
-    file = open(os.path.join(masplug_path, "metadata.txt"), "r")
-    for ligne in file:
-        if ligne.find("version=") > -1:
-            ligne = ligne.split("=")
-            val = ligne[1].strip()
-            break
-    file.close()
+    with open(os.path.join(masplug_path, "metadata.txt"), encoding="utf-8") as file:
+        for ligne in file:
+            if ligne.startswith("version="):
+                val = ligne.split("=", 1)[1].strip()
+                break
     return val
 
 
