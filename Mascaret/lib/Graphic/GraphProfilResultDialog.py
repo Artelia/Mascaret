@@ -27,6 +27,7 @@ from qgis.PyQt.QtCore import Qt, qVersion
 from qgis.PyQt.QtWidgets import (
     QAction,
     QFileDialog,
+    QMessageBox,
     QTableWidget,
     QTableWidgetItem,
     QWidget,
@@ -400,8 +401,27 @@ class GraphProfilResultDialog(QWidget):
         self.lst_graph = lst_graph
         for i, graph in enumerate(lst_graph):
             self.cb_graph.addItem(graph["name"], graph["id"])
-        self.cb_graph.setCurrentIndex(self.cb_graph.findData(self.cur_pknum))
+        requested_pknum = self.cur_pknum
+        idx = self.cb_graph.findData(requested_pknum)
+        if idx == -1 and self.cb_graph.count() > 0:
+            idx = 0
+            self.cur_pknum = self.cb_graph.itemData(idx)
+        self.cb_graph.setCurrentIndex(idx)
         self.cb_graph.blockSignals(False)
+
+        if idx == -1:
+            QMessageBox.warning(
+                self, "Warning", "No profile is available for the selected run and scenario."
+            )
+        elif requested_pknum is not None and requested_pknum != self.cur_pknum:
+            QMessageBox.warning(
+                self,
+                "Warning",
+                "Profile at PK {} is not available for the selected run and scenario.\n"
+                "The displayed profile has been changed to {}.".format(
+                    requested_pknum, self.cb_graph.currentText()
+                ),
+            )
 
     def init_cb_det(self, id):
         self.cb_det.blockSignals(True)
@@ -428,8 +448,7 @@ class GraphProfilResultDialog(QWidget):
         self.cur_t = self.cb_det.itemData(self.cb_det.currentIndex())
 
         if self.cb_det.count() == 0:
-            self.graph_obj.main_axe.cla()
-            self.graph_obj.canvas.draw()
+            self.clear_graph()
             self.tw_data.clearContents()
         else:
             self.sld_det.setMaximum(self.cb_det.count() - 1)
@@ -492,8 +511,7 @@ class GraphProfilResultDialog(QWidget):
             if update:
                 self.update_data_profil()
         else:
-            self.graph_obj.main_axe.cla()
-            self.graph_obj.canvas.draw()
+            self.clear_graph()
             self.tw_data.clear()
 
     def detail_changed(self, up_lim=True):
@@ -504,9 +522,14 @@ class GraphProfilResultDialog(QWidget):
             self.sld_det.setValue(self.cb_det.currentIndex())
             self.update_data_profil()
         else:
+            self.clear_graph()
+            self.tw_data.clear()
+
+    def clear_graph(self):
+        """Clear the profile graph if its axis has been initialised."""
+        if self.graph_obj.main_axe is not None:
             self.graph_obj.main_axe.cla()
             self.graph_obj.canvas.draw()
-            self.tw_data.clear()
 
     def get_qmaj_max(self):
         """
@@ -526,6 +549,10 @@ class GraphProfilResultDialog(QWidget):
         """
 
         if not self.initialising:
+            if self.graph_obj.main_axe is None or self.cb_graph.currentIndex() == -1:
+                self.clear_graph()
+                self.tw_data.clear()
+                return
             self.curent_data["prof"] = dict(self.val_prof_ref[self.cur_pknum])
 
             if self.cur_run:
