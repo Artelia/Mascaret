@@ -427,6 +427,10 @@ class ClassMasDatabase(object):
             # self.mgis.add_info('path : {}'.format(style_file))
             # a mettre apres deplacement group pour etre pris en compte
             vlayer.loadNamedStyle(style_file)
+            if vlayer.name() == "visu_minor_river_bed":
+                layer_node = QgsProject.instance().layerTreeRoot().findLayer(vlayer.id())
+                if layer_node is not None:
+                    layer_node.setItemVisibilityChecked(False)
         except Exception as e:
             self.mgis.add_info(repr(e))
             # #

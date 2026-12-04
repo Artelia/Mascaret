@@ -750,7 +750,7 @@ class GraphProfil(GraphCommon):
         )
         feat = next(self.coucheProfils.getFeatures(req), None)
         geom_prof = feat.geometry() if feat is not None else None
-        srid = self.mdb.SRID
+        srid = self.coucheProfils.crs().postgisSrid() or self.mdb.SRID
 
         upd_null, upd_geom, ins_null, ins_geom = [], [], [], []
         for nom, t in self.topo.items():
@@ -873,6 +873,8 @@ class GraphProfil(GraphCommon):
 
                         ordre = 0
                         err = False
+                        geom_profil = f.geometry()
+                        srid = couche_profil.crs().postgisSrid() or self.mdb.SRID
                         try:
                             for ligne in fich:
                                 if ligne[0] != "#":
@@ -883,15 +885,17 @@ class GraphProfil(GraphCommon):
                                     x, z = (float(var) for var in ligne.split(sep))
 
                                     ordre += 1
-                                    if x < 0:
+                                    pt_geom = None
+                                    if x >= 0 and geom_profil and not geom_profil.isNull():
+                                        pt_geom = geom_profil.interpolate(x)
+                                    # interpolate() returns a null geometry when x exceeds
+                                    # the profile length: keep the point without geometry
+                                    if pt_geom is None or pt_geom.isNull() or pt_geom.isEmpty():
                                         geom = "NULL"
                                     else:
-                                        p = f.geometry().interpolate(x).asPoint()
-
-                                        # geom = "ST_MakePoint({0}, {1})".format(p.x(), p.y())
-
+                                        p = pt_geom.asPoint()
                                         geom = "ST_SetSRID(ST_MakePoint({0}, {1}),{2})".format(
-                                            p.x(), p.y(), self.mdb.SRID
+                                            p.x(), p.y(), srid
                                         )
 
                                     tab["name"].append("'" + basename + "'")
@@ -1786,6 +1790,7 @@ class GraphProfil(GraphCommon):
     def add_topo(self, xval, zval, basename):
         tab = {"name": [], "profile": [], "order_": [], "x": [], "z": [], "geom": []}
         ordre = 0
+        srid = self.coucheProfils.crs().postgisSrid() or self.mdb.SRID
         for f in self.coucheProfils.getFeatures():
             if f["name"] == self.nom:
                 for x, z in zip(xval, zval):
@@ -1798,7 +1803,7 @@ class GraphProfil(GraphCommon):
                             p = geo_tmp.asPoint()
                             # geom = "ST_MakePoint({0}, {1})".format(p.x(), p.y())
                             geom = "ST_SetSRID(ST_MakePoint({0}, {1}),{2})".format(
-                                p.x(), p.y(), self.mdb.SRID
+                                p.x(), p.y(), srid
                             )
                         else:
                             geom = "NULL"
