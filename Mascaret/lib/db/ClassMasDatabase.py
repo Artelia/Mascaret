@@ -235,6 +235,27 @@ class ClassMasDatabase(object):
             return result, descr
         return result
 
+    def get_srid(self, table, col="geom"):
+        """
+        Get the SRID of a geometry column of the current schema
+
+        Args:
+            :param table: (str) Table name.
+            :param col: (str) Geometry column name.
+
+        Returns:
+            int: SRID of the column, self.SRID if not found.
+        """
+        res = self.run_query(
+            "SELECT Find_SRID(%s, %s, %s);",
+            fetch=True,
+            params=(self.SCHEMA, table, col),
+            be_quiet=True,
+        )
+        if res and res[0][0]:
+            return int(res[0][0])
+        return self.SRID
+
     @staticmethod
     def result_iter(cursor, arraysize):
         """

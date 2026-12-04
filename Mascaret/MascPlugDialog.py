@@ -235,8 +235,9 @@ class MascPlugDialog(QMainWindow):
         # restore settings
         self.read_settings()
 
-        # set QGIS projection CRS as a default for MasPlug
-        self.ui.crsWidget.setCrs(self.iface.mapCanvas().mapSettings().destinationCrs())
+        # set QGIS projection CRS as a default for MasPlug (a loaded model keeps its own CRS)
+        if not (self.mdb and self.mdb.last_schema):
+            self.ui.crsWidget.setCrs(self.iface.mapCanvas().mapSettings().destinationCrs())
         self.update_default_crs()
 
         # # disable some actions until a connection to river database is established
@@ -384,7 +385,8 @@ class MascPlugDialog(QMainWindow):
 
     def update_default_crs(self):
         self.crs = self.ui.crsWidget.crs()
-        if self.mdb:
+        # A loaded model keeps the SRID stored in the database
+        if self.mdb and not self.mdb.last_schema:
             self.mdb.SRID = int(self.crs.postgisSrid())
         self.add_info("\nCurrent projection is {0}".format(self.crs.authid()))
 
@@ -625,6 +627,7 @@ class MascPlugDialog(QMainWindow):
                 break
 
         self.mdb.SCHEMA = model_name.lower()
+        self.mdb.SRID = int(self.crs.postgisSrid())
         self.mdb.create_model(self.dossier_sql)
         self.mdb.last_schema = self.mdb.SCHEMA
         self.enable_all_actions()
@@ -663,6 +666,9 @@ class MascPlugDialog(QMainWindow):
             self.iface.mapCanvas().waitWhileRendering()
 
             crs = QgsCoordinateReferenceSystem("POSTGIS:{}".format(self.mdb.SRID))
+            if crs.isValid() and QgsProject.instance().crs() != crs:
+                QgsProject.instance().setCrs(crs)
+                self.add_info("QGIS project CRS set to {}".format(crs.authid()))
             self.ui.crsWidget.setCrs(crs)
 
             self.mdb.last_schema = self.mdb.SCHEMA
