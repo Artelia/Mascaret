@@ -743,6 +743,31 @@ class GraphProfil(GraphCommon):
         update_all_bed_geometry(self.mdb)
         refresh_minor_bed_layer(self.mdb, self.mgis.iface)
 
+    def _topo_srids(self, couche):
+        """
+        Get the SRID of the profile layer and of the topo geometry column
+        :param couche: profile layer (QgsVectorLayer)
+        :return: (layer SRID, topo.geom column SRID)
+        """
+        srid_col = self.mdb.get_srid("topo")
+        srid_lyr = couche.crs().postgisSrid() or srid_col
+        return srid_lyr, srid_col
+
+    @staticmethod
+    def _sql_point(x, y, srid_lyr, srid_col):
+        """
+        Build the SQL expression of a point, reprojected if needed
+        :param x: x coordinate in the layer SRID
+        :param y: y coordinate in the layer SRID
+        :param srid_lyr: SRID of the layer
+        :param srid_col: SRID of the target geometry column
+        :return: SQL expression of the point
+        """
+        pt = "ST_SetSRID(ST_MakePoint({0}, {1}), {2})".format(x, y, srid_lyr)
+        if srid_lyr == srid_col:
+            return pt
+        return "ST_Transform({0}, {1})".format(pt, srid_col)
+
     def sauve_topo(self):
         """Save the topo changes due to the profile translation."""
         req = QgsFeatureRequest().setFilterExpression(
@@ -750,7 +775,7 @@ class GraphProfil(GraphCommon):
         )
         feat = next(self.coucheProfils.getFeatures(req), None)
         geom_prof = feat.geometry() if feat is not None else None
-        srid = self.coucheProfils.crs().postgisSrid() or self.mdb.SRID
+        srid_lyr, srid_col = self._topo_srids(self.coucheProfils)
 
         upd_null, upd_geom, ins_null, ins_geom = [], [], [], []
         for nom, t in self.topo.items():
@@ -773,17 +798,20 @@ class GraphProfil(GraphCommon):
                     if p is None:
                         upd_null.append([x, ordre, gid])
                     else:
-                        upd_geom.append([x, p.x(), p.y(), srid, ordre, gid])
+                        upd_geom.append([x, p.x(), p.y(), srid_lyr, srid_col, ordre, gid])
                 elif p is None:
                     ins_null.append([nom, self.nom, ordre, x, z])
                 else:
-                    ins_geom.append([nom, self.nom, ordre, x, z, p.x(), p.y(), srid])
+                    ins_geom.append(
+                        [nom, self.nom, ordre, x, z, p.x(), p.y(), srid_lyr, srid_col]
+                    )
 
         queries = [
             ("UPDATE {schema}.topo SET x=%s, geom=NULL, order_=%s WHERE gid=%s", upd_null),
             (
                 "UPDATE {schema}.topo SET x = %s, "
-                "geom = ST_SetSRID(ST_MakePoint(%s, %s), %s), order_=%s WHERE gid = %s",
+                "geom = ST_Transform(ST_SetSRID(ST_MakePoint(%s, %s), %s), %s), "
+                "order_=%s WHERE gid = %s",
                 upd_geom,
             ),
             (
@@ -793,7 +821,8 @@ class GraphProfil(GraphCommon):
             ),
             (
                 "INSERT INTO {schema}.topo (name, profile, order_, x, z, geom) "
-                "VALUES (%s, %s, %s, %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), %s))",
+                "VALUES (%s, %s, %s, %s, %s, "
+                "ST_Transform(ST_SetSRID(ST_MakePoint(%s, %s), %s), %s))",
                 ins_geom,
             ),
         ]
@@ -874,7 +903,7 @@ class GraphProfil(GraphCommon):
                         ordre = 0
                         err = False
                         geom_profil = f.geometry()
-                        srid = couche_profil.crs().postgisSrid() or self.mdb.SRID
+                        srid_lyr, srid_col = self._topo_srids(couche_profil)
                         try:
                             for ligne in fich:
                                 if ligne[0] != "#":
@@ -894,9 +923,7 @@ class GraphProfil(GraphCommon):
                                         geom = "NULL"
                                     else:
                                         p = pt_geom.asPoint()
-                                        geom = "ST_SetSRID(ST_MakePoint({0}, {1}),{2})".format(
-                                            p.x(), p.y(), srid
-                                        )
+                                        geom = self._sql_point(p.x(), p.y(), srid_lyr, srid_col)
 
                                     tab["name"].append("'" + basename + "'")
                                     tab["profile"].append("'" + profil + "'")
@@ -1790,7 +1817,7 @@ class GraphProfil(GraphCommon):
     def add_topo(self, xval, zval, basename):
         tab = {"name": [], "profile": [], "order_": [], "x": [], "z": [], "geom": []}
         ordre = 0
-        srid = self.coucheProfils.crs().postgisSrid() or self.mdb.SRID
+        srid_lyr, srid_col = self._topo_srids(self.coucheProfils)
         for f in self.coucheProfils.getFeatures():
             if f["name"] == self.nom:
                 for x, z in zip(xval, zval):
@@ -1801,10 +1828,7 @@ class GraphProfil(GraphCommon):
                         geo_tmp = f.geometry().interpolate(x)
                         if not geo_tmp.isNull():
                             p = geo_tmp.asPoint()
-                            # geom = "ST_MakePoint({0}, {1})".format(p.x(), p.y())
-                            geom = "ST_SetSRID(ST_MakePoint({0}, {1}),{2})".format(
-                                p.x(), p.y(), srid
-                            )
+                            geom = self._sql_point(p.x(), p.y(), srid_lyr, srid_col)
                         else:
                             geom = "NULL"
 
