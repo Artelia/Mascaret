@@ -104,6 +104,12 @@ class ClassExtractAssim:
                     self.zones.append(str(dico["name_law"]))
         keys = np.array([k for k in self.dict_stations])
 
+        if keys.size and np.size(masc_xcoords) == 0:
+            raise ValueError(
+                "No model nodes (Model.X is empty): check the model import "
+                "and the outputs of the previous run."
+            )
+
         for key in keys:
             for ix, x in enumerate(self.dict_stations[str(key)]["X"]):
                 # print(masc_xcoords)

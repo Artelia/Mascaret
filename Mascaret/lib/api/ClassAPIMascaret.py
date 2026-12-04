@@ -156,6 +156,12 @@ class ClassAPIMascaret:
             return 1
 
         self.masc.import_model(study_files[0], study_files[1])
+        if self.masc.error:
+            self.add_info(f"Model import failed: {self.masc.error_message()}")
+            return 1
+        if self.masc.get_var_size("Model.X")[0] <= 0:
+            self.add_info("Model geometry is empty (import failed).")
+            return 1
         self.init_hydro()
         self.init_crit_stop()
         self.init_struct()
@@ -637,7 +643,12 @@ class ClassAPIMascaret:
         self.tracer = tracer
         self.basin = basin
         self.assim = assim
-        self.initial(filename)
+        if self.initial(filename) != 0:
+            # Minimal cleanup: assimilation and structures were not initialised
+            self.add_info(self.masc.log_stream.getvalue())
+            self.masc.delete_mascaret()
+            self.mess.export_obj(self.dossier_file_masc)
+            raise RuntimeError(f"Initialisation failed:\n{self.mess.message()}")
         # # Early exit if a structure reported a blocking error during initialisation
         if self.clfg_lk.arret_comput or self.clfg_w.arret_comput:
             self.finalize()
