@@ -471,7 +471,7 @@ class TaskMascaret(QgsTask):
                 if is_init and not self.cond_api:
                     try:
                         with self._db_lock:
-                            self.generate_lig(params)
+                            self.generate_lig(params, results["id_run"])
                         if not self._copy_lig_files(params.get("RUN_REP")):
                             raise Exception()
                     except Exception:
@@ -535,16 +535,16 @@ class TaskMascaret(QgsTask):
             return False
         return True
 
-    def generate_lig(self, params):
+    def generate_lig(self, params, id_run):
         """Generate .lig output file from initialization model results.
 
         :param params: Dictionary containing model parameters and paths.
+        :param id_run: Id of the run where the init results were saved.
         :return: None
         """
-        name_run = params.get("run_name")
-        name_scen = f'{params.get("scen_name")}_init'
+        if id_run is None:
+            raise ValueError("No saved init run to build the .lig file")
         path_scen = params.get("RUN_REP")
-        id_run = self.insert_id_run(self.mdb, name_run, name_scen)
         cls_bc = ClassBCWriter(self.mdb, path_scen)
         cls_bc.opt_to_lig(id_run, os.path.join(path_scen, "mascaret.lig"))
 
