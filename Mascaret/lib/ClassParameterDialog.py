@@ -66,6 +66,8 @@ class ClassParameterDialog(QDialog):
         self.ui.actionbox_coef.triggered.connect(fct)
         fct = self.selb(self.ui.box_WaterLevel)
         self.ui.actionbox_WaterLevel.triggered.connect(fct)
+        self.ui.initialisationAuto.toggled.connect(self.ch_init_auto)
+        self.ch_init_auto(self.ui.initialisationAuto.isChecked())
         self.decentrement.hide()
 
     def init_ui(self):
@@ -322,6 +324,16 @@ class ClassParameterDialog(QDialog):
         """event change between law and evenment"""
         event = self.ui.evenement.isChecked()
         self.par["evenement"]["val"] = event
+
+    def ch_init_auto(self, checked):
+        """Force the init water level when the steady initialisation is enabled.
+
+        :param checked: State of the ``initialisationAuto`` checkbox.
+        :type checked: bool
+        """
+        if checked:
+            self.ui.LigEauInit.setChecked(True)
+        self.ui.LigEauInit.setEnabled(not checked)
 
     @staticmethod
     def str2bool(s):
