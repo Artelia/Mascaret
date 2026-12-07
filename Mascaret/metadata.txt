@@ -38,6 +38,8 @@ changelog=
             Fixed hydraulic structures: NULL CRITDTREG/DIRFG, mobile weir ZINITREG, ZMAXFG limit for "U" gates.
             Fixed laws starting one hour late and numpy error saving topo (QGIS 3.44+).
             Renamed "Delete run" to "Runs management".
+            Fixed .lig file creation after the initialisation run with the Mascaret executable.
+            "Initialisation with steady run" now forces "Presence of an init water level".
     7.0.8 : Fixed bug of Zbreak in hydraulic structures table.
             Fixed the limit code to 10 characters and add warning
     7.0.7 : Fixed multiple-observation handling for data assimilation.
