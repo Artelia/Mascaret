@@ -44,6 +44,16 @@ class ClassUpdate709:
         self.mgis.add_info("*** Update 7.0.9  ***", dbg=True)
         valide = True
 
+        sql_clean_null = {
+            "weirs_mob_val": (
+                "UPDATE {schema}.weirs_mob_val SET value = %s "
+                "WHERE name_var = %s AND value IS NULL;"
+            ),
+            "links_mob_val": (
+                "UPDATE {schema}.links_mob_val SET value = %s "
+                "WHERE name_var = %s AND value IS NULL;"
+            ),
+        }
         # Default values for regulation variables saved as NULL
         # (combo box not containing the loaded value when saving)
         lst_default = [
@@ -53,11 +63,12 @@ class ClassUpdate709:
             ("links_mob_val", "CRITDTREG", "NDTREG"),
         ]
         for tab, name_var, val_def in lst_default:
-            sql = (
-                "UPDATE {schema}." + tab + " SET value = %s WHERE name_var = %s AND value IS NULL;"
-            )
             try:
-                self.mdb.execute(sql, params=[val_def, name_var], schema=True)
+                self.mdb.execute(
+                    sql_clean_null[tab],
+                    params=[val_def, name_var],
+                    schema=True,
+                )
                 self.mgis.add_info(f"Clean NULL {name_var} in {tab} - OK", dbg=True)
             except Exception:
                 self.mgis.add_info(f"Clean NULL {name_var} in {tab} - ERROR")
