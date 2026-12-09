@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,6 +17,7 @@ email                :
  ***************************************************************************/
 
 """
+
 import datetime
 import os
 
@@ -25,7 +25,6 @@ from .Fct_model_file import around, backup_file
 
 
 class ClassGeoWriter:
-
     GEO_EXTENSION = ".geo"
     CASIER_EXTENSION = ".casier"
 
@@ -81,14 +80,14 @@ class ClassGeoWriter:
                             tab_x.append(around(var1))
                             tab_z.append(around(var2))
 
-                        fich.write("PROFIL Bief_{0} {1} {2}\n".format(branche, nom, abs))
+                        fich.write(f"PROFIL Bief_{branche} {nom} {abs}\n")
                         for x, z in zip(tab_x, tab_z):
                             if lit_min_g <= x <= lit_min_d:
                                 type = "B"
                             else:
                                 type = "T"
 
-                            fich.write("{0:.2f} {1:.2f} {2}\n".format(x, z, type))
+                            fich.write(f"{x:.2f} {z:.2f} {type}\n")
             if self.mess:
                 self.mess.add_mess("creatGeo", "info", "Creation the geometry is done")
         except Exception as e:
@@ -115,8 +114,8 @@ class ClassGeoWriter:
             # Write the File
             with open(geo_path, "w") as fich:
                 fich.write(
-                    "#  DATE : {0:%d/%m/%Y %H:%M:%S}\n"
-                    "#  PROJ. : {1}\n".format(datetime.date.today(), vlayer_crs_str)
+                    f"#  DATE : {datetime.date.today():%d/%m/%Y %H:%M:%S}\n"
+                    f"#  PROJ. : {vlayer_crs_str}\n"
                 )
 
                 iter = vlayer.getFeatures()
@@ -157,18 +156,8 @@ class ClassGeoWriter:
                             cood_axe_y = cood1Y + (cood2Y - cood1Y) / 2.0
 
                             fich.write(
-                                "PROFIL Bief_{0} {1} {2} {3} {4} {5} {6} "
-                                "AXE {7} {8}\n".format(
-                                    branche,
-                                    nom,
-                                    abs,
-                                    cood1X,
-                                    cood1Y,
-                                    cood2X,
-                                    cood2Y,
-                                    cood_axe_x,
-                                    cood_axe_y,
-                                )
+                                f"PROFIL Bief_{branche} {nom} {abs} {cood1X} {cood1Y} "
+                                f"{cood2X} {cood2Y} AXE {cood_axe_x} {cood_axe_y}\n"
                             )
                             dif = tab_x[-1] - geom.length()
                             if dif > 0:
@@ -189,10 +178,7 @@ class ClassGeoWriter:
                                     type = "T"
                                 # interpolate the distance on profile
                                 dpoint = geom.interpolate(x).asPoint()
-                                fich.write(
-                                    "{0:.2f} {1:.2f} {2} {3} "
-                                    "{4}\n".format(x, z, type, dpoint[0], dpoint[1])
-                                )
+                                fich.write(f"{x:.2f} {z:.2f} {type} {dpoint[0]} {dpoint[1]}\n")
 
             if self.mess:
                 self.mess.add_mess("creatGeoRef", "info", "Geometry creation done")
@@ -203,35 +189,57 @@ class ClassGeoWriter:
     def creer_geo_casier(self):
         """
         Create the .casier file with the surface-volume law for basins.
-        :return: None
+
+        Returns
+        -------
+        None
         """
         try:
-            geo_path = os.path.join(self.folder, f"{self.geo_filename}{self.CASIER_EXTENSION}")
+            geo_path = os.path.join(
+                self.folder, f"{self.geo_filename}{self.CASIER_EXTENSION}"
+            )
             backup_file(geo_path, self.CASIER_EXTENSION)
 
             casiers = self.mdb.select("basins", "active ORDER BY basinnum")
             lst_err = []
+
             with open(geo_path, "w") as fich:
                 for i, nom in enumerate(casiers["name"]):
-                    fich.write("CASIER {0}\n".format(nom))
+                    fich.write(f"CASIER {nom}\n")
+
                     cotes = casiers["level"][i]
                     surfaces = casiers["area"][i]
                     volumes = casiers["volume"][i]
+
                     if cotes is None or surfaces is None or volumes is None:
                         lst_err.append(i)
                         continue
-                    for j, cote in enumerate(cotes.split()):
+
+                    cotes = cotes.split()
+                    surfaces = surfaces.split()
+                    volumes = volumes.split()
+
+                    for cote, surface, volume in zip(cotes, surfaces, volumes):
                         fich.write(
-                            "{0:.2f} {1:.2f} {2:.2f}\n".format(
-                                float(cotes.split()[j]),
-                                float(surfaces.split()[j]),
-                                float(volumes.split()[j]),
-                            )
+                            f"{float(cote):.2f} "
+                            f"{float(surface):.2f} "
+                            f"{float(volume):.2f}\n"
                         )
-            if len(lst_err) > 0:
-                raise Exception("ErrBasin", "Basins law not specified. Id: " "{}".format(lst_err))
+
+            if lst_err:
+                raise Exception(
+                    "ErrBasin", f"Basins law not specified. Id: {lst_err}"
+                )
+
             if self.mess:
-                self.mess.add_mess("creatBasin", "info", "Creation of the basin file is done")
+                self.mess.add_mess(
+                    "creatBasin", "info", "Creation of the basin file is done"
+                )
+
         except Exception as e:
             if self.mess:
-                self.mess.add_mess("creatBasin", "critic", f"Error: save the basin file.\n{e}")
+                self.mess.add_mess(
+                    "creatBasin",
+                    "critic",
+                    f"Error: save the basin file.\n{e}",
+                )

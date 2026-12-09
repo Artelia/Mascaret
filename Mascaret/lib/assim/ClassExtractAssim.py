@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -21,8 +20,10 @@ email                :
 
 import json
 import os
-import numpy as np
 from pathlib import Path
+
+import numpy as np
+
 from .ClassAssimData import AssimData
 
 
@@ -79,7 +80,7 @@ class ClassExtractAssim:
 
     def get_coords_assim(self, masc_xcoords):
         """
-        creation run line in runs table
+        Creation run line in runs table
         :param masc_xcoords: cordonnées du modèle mascaret
         :return:
         """
@@ -125,7 +126,7 @@ class ClassExtractAssim:
                         ) * 3600
                 else:
                     raise FileNotFoundError(
-                        f'[ ERROR ] File {str(code_obs) + ".loi"} is not found '
+                        f"[ ERROR ] File {str(code_obs) + '.loi'} is not found "
                         "in Observation folder."
                     )
                 if index_obs not in self.dict_obs:
@@ -155,7 +156,7 @@ class ClassExtractAssim:
 
     def store_KS_values(self, KSmin, KSmaj):
         """
-        creation run line in runs table
+        Creation run line in runs table
         :param KSmin: KS values in minor bed
         :param KSmaj: KS_values in major bed
         :return:
@@ -167,7 +168,7 @@ class ClassExtractAssim:
 
     def store_result(self, valZ, valQ, time, num_zone=None):
         """
-        creation run line in runs table
+        Creation run line in runs table
         :param valZ: Z values (order of dict_zone keys)
         :param valQ: Discharge values (order of dict_zone keys)
         :param time: Current time
@@ -192,7 +193,7 @@ class ClassExtractAssim:
 
     def write_results(self, folder, name):
         """
-        creation run line in runs table
+        Creation run line in runs table
         :param folder: run name
         :param name: scenario name
         :return:

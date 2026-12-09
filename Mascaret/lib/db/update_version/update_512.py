@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,13 +16,13 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
 from lib.db import MasObject as Maso
 
 
 class ClassUpdate512:
-
     def __init__(self, check_tab):
         self.mdb = check_tab.mdb
         self.mgis = check_tab.mgis
@@ -65,7 +64,7 @@ class ClassUpdate512:
                     fichparam = os.path.join(self.mgis.dossier_sql, "parametres.csv")
                     # self.run_query(req.format(self.SCHEMA, fichparam))
                     liste_value = []
-                    with open(fichparam, "r") as file:
+                    with open(fichparam) as file:
                         for ligne in file:
                             liste_value.append(ligne.replace("\n", "").split(";"))
                     liste_col = self.mdb.list_columns("parametres")

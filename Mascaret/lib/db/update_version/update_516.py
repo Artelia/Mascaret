@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,14 +16,15 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import traceback
 
-from lib.db import MasObject as Maso
 from qgis.core import Qgis, QgsMessageLog
+
+from lib.db import MasObject as Maso
 
 
 class ClassUpdate516:
-
     def __init__(self, check_tab):
         self.mdb = check_tab.mdb
         self.mgis = check_tab.mgis
@@ -158,7 +158,6 @@ class ClassUpdate516:
 
                 err = self.mdb.run_query(sql, schema=True)
             elif test in ["fill_res", "fill_res_sect", "create", "fill_obs"]:
-
                 if test != "create":
                     t_sec = self.mdb.drop_table("results_sect", cascade=True)
                     t_pk = self.mdb.drop_table("results_by_pk", cascade=True)
@@ -204,7 +203,7 @@ class ClassUpdate516:
                     ntab = "results_sect_old"
                 elif not t_obs:
                     ntab = "observations_old"
-                self.mgis.add_info("Drop the  tables {0} - ERROR".format(ntab))
+                self.mgis.add_info(f"Drop the  tables {ntab} - ERROR")
                 valide = False
             else:
                 self.mgis.add_info("Drop the  tables - OK", dbg=True)
@@ -293,7 +292,7 @@ class ClassUpdate516:
                     if schema == ref_schema:
                         cond = True
                 if cond:
-                    qry = "DROP TRIGGER IF EXISTS {0} ON {1};\n".format(ntrigger, ntab)
+                    qry = f"DROP TRIGGER IF EXISTS {ntrigger} ON {ntab};\n"
                     self.mdb.run_query(qry)
                     if schema not in new_dico.keys():
                         new_dico[schema] = []

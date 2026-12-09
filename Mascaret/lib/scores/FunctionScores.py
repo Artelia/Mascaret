@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import numpy as np
 
 
@@ -62,13 +62,12 @@ def err_point(y_obs, y_pred):
     :param y_pred: (array) model data
     :return: error
     """
-
     return np.max(y_pred) - np.max(y_obs)
 
 
 def check_dt_cst(tps):
     """
-    check if deltat constant
+    Check if deltat constant
     :param tps: time data
     :return: true if deltat constant and deltat
     """
@@ -86,7 +85,7 @@ def check_dt_cst(tps):
 
 def calc_dist(dist_step=None):
     """
-    distribution list
+    Distribution list
     :param dist_step: distribution step
     :return: (list)distribution
     """
@@ -102,7 +101,7 @@ def calc_dist(dist_step=None):
 
 def generate_deltat(lst_time):
     """
-    generate deltat array
+    Generate deltat array
     :param lst_time: time list
     :return:
     """
@@ -145,7 +144,7 @@ def nash_crit(y_obs, y_pred):
 
 def mean_rabs_err(y_obs, y_pred, seuil=None):
     """
-    mean relative absolute error
+    Mean relative absolute error
     :param y_obs: (array)observation data
     :param y_pred: (array) model data
     :param seuil : threshold value
@@ -164,13 +163,12 @@ def mean_rabs_err(y_obs, y_pred, seuil=None):
 
 def mean_r_err(y_obs, y_pred, seuil=None):
     """
-    mean relative error
+    Mean relative error
     :param y_obs: (array)observation data
     :param y_pred: (array) model data
     :param seuil : threshold value
     :return: (array)  mean relative error
     """
-
     if seuil:
         tmp = np.ma.masked_array(y_obs, mask=((y_obs <= seuil) & (y_obs >= -seuil)))
         yn_obs = tmp.data
@@ -185,7 +183,7 @@ def mean_r_err(y_obs, y_pred, seuil=None):
 
 def mean_abs_err(y_obs, y_pred):
     """
-    mean absolute error
+    Mean absolute error
     :param y_obs: (array)observation data
     :param y_pred: (array) model data
     :return: (array) mean absolute error
@@ -195,17 +193,17 @@ def mean_abs_err(y_obs, y_pred):
 
 def mean_err(y_obs, y_pred):
     """
-    mean error
+    Mean error
     :param y_obs: (array)observation data
     :param y_pred: (array) model data
     :return:(array) mean error
     """
-    return np.mean((y_pred - y_obs))
+    return np.mean(y_pred - y_obs)
 
 
 def ecart_abs(y_obs, y_pred):
     """
-          absolute error
+          Absolute error
     :param y_obs: (array)observation data
     :param y_pred: (array) model data
           :return:(array) mean error
@@ -215,7 +213,7 @@ def ecart_abs(y_obs, y_pred):
 
 def ecart(y_obs, y_pred):
     """
-          error
+          Error
     :param y_obs: (array)observation data
     :param y_pred: (array) model data
           :return:(array) mean error
@@ -225,7 +223,7 @@ def ecart(y_obs, y_pred):
 
 def eqm(y_obs, y_pred):
     """
-    mean square error
+    Mean square error
     :param y_obs: (array)observation data
     :param y_pred: (array) model data
     :return: (array)mean square error
@@ -291,7 +289,7 @@ def persistence(y_obs, y_pred, tps_obs, deltat, sumc=False):
 
 def dist_abs_err(y_obs, y_pred, dist_step=None):
     """
-    absolute error quantiles
+    Absolute error quantiles
     :param y_obs: (array)observation data
     :param y_pred: (array) model data
     :param dist_step: distribution step
@@ -304,7 +302,7 @@ def dist_abs_err(y_obs, y_pred, dist_step=None):
 
 def dist_err(y_obs, y_pred, dist_step=None):
     """
-    error quantiles
+    Error quantiles
     :param y_obs: (array)observation data
     :param y_pred: (array) model data
     :param dist_step: distribution step
@@ -333,7 +331,7 @@ def vol_err(q_obs, q_pred, lst_time_pred, lst_time_obs):
 
 def std(y_obs, y_pred):
     """
-    standard deviation
+    Standard deviation
     :param y_obs: (array)observation data
     :param y_pred: (array) model data
     :return:(array) standard deviation
@@ -345,7 +343,7 @@ def std(y_obs, y_pred):
 
 def precision(y_obs, y_pred, seuil=None):
     """
-    mean relative absolute error in %
+    Mean relative absolute error in %
     :param y_obs: (array)observation data
     :param y_pred: (array) model data
     :param seuil : threshold value
@@ -356,7 +354,7 @@ def precision(y_obs, y_pred, seuil=None):
 
 def biais(y_obs, y_pred, seuil=None):
     """
-    mean relative error in %
+    Mean relative error in %
     :param y_obs: (array)observation data
     :param y_pred: (array) model data
     :param seuil : threshold value

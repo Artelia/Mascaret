@@ -24,15 +24,15 @@ collects results and emits signals in the original submission order.
 
 import concurrent.futures
 import os
+import shutil
 import subprocess
 import time
-import shutil
 
 from qgis.core import Qgis, QgsMessageLog, QgsTask
-from qgis.PyQt.QtCore import pyqtSignal, QObject
-from ..python_exec import resolve_python_executable
-from ..process_utils import run_cancellable
+from qgis.PyQt.QtCore import QObject, pyqtSignal
 
+from ..process_utils import run_cancellable
+from ..python_exec import resolve_python_executable
 
 MESSAGE_CATEGORY = "TaskBlue"
 
@@ -72,7 +72,6 @@ class TaskBLUE(QgsTask):
         Auto-calculated if None.
         :return: None.
         """
-
         super().__init__(description, QgsTask.CanCancel)
         self.signal = TaskSignals()
 
@@ -350,7 +349,6 @@ class TaskBLUE(QgsTask):
         dict
             Dictionary of keyword arguments ready to be passed to subprocess.run.
         """
-
         run_kwargs = {
             "cwd": script_dir,  # Working directory for the subprocess
             "text": True,  # Return stdout/stderr as strings instead of bytes

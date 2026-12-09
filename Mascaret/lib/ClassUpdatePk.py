@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
 from qgis.PyQt.QtCore import Qt, qVersion
@@ -59,7 +59,7 @@ class ClassUpdatePk(QDialog):
 
     def init_gui(self):
         """
-        initialisation GUI
+        Initialisation GUI
         """
         if QT_VERSION > 5:
             qt_tris = Qt.ItemFlag.ItemIsAutoTristate
@@ -89,7 +89,7 @@ class ClassUpdatePk(QDialog):
         selection = []
         for table in self.liste_tables:
             if _qt_is_checked(self.parent[table], check_level="any"):
-                selection.append("{}".format(table))
+                selection.append(f"{table}")
         self.close()
 
         if not self.mdb.check_fct(
@@ -102,11 +102,11 @@ class ClassUpdatePk(QDialog):
         sql = ""
         for i, table in enumerate(selection):
             if table in self.lst_tables_pt:
-                sql += "SELECT {0}.update_abscisse_point('{0}','{0}.{1}','{0}.{2}')" ";\n".format(
+                sql += "SELECT {0}.update_abscisse_point('{0}','{0}.{1}','{0}.{2}');\n".format(
                     self.mdb.SCHEMA, table, "branchs"
                 )
             elif table in self.lst_tables_p:
-                sql += "SELECT {0}.update_abscisse_profil('{0}','{0}.{1}','{0}.{2}')" ";\n".format(
+                sql += "SELECT {0}.update_abscisse_profil('{0}','{0}.{1}','{0}.{2}');\n".format(
                     self.mdb.SCHEMA, table, "branchs"
                 )
             elif table == "struct_config":

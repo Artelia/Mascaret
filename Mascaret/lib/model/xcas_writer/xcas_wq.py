@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,11 +17,11 @@ email                :
  ***************************************************************************/
 
 """
+
 from xml.etree.ElementTree import SubElement
 
-from ..Fct_model_file import fmt, check_none
-from ...Function import del_symbol
-from ...Function import str2bool
+from ...Function import del_symbol, str2bool
+from ..Fct_model_file import check_none, fmt
 
 
 def add_wq_xcas(mdb, fichier_cas, noyau, dict_libres, mess=None):
@@ -124,7 +123,7 @@ def add_wq_xcas(mdb, fichier_cas, noyau, dict_libres, mess=None):
     SubElement(tracer_source, "typeSources").text = fmt(typ)
     SubElement(tracer_source, "numBranche").text = fmt(numb)
     if check_none(abs) and mess:
-        txt = "Geometric object for tracer lateral inflows " "is not found"
+        txt = "Geometric object for tracer lateral inflows is not found"
         mess.add_mess("WQGeoLatInflow", "warning", txt)
     SubElement(tracer_source, "abscisses").text = fmt(abs)
     if check_none(leng) and mess:
@@ -144,7 +143,7 @@ def add_wq_xcas(mdb, fichier_cas, noyau, dict_libres, mess=None):
                 struct = SubElement(lois, "structureSParametresLoiTraceur")
                 SubElement(struct, "nom").text = name
                 SubElement(struct, "modeEntree").text = "1"
-                SubElement(struct, "fichier").text = "{}_tra.loi".format(del_symbol(name.lower()))
+                SubElement(struct, "fichier").text = f"{del_symbol(name.lower())}_tra.loi"
                 SubElement(struct, "uniteTps").text = "-0"
                 SubElement(struct, "nbPoints").text = "-0"
             except Exception as err:

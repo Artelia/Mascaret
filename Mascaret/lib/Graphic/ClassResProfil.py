@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -174,11 +173,10 @@ class ClassResProfil:
         :param z_level: line level
         :return:
         """
-
         line = LineString(line)
         geom = line.intersection(poly)
         if geom.is_empty:
-            txt = "[ ERROR ] No intersection : {}  {}".format(line, poly)
+            txt = f"[ ERROR ] No intersection : {line}  {poly}"
             if self.debug:
                 print(txt)
             self.warning_message += txt
@@ -206,7 +204,7 @@ class ClassResProfil:
         elif geom.geom_type == "LineString":
             line_disc = geom
         else:
-            txt = "Geo type non traite : {}".format(geom.geom_type)
+            txt = f"Geo type non traite : {geom.geom_type}"
             if self.debug:
                 print(txt)
             self.warning_message += txt
@@ -217,7 +215,7 @@ class ClassResProfil:
 
     def discret_pr_lg(self, pr, x_fond, zmin, zmax, pas=0.1, id_g=0, id_d=-1, cond_pas_z=True):
         """
-        vertical descritization
+        Vertical descritization
         :param pas : dz in m or nb of plan
         :param cond_pas_z : True si descritization in m or false in plan
         :param id_g : id_am_g id point left
@@ -283,13 +281,12 @@ class ClassResProfil:
         Print val to check
         :return:
         """
-
         for key in self.dico_res.keys():
             print("************************")
             print("Profil :", self.cas_prt[key])
             for elem, val in self.dico_res[key].items():
                 if elem != "poly":
-                    print("{} , {}".format(elem, val))
+                    print(f"{elem} , {val}")
 
     def get_poly_disc(self, line_disc, pt_bas):
         """
@@ -438,7 +435,7 @@ class ClassResProfil:
 
     def get_results(self):
         """
-        get result of "cross section result" :
+        Get result of "cross section result" :
             mirror width
             wet section
             wet perimeter

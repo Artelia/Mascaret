@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -25,16 +24,18 @@ from pathlib import Path
 from qgis.PyQt.QtCore import QDir, QModelIndex, QSortFilterProxyModel, qVersion
 from qgis.PyQt.QtGui import QTextCursor
 from qgis.PyQt.QtWidgets import QDialog
+
 try:
     from qgis.PyQt.QtWidgets import QFileSystemModel
 except ImportError:
     from qgis.PyQt.QtGui import QFileSystemModel
 
-from qgis.PyQt.uic import loadUi
 from qgis.core import Qgis, QgsApplication, QgsMessageLog
+from qgis.PyQt.uic import loadUi
 from qgis.utils import QDesktopServices, QUrl
 
-QT_VERSION = [int(v) for v in qVersion().split('.')][0]
+QT_VERSION = [int(v) for v in qVersion().split(".")][0]
+
 
 class LisFilterProxy(QSortFilterProxyModel):
     """Filter proxy model for .lis and .assim_lis files in QFileSystemModel."""

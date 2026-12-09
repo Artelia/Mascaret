@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,16 +17,17 @@ email                :
  ***************************************************************************/
 
 """
+
 import copy
 import os
+from xml.etree.ElementTree import Element, ElementTree, SubElement
 from xml.etree.ElementTree import parse as et_parse
-from xml.etree.ElementTree import ElementTree, Element, SubElement
 
-from .Fct_model_file import fmt, check_none, indent, backup_file, to_float_or_zero
-from .xcas_writer.xcas_basin import add_basin_xcas
-from .xcas_writer.xcas_seuil_link_mob import modif_seuil, modif_link
-from .xcas_writer.xcas_wq import add_wq_xcas
 from ..Function import del_symbol, str2bool
+from .Fct_model_file import backup_file, check_none, fmt, indent, to_float_or_zero
+from .xcas_writer.xcas_basin import add_basin_xcas
+from .xcas_writer.xcas_seuil_link_mob import modif_link, modif_seuil
+from .xcas_writer.xcas_wq import add_wq_xcas
 
 
 class ClassXcasWriter:
@@ -39,7 +39,6 @@ class ClassXcasWriter:
         :param folder: Path to the output folder.
         :param mess: Optional message handler object.
         """
-
         self.mdb = mdb
         self.folder = folder
         self.mess = mess
@@ -245,9 +244,7 @@ class ClassXcasWriter:
                 nb_pas = max(int(diff / float(planim_val)) + 1, nb_pas)
             except Exception:
                 if self.mess:
-                    self.mess.add_mess(
-                        "CheckPlani_{}".format(str(j)), "warning", "Check planim abs:{}".format(abs)
-                    )
+                    self.mess.add_mess(f"CheckPlani_{str(j)}", "warning", f"Check planim abs:{abs}")
 
             if sg or sd:
                 if sg:
@@ -531,7 +528,7 @@ class ClassXcasWriter:
                         self.mess.add_mess(
                             "LawChang_" + nom,
                             "debug",
-                            "The  {} law changes type 6 => 1".format(nom),
+                            f"The  {nom} law changes type 6 => 1",
                         )
                 elif dict_lois[nom]["type"] == 7:
                     dict_lois[nom]["type"] = 2
@@ -539,7 +536,7 @@ class ClassXcasWriter:
                         self.mess.add_mess(
                             "LawChang_" + nom,
                             "debug",
-                            "The  {} law changes type 7 => 2".format(nom),
+                            f"The  {nom} law changes type 7 => 2",
                         )
 
         nb = len(dict_lois.keys())
@@ -556,7 +553,7 @@ class ClassXcasWriter:
             # law must be the same than order File.law for API
             # SubElement(donnees, "fichier").text = '{}.loi'.format(
             #    del_symbol(self.geom_obj_toname(nom, dict_lois[nom]['type'])))
-            SubElement(donnees, "fichier").text = "{}.loi".format(del_symbol(nom))
+            SubElement(donnees, "fichier").text = f"{del_symbol(nom)}.loi"
             SubElement(donnees, "uniteTps").text = "-0"
             SubElement(donnees, "nbPoints").text = "-0"
             SubElement(donnees, "nbDebitsDifferents").text = "-0"
@@ -614,11 +611,11 @@ class ClassXcasWriter:
         parametres_generaux.find("code").text = "1"
         parametres_generaux.find("presenceCasiers").text = "false"
         parametres_temporels = param_cas.find("parametresTemporels")
-        parametres_temporels.find("pasTemps").text = "{}".format(dt_init)
+        parametres_temporels.find("pasTemps").text = f"{dt_init}"
         parametres_temporels.find("critereArret").text = "2"
-        parametres_temporels.find("nbPasTemps").text = "{}".format(np_pas_temps_init)
+        parametres_temporels.find("nbPasTemps").text = f"{np_pas_temps_init}"
         tini0 = to_float_or_zero(parametres_temporels.find("tempsInit").text)
-        parametres_temporels.find("tempsMax").text = "{}".format(temps_max + tini0)
+        parametres_temporels.find("tempsMax").text = f"{temps_max + tini0}"
         parametres_temporels.find("pasTempsVar").text = "false"
         geom_reseau = param_cas.find("parametresGeometrieReseau")
         type_cond = geom_reseau.find("extrLibres").find("typeCond")
@@ -636,7 +633,7 @@ class ClassXcasWriter:
             donnee = child.find("donnees").find("fichier")
             temp = donnee.text.split(".")
 
-            donnee.text = "{}_init.loi".format(del_symbol(temp[0]))
+            donnee.text = f"{del_symbol(temp[0])}_init.loi"
 
         initiales = param_cas.find("parametresConditionsInitiales")
         initiales.find("repriseEtude").find("repriseCalcul").text = "false"

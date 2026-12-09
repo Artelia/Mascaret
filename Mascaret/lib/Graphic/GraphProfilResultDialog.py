@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -34,21 +33,20 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.PyQt.uic import loadUi
 from qgis.utils import QApplication
-from shapely.geometry import GeometryCollection
-from shapely.geometry import shape
+from shapely.geometry import GeometryCollection, shape
 from shapely.ops import unary_union
 
+from ..Function import fill_zminbed, tw_to_txt
 from .ClassResProfil import ClassResProfil, get_valeurs
 from .GraphResult import GraphResult
 from .WidgetProfResultDialog import WidgetProfResultDialog
-from ..Function import tw_to_txt, fill_zminbed
 
 QT_VERSION = [int(v) for v in qVersion().split(".")][0]
 
 
 def list_sql(liste, typ="str"):
     """
-    list to srting for sql script
+    List to srting for sql script
     :param liste: element list
     :param typ : element type
     :return:
@@ -56,9 +54,9 @@ def list_sql(liste, typ="str"):
     txt = "("
     for t_res in liste:
         if typ == "str":
-            txt += "'{}',".format(t_res)
+            txt += f"'{t_res}',"
         elif typ == "int" or typ == "float":
-            txt += "{},".format(t_res)
+            txt += f"{t_res},"
     txt = txt[:-1] + ")"
     return txt
 
@@ -160,7 +158,7 @@ class GraphProfilResultDialog(QWidget):
     def get_profil_data(self):
         """Get data of a profile"""
         if self.cur_run is not None:
-            txt = self.mdb.select_distinct("comments", "runs", where="id={}".format(self.cur_run))
+            txt = self.mdb.select_distinct("comments", "runs", where=f"id={self.cur_run}")
             if txt:
                 txt = txt["comments"][0]
                 if not isinstance(txt, str):
@@ -250,7 +248,7 @@ class GraphProfilResultDialog(QWidget):
                     del cl_geo
 
     def get_run_plani(self, pk, get_bas=False):
-        where = "id_runs = {} AND pknum = {}".format(self.cur_run, pk)
+        where = f"id_runs = {self.cur_run} AND pknum = {pk}"
         elem_plani = self.mdb.select(
             "runs_plani",
             order="id_type,id_order",
@@ -259,7 +257,7 @@ class GraphProfilResultDialog(QWidget):
         )
 
         if get_bas:
-            where = "id_runs = {0} AND var = 'pt_bas' AND type_res = 'opt'".format(self.cur_run)
+            where = f"id_runs = {self.cur_run} AND var = 'pt_bas' AND type_res = 'opt'"
 
             elem = self.mdb.select("runs_graph", order="id", where=where, list_var=["val"])
 
@@ -300,7 +298,7 @@ class GraphProfilResultDialog(QWidget):
                     cond = True
                 else:
                     # check if data
-                    where = "id_runs = {} ".format(self.cur_run)
+                    where = f"id_runs = {self.cur_run} "
                     test = self.mdb.select_distinct("id_type", "runs_plani", where=where)
                     if not test:
                         cond = True
@@ -337,7 +335,7 @@ class GraphProfilResultDialog(QWidget):
         return True, dico_plani
 
     def get_runs_graph(self):
-        sql = "SELECT type_res, var, val FROM {schema}.runs_graph " "WHERE id_runs = %s ORDER BY id"
+        sql = "SELECT type_res, var, val FROM {schema}.runs_graph WHERE id_runs = %s ORDER BY id"
 
         rows = self.mdb.run_query(sql, fetch=True, params=[self.cur_run], schema=True)
 
@@ -380,7 +378,7 @@ class GraphProfilResultDialog(QWidget):
         lst_graph = None
         if self.cur_run:
             # add comment
-            txt = self.mdb.select_distinct("comments", "runs", where="id={}".format(self.cur_run))
+            txt = self.mdb.select_distinct("comments", "runs", where=f"id={self.cur_run}")
             if txt:
                 txt = txt["comments"][0]
                 if not isinstance(txt, str):
@@ -417,10 +415,9 @@ class GraphProfilResultDialog(QWidget):
             QMessageBox.warning(
                 self,
                 "Warning",
-                "Profile at PK {} is not available for the selected run and scenario.\n"
-                "The displayed profile has been changed to {}.".format(
-                    requested_pknum, self.cb_graph.currentText()
-                ),
+                f"Profile at PK {requested_pknum} is not available "
+                "for the selected run and scenario.\n"
+                f"The displayed profile has been changed to {self.cb_graph.currentText()}.",
             )
 
     def init_cb_det(self, id):
@@ -439,7 +436,7 @@ class GraphProfilResultDialog(QWidget):
         for time_ in self.info_graph["opt"]["time"]:
             if self.date:
                 aff = self.date + timedelta(seconds=time_)
-                aff = "{:%d/%m/%Y %H:%M:%S}.{:02.0f}".format(aff, aff.microsecond / 10000.0)
+                aff = f"{aff:%d/%m/%Y %H:%M:%S}.{aff.microsecond / 10000.0:02.0f}"
             else:
                 aff = str(time_)
             self.cb_det.addItem(aff, time_)
@@ -455,7 +452,7 @@ class GraphProfilResultDialog(QWidget):
         self.cb_det.blockSignals(False)
 
     def run_changed(self):
-        """change fct for cb_run"""
+        """Change fct for cb_run"""
         self.graph_obj.update_limites = True
         self.cb_scen.blockSignals(True)
         self.init_cb_scen()
@@ -463,7 +460,7 @@ class GraphProfilResultDialog(QWidget):
         self.cb_scen.blockSignals(False)
 
     def scen_changed(self):
-        """change scen"""
+        """Change scen"""
         self.graph_obj.update_limites = True
         if self.cb_scen.currentIndex() != -1:
             self.cur_run = self.cb_scen.itemData(self.cb_scen.currentIndex())
@@ -475,7 +472,7 @@ class GraphProfilResultDialog(QWidget):
             self.detail_changed()
 
     def graph_changed_profil(self, update=True):
-        """change graph of profile"""
+        """Change graph of profile"""
         self.graph_obj.update_limites = True
         if self.cb_graph.currentIndex() != -1:
             self.cur_pknum = self.cb_graph.itemData(self.cb_graph.currentIndex())
@@ -515,7 +512,7 @@ class GraphProfilResultDialog(QWidget):
             self.tw_data.clear()
 
     def detail_changed(self, up_lim=True):
-        """change pk or data"""
+        """Change pk or data"""
         self.graph_obj.update_limites = up_lim
         if self.cb_det.currentIndex() != -1:
             self.cur_t = self.cb_det.itemData(self.cb_det.currentIndex())
@@ -533,21 +530,18 @@ class GraphProfilResultDialog(QWidget):
 
     def get_qmaj_max(self):
         """
-        get Flowrate for Zmax
+        Get Flowrate for Zmax
         :return:
         """
-        where = "id_runs = {0} AND pknum = {1} " "AND var ={2} ".format(
-            self.cur_run, self.cur_pknum, self.id_qmaj
-        )
+        where = f"id_runs = {self.cur_run} AND pknum = {self.cur_pknum} AND var ={self.id_qmaj} "
         qmaj_max = self.mgis.mdb.select_max("val", "results", where=where)
         return qmaj_max
 
     def update_data_profil(self):
         """
-        update graph data for profile
+        Update graph data for profile
         :return:
         """
-
         if not self.initialising:
             if self.graph_obj.main_axe is None or self.cb_graph.currentIndex() == -1:
                 self.clear_graph()
@@ -560,15 +554,17 @@ class GraphProfilResultDialog(QWidget):
                     val = self.zmax_save
                     qmaj_max = self.get_qmaj_max()
                 else:
-                    where = "id_runs = {0} AND pknum = {1} " "AND var ={2} AND time = {3}".format(
-                        self.cur_run, self.cur_pknum, self.id_z, self.cur_t
+                    where = (
+                        f"id_runs = {self.cur_run} AND pknum = {self.cur_pknum} "
+                        f"AND var ={self.id_z} AND time = {self.cur_t}"
                     )
                     val = self.mgis.mdb.select("results", where=where, list_var=["val"])
                     if val:
                         val = val["val"][0]
 
-                    where = "id_runs = {0} AND pknum = {1} " "AND var ={2} AND time = {3}".format(
-                        self.cur_run, self.cur_pknum, self.id_qmaj, self.cur_t
+                    where = (
+                        f"id_runs = {self.cur_run} AND pknum = {self.cur_pknum} "
+                        f"AND var ={self.id_qmaj} AND time = {self.cur_t}"
                     )
                     qmaj_max = self.mgis.mdb.select_max("val", "results", where=where)
 
@@ -584,23 +580,21 @@ class GraphProfilResultDialog(QWidget):
                     val_str = None
                     if self.zmax_save:
                         val_str = round(self.zmax_save, 3)
-                    self.graph_obj.main_axe.title.set_text(
-                        "Max of water level, {0} m " "".format(val_str)
-                    )
+                    self.graph_obj.main_axe.title.set_text(f"Max of water level, {val_str} m ")
 
                 elif isinstance(self.cur_t, float):
                     zlevel = self.curent_data["prof"]["Z"][0]
                     try:
                         self.graph_obj.main_axe.title.set_text(
-                            "Water level, {0} m - {1} s"
-                            "".format(
+                            "Water level, {0} m - {1} s".format(
                                 self.curent_data["prof"]["Z"][0], float(self.cb_det.currentText())
                             )
                         )
                     except ValueError:
                         self.graph_obj.main_axe.title.set_text(
-                            "Water level, {0} m - {1}"
-                            "".format(self.curent_data["prof"]["Z"][0], self.cb_det.currentText())
+                            "Water level, {0} m - {1}".format(
+                                self.curent_data["prof"]["Z"][0], self.cb_det.currentText()
+                            )
                         )
                 self.graph_obj.main_axe.set_xlabel(r"Distance ($m$)")
                 self.graph_obj.main_axe.set_ylabel(r"Level ($m$)")
@@ -740,7 +734,7 @@ class GraphProfilResultDialog(QWidget):
 
         default_name = os.path.join(self.mgis.repProject, txt.replace(" ", "_").replace(":", "-"))
         file_name_path, _ = QFileDialog.getSaveFileName(
-            self, "saveFile", "{0}.csv".format(default_name), filter="CSV (*.csv *.)"
+            self, "saveFile", f"{default_name}.csv", filter="CSV (*.csv *.)"
         )
 
         if file_name_path:
@@ -766,7 +760,7 @@ class CopySelectedCellsAction(QAction):
                      a QTableWidget. A {0} was given."""
             raise ValueError(chaine.format(type(cur_tw)))
 
-        super(CopySelectedCellsAction, self).__init__("Copy", cur_tw)
+        super().__init__("Copy", cur_tw)
         self.setShortcut("Ctrl+C")
         self.triggered.connect(self.copy_cells_to_clipboard)
         self.cur_tw = cur_tw

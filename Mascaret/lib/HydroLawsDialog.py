@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import csv
 import io
 import os
@@ -24,10 +24,9 @@ from datetime import timedelta
 
 import numpy as np
 from matplotlib.dates import date2num
-from pandas import pivot_table, DataFrame
-from qgis.PyQt.QtCore import QDate, QDateTime, QTime, QVariant, Qt, qVersion
-from qgis.PyQt.QtGui import QColor
-from qgis.PyQt.QtGui import QStandardItemModel, QStandardItem, QKeySequence
+from pandas import DataFrame, pivot_table
+from qgis.PyQt.QtCore import QDate, QDateTime, Qt, QTime, QVariant, qVersion
+from qgis.PyQt.QtGui import QColor, QKeySequence, QStandardItem, QStandardItemModel
 from qgis.PyQt.QtWidgets import (
     QButtonGroup,
     QComboBox,
@@ -48,7 +47,7 @@ from qgis.PyQt.uic import loadUi
 from qgis.utils import QApplication
 
 # from .table_WQ import table_WQ
-from .Function import data_to_float, data_to_date, del_2space, del_symbol
+from .Function import data_to_date, data_to_float, del_2space, del_symbol
 from .Graphic.GraphHydro import GraphHydroLaw
 
 QT_VERSION = [int(v) for v in qVersion().split(".")][0]
@@ -257,7 +256,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def init_ui(self):
         """
-        initialize GUI
+        Initialize GUI
         :return:
         """
         self.laws_pages.setCurrentIndex(0)
@@ -273,7 +272,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def fill_tree_laws(self, id=None):
         """
-        fill list laws
+        Fill list laws
         :param id:  id law
         :return:
         """
@@ -332,7 +331,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def selected_law_changed(self):
         """
-        action when select law
+        Action when select law
         :return:
         """
         self.update_cb_graph_opt()
@@ -340,7 +339,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def update_cb_graph_opt(self):
         """
-        update graph
+        Update graph
         :return:
         """
         cur_opt = self.cb_graph_opt.currentData()
@@ -379,7 +378,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def display_graph_home(self):
         """
-        display graph
+        Display graph
         :return:
         """
         if self.tree_laws.selectedItems():
@@ -404,7 +403,7 @@ class ClassHydroLawsDialog(QDialog):
             self.graph_home.init_curv()
 
     def new_law(self):
-        """create new law button"""
+        """Create new law button"""
         dlg = ClassHydroLawCreateDialog()
         if QT_VERSION > 5:
             ret = dlg.exec()  # PyQt6
@@ -417,7 +416,7 @@ class ClassHydroLawsDialog(QDialog):
             self.display_law_info()
 
     def edit_law(self):
-        """edit law button"""
+        """Edit law button"""
         if self.tree_laws.selectedItems():
             itm = self.tree_laws.selectedItems()[0]
             self.cur_law = itm.data(0, 32)
@@ -427,7 +426,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def delete_law(self):
         """
-        delete law button
+        Delete law button
         :return:
         """
         if self.tree_laws.selectedItems():
@@ -444,11 +443,11 @@ class ClassHydroLawsDialog(QDialog):
                 QMessageBox.question(
                     self,
                     "Law Settings",
-                    "Delete {} ?".format(name_law),
+                    f"Delete {name_law} ?",
                     cancel_bt | ok_bt,
                 )
             ) == ok_bt:
-                self.mgis.add_info("Deletion of {} Hydro Law".format(name_law))
+                self.mgis.add_info(f"Deletion of {name_law} Hydro Law")
                 self.mdb.execute(
                     "DELETE FROM {schema}.law_values WHERE id_law = %s",
                     schema=True,
@@ -469,7 +468,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def display_law_info(self):
         """
-        fill info law
+        Fill info law
         :return:
         """
         cur_date = QDateTime(QDate().currentDate(), QTime(0, 0, 0))
@@ -532,7 +531,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def update_cb_geom(self, vdef=None):
         """
-        fill comboBox for the geometries
+        Fill comboBox for the geometries
         :param vdef:
         :return:
         """
@@ -611,7 +610,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def fill_tab_laws(self):
         """
-        fill law table
+        Fill law table
         :return:
         """
         self.tab_sets.setModel(self.create_tab_model())
@@ -683,7 +682,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def fill_tab_laws_weir_zam(self):
         """
-        fill the table of weir zam law
+        Fill the table of weir zam law
         :return:
         """
         self.tab_sets.setModel(self.create_tab_model_weir_zam())
@@ -758,12 +757,12 @@ class ClassHydroLawsDialog(QDialog):
         model.insertColumns(1, n_z_av)
 
         for r, q in enumerate(self.list_q):
-            model.setHeaderData(r + 1, qt_vert, "Q{}".format(r + 1), qt_disr)
+            model.setHeaderData(r + 1, qt_vert, f"Q{r + 1}", qt_disr)
             itm = QStandardItemGray(q)
             model.setItem(r + 1, 0, itm)
 
         for c, z_av in enumerate(self.list_z_av):
-            model.setHeaderData(c + 1, qt_hori, "Zdown{}".format(c + 1), qt_disr)
+            model.setHeaderData(c + 1, qt_hori, f"Zdown{c + 1}", qt_disr)
             itm = QStandardItemGray(z_av)
             model.setItem(0, c + 1, itm)
 
@@ -778,7 +777,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def new_time(self):
         """
-        add time
+        Add time
         :return:
         """
         self.filling_tab = True
@@ -820,7 +819,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def short_cut_row_del(self):
         """
-        delete line
+        Delete line
         :return:
         """
         if self.tab_sets.hasFocus():
@@ -960,7 +959,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def new_q(self):
         """
-        add new Q value
+        Add new Q value
         :return:
         """
         if QT_VERSION > 5:
@@ -974,7 +973,7 @@ class ClassHydroLawsDialog(QDialog):
         model = self.tab_sets.model()
         r = model.rowCount()
         model.insertRow(r)
-        model.setHeaderData(r, qt_vert, "Q{}".format(r), qt_disr)
+        model.setHeaderData(r, qt_vert, f"Q{r}", qt_disr)
 
         if r == 1:
             val = 0.0
@@ -993,7 +992,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def delete_q(self):
         """
-        delete q value
+        Delete q value
         :return:
         """
         if self.tab_sets.selectedIndexes():
@@ -1008,7 +1007,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def new_z_av(self):
         """
-        add new Z value
+        Add new Z value
         :return:
         """
         if QT_VERSION > 5:
@@ -1021,7 +1020,7 @@ class ClassHydroLawsDialog(QDialog):
         model = self.tab_sets.model()
         c = model.columnCount()
         model.insertColumn(c)
-        model.setHeaderData(c, qt_hori, "Zdown{}".format(c), qt_disr)
+        model.setHeaderData(c, qt_hori, f"Zdown{c}", qt_disr)
 
         if c == 1:
             val = 0.0
@@ -1040,7 +1039,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def delete_z_av(self):
         """
-        delete z value
+        Delete z value
         :return:
         """
         if self.tab_sets.selectedIndexes():
@@ -1092,7 +1091,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def correct_order_row(self, itm):
         """
-        change order
+        Change order
         :param itm:  new item
         :return:
         """
@@ -1120,7 +1119,7 @@ class ClassHydroLawsDialog(QDialog):
         model.insertRow(new_row)
 
         for r in range(1, model.rowCount()):
-            model.setHeaderData(r, qt_vert, "Q{}".format(r), qt_disr)
+            model.setHeaderData(r, qt_vert, f"Q{r}", qt_disr)
 
         itm = QStandardItemGray(val_q)
         model.setItem(new_row, 0, itm)
@@ -1159,7 +1158,7 @@ class ClassHydroLawsDialog(QDialog):
             qt_hori = Qt.Horizontal
             qt_disr = Qt.DisplayRole
         for c in range(1, model.columnCount()):
-            model.setHeaderData(c, qt_hori, "Zdown{}".format(c), qt_disr)
+            model.setHeaderData(c, qt_hori, f"Zdown{c}", qt_disr)
 
         itm = QStandardItemGray(val_z)
         model.setItem(0, new_col, itm)
@@ -1177,10 +1176,9 @@ class ClassHydroLawsDialog(QDialog):
 
     def import_law(self):
         """
-        fct to import law
+        Fct to import law
         :return:
         """
-
         file, _ = QFileDialog.getOpenFileName(
             None, "File Selection", self.mgis.repProject, "File (*.txt *.csv *.loi)"
         )
@@ -1269,7 +1267,7 @@ class ClassHydroLawsDialog(QDialog):
         :param sep: (str) separator
         :return:
         """
-        with open(file, "r") as filein:
+        with open(file) as filein:
             error = False
             first_ligne = True
             format_time = None
@@ -1283,9 +1281,7 @@ class ClassHydroLawsDialog(QDialog):
             for num_ligne, ligne in enumerate(filein):
                 if ligne[0] != "#":
                     ligne = del_2space(ligne)
-                    liste = (
-                        ligne.replace("\n", "").replace("\t", " ").strip().split(sep)
-                    )
+                    liste = ligne.replace("\n", "").replace("\t", " ").strip().split(sep)
                     if self.param_law["xIsTime"] and liste[0] in ["S", "M", "H", "J"]:
                         if liste[0] == "M":
                             coef_time = 1.0 * 60.0
@@ -1346,7 +1342,7 @@ class ClassHydroLawsDialog(QDialog):
             self.update_courbe("all")
         else:
             # self.mgis.add_info("Import failed ({})".format(file))
-            QMessageBox.warning(self, "Error", "Import failed ({})".format(file))
+            QMessageBox.warning(self, "Error", f"Import failed ({file})")
 
     def import_file_weir_zam(self, file, sep=";"):
         """
@@ -1355,7 +1351,7 @@ class ClassHydroLawsDialog(QDialog):
         :param sep: (str) separator
         :return:
         """
-        with open(file, "r") as filein:
+        with open(file) as filein:
             if QT_VERSION > 5:
                 qt_hori = Qt.Orientation.Horizontal
                 qt_vert = Qt.Orientation.Vertical
@@ -1370,9 +1366,7 @@ class ClassHydroLawsDialog(QDialog):
             rows = list()
             for num_ligne, ligne in enumerate(filein):
                 if ligne[0] != "#":
-                    ligne = (
-                        ligne.replace("\n", "").replace("\t", " ").strip().split(sep)
-                    )
+                    ligne = ligne.replace("\n", "").replace("\t", " ").strip().split(sep)
                     if len(ligne) == nb_col:
                         row = [data_to_float(r) for r in ligne]
                         if None in row:
@@ -1385,7 +1379,6 @@ class ClassHydroLawsDialog(QDialog):
                         print("e1")
                         error = True
                         break
-
 
         if not error:
             self.filling_tab = True
@@ -1417,12 +1410,12 @@ class ClassHydroLawsDialog(QDialog):
             model.insertColumns(1, n_z_av)
 
             for r, q in enumerate(self.list_q):
-                model.setHeaderData(r + 1, qt_vert, "Q{}".format(r + 1), qt_disr)
+                model.setHeaderData(r + 1, qt_vert, f"Q{r + 1}", qt_disr)
                 itm = QStandardItemGray(q)
                 model.setItem(r + 1, 0, itm)
 
             for c, z_av in enumerate(self.list_z_av):
-                model.setHeaderData(c + 1, qt_hori, "Zdown{}".format(c + 1), qt_disr)
+                model.setHeaderData(c + 1, qt_hori, f"Zdown{c + 1}", qt_disr)
                 itm = QStandardItemGray(z_av)
                 model.setItem(0, c + 1, itm)
 
@@ -1440,7 +1433,7 @@ class ClassHydroLawsDialog(QDialog):
             self.rb_abs_q.click()
         else:
             # self.mgis.add_info("Import failed ({})".format(file))
-            QMessageBox.warning(self, "Error", "Import failed ({})".format(file))
+            QMessageBox.warning(self, "Error", f"Import failed ({file})")
 
     ######################################################################
     #
@@ -1450,7 +1443,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def update_courbe(self, courbes="all"):
         """
-        update curve
+        Update curve
         :param courbes: curve to update
         :return:
         """
@@ -1485,7 +1478,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def update_graph_weir_zam(self):
         """
-        update graph fir weir Zam Law
+        Update graph fir weir Zam Law
         :return:
         """
         g = self.graph_edit
@@ -1516,7 +1509,7 @@ class ClassHydroLawsDialog(QDialog):
             prfx_z = "Q"
 
         for idx, z in enumerate(g.list_z):
-            name = "{0} {1} ({2})".format(prfx_z, idx + 1, round(z, 2))
+            name = f"{prfx_z} {idx + 1} ({round(z, 2)})"
             g.list_var.append({"id": idx, "name": name})
             (g.courbe_laws,) = g.axes.plot([], [], zorder=100 - idx, label=name)
             g.courbes.append(g.courbe_laws)
@@ -1565,7 +1558,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def enable_date_end(self, b):
         """
-        enable end date
+        Enable end date
         :param b: is enable or not
         :return:
         """
@@ -1584,13 +1577,14 @@ class ClassHydroLawsDialog(QDialog):
 
     def change_date_start(self):
         """
-        action when start date change
+        Action when start date change
         :return:
         """
-        date, time = self.de_start.date().toString("dd-MM-yyyy"), self.de_start.time().toString(
-            "HH:mm:ss"
+        date, time = (
+            self.de_start.date().toString("dd-MM-yyyy"),
+            self.de_start.time().toString("HH:mm:ss"),
         )
-        date_str = "'{} {}'".format(date, time)
+        date_str = f"'{date} {time}'"
         self.date_start = data_to_date(date_str)
 
         if self.param_law["xIsTime"]:
@@ -1612,13 +1606,14 @@ class ClassHydroLawsDialog(QDialog):
 
     def change_date_end(self):
         """
-        get last date when it changes
+        Get last date when it changes
         :return:
         """
-        date, time = self.de_end.date().toString("dd-MM-yyyy"), self.de_end.time().toString(
-            "HH:mm:ss"
+        date, time = (
+            self.de_end.date().toString("dd-MM-yyyy"),
+            self.de_end.time().toString("HH:mm:ss"),
         )
-        date_str = "'{} {}'".format(date, time)
+        date_str = f"'{date} {time}'"
         self.date_end = data_to_date(date_str)
 
     def chg_time(self, vbt):
@@ -1645,7 +1640,7 @@ class ClassHydroLawsDialog(QDialog):
     ######################################################################
 
     def accept_page2(self):
-        """action when valide page"""
+        """Action when valide page"""
         name_law = self.txt_name.text() if self.txt_name.text() else None
         if not name_law:
             QMessageBox.warning(self, "Error", "Variable Law Name is needed !")
@@ -1658,7 +1653,7 @@ class ClassHydroLawsDialog(QDialog):
             params=[name_law, self.cur_law],
         )
         if rows:
-            QMessageBox.warning(self, "Error", "Law Name '{}' already exists !".format(name_law))
+            QMessageBox.warning(self, "Error", f"Law Name '{name_law}' already exists !")
             return
 
         geom_obj = self.cb_geom.currentData() if self.cb_geom.currentIndex() != 0 else None
@@ -1672,7 +1667,7 @@ class ClassHydroLawsDialog(QDialog):
             date_start, date_end = None, None
 
         if self.cur_law == -1:
-            self.mgis.add_info("Addition of {} Hydro Law".format(name_law))
+            self.mgis.add_info(f"Addition of {name_law} Hydro Law")
             self.mdb.run_query(
                 "INSERT INTO {schema}.law_config "
                 "(name, geom_obj, starttime, endtime, id_law_type, active, comment) "
@@ -1687,7 +1682,7 @@ class ClassHydroLawsDialog(QDialog):
             )
             self.cur_law = res[0][0]
         else:
-            self.mgis.add_info("Editing of {} ".format(name_law), dbg=True)
+            self.mgis.add_info(f"Editing of {name_law} ", dbg=True)
             self.mdb.run_query(
                 "UPDATE {schema}.law_config SET name = %s, geom_obj = %s, "
                 "starttime = %s, endtime = %s, "
@@ -1735,7 +1730,7 @@ class ClassHydroLawsDialog(QDialog):
 
     def reject_page2(self):
         """
-        action when reject page
+        Action when reject page
         :return:
         """
         self.mgis.add_info("Cancel of Hydro Law Setting", dbg=True)
@@ -1744,7 +1739,7 @@ class ClassHydroLawsDialog(QDialog):
         self.tree_laws.setFocus()
 
     def copier(self):
-        """copier la zone sélectionnée dans le clipboard"""
+        """Copier la zone sélectionnée dans le clipboard"""
         selection = self.tab_sets.selectedIndexes()
         if selection:
             rows = sorted(index.row() for index in selection)
@@ -1807,7 +1802,7 @@ class ItemEditorFactory(QItemEditorFactory):
 
 class ClassHydroLawCreateDialog(QDialog):
     def __init__(self, parent=None):
-        super(ClassHydroLawCreateDialog, self).__init__(parent)
+        super().__init__(parent)
         if QT_VERSION > 5:
             qt_ok = QDialogButtonBox.StandardButton.Ok
             qt_cancel = QDialogButtonBox.StandardButton.Cancel
@@ -1833,7 +1828,7 @@ class ClassHydroLawCreateDialog(QDialog):
 
 class QStandardItemGray(QStandardItem):
     def __init__(self, v, enab=True, parent=None):
-        super(QStandardItemGray, self).__init__(parent)
+        super().__init__(parent)
 
         self.setBackground(QColor("#E9E7E3"))
         self.setData(v, 0)

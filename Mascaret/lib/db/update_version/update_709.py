@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -55,8 +54,7 @@ class ClassUpdate709:
         ]
         for tab, name_var, val_def in lst_default:
             sql = (
-                "UPDATE {schema}." + tab + " SET value = %s "
-                "WHERE name_var = %s AND value IS NULL;"
+                "UPDATE {schema}." + tab + " SET value = %s WHERE name_var = %s AND value IS NULL;"
             )
             try:
                 self.mdb.execute(sql, params=[val_def, name_var], schema=True)

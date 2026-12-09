@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 import shutil
 
@@ -103,7 +103,6 @@ def typ_struct(meth):
     :param meth (int): Method code
     :return: (int or None) Law type
     """
-
     if meth == 0 or meth == 4 or meth == 1 or meth == 5 or meth == 3:
         return 1
     else:
@@ -125,7 +124,6 @@ def compress_run_file(dossier_file_masc, rep, typ_compress="zip", mgis=None):
     Return :
         :return (boolean) exit status
     """
-
     try:
         shutil.make_archive(
             os.path.join(rep, os.path.basename(dossier_file_masc)),
@@ -145,7 +143,6 @@ def compress_run_file(dossier_file_masc, rep, typ_compress="zip", mgis=None):
 
 def del_folder_mas(dossier_file_masc, mgis=None):
     """Delete the copy folder"""
-
     try:
         shutil.rmtree(dossier_file_masc)
     except Exception as e:

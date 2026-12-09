@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,7 +16,8 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
-from qgis.core import QgsProject, QgsCoordinateTransform, QgsGeometry
+
+from qgis.core import QgsCoordinateTransform, QgsGeometry, QgsProject
 
 
 def reproject_geom_to_project(geom, source_crs):
@@ -28,7 +28,6 @@ def reproject_geom_to_project(geom, source_crs):
                        If None, geometry is returned as-is.
     :return: QgsGeometry reprojected into the project CRS.
     """
-
     if source_crs is None or not source_crs.isValid():
         return geom
 

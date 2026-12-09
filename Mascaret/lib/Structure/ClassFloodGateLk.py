@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,6 +17,7 @@ email                :
  ***************************************************************************/
 
 """
+
 import traceback
 
 import numpy as np
@@ -279,7 +279,7 @@ class ClassFloodGateLk:
                 param["SECCON"] = idx
 
             else:
-                self.add_info("[WARNING] Regulation point not found for numlink {}.".format(id_lk))
+                self.add_info(f"[WARNING] Regulation point not found for numlink {id_lk}.")
             param["SEC_BREAK"] = self.masc.get("Model.Link.StoR.Node", param["id_mas"])
         del coords
 
@@ -421,7 +421,6 @@ class ClassMethRegul:
         :param param: Dictionary of floodgate parameters.
         :param id_lk: Link ID.
         """
-
         param.update(
             {
                 "rup_level": param["level0"],

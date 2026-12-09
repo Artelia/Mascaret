@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,6 +17,7 @@ email                :
  ***************************************************************************/
 
 """
+
 import traceback
 
 import numpy as np
@@ -270,9 +270,7 @@ class ClassMobilWeirs:
             if idx:
                 param["SECCON"] = max(idx - 1, 0)
             else:
-                self.add_info(
-                    "[WARNING] Regulation point not found for numWeirs {}.".format(id_weir)
-                )
+                self.add_info(f"[WARNING] Regulation point not found for numWeirs {id_weir}.")
         del coords
 
     def search_weirs_to_param_fg(self):
@@ -281,7 +279,6 @@ class ClassMobilWeirs:
         This includes retrieving initial values and preparing parameters for computation.
         :return: None
         """
-
         size_sing = self.masc.get_var_size("Model.Weir.Name")[0]
         tini = self.masc.get("Model.InitTime")
         coords = []
@@ -328,7 +325,7 @@ class ClassMobilWeirs:
                     }
                 )
             else:
-                self.add_info("[WARNING] Id_mas not found for ID weirs {}.".format(id_weir))
+                self.add_info(f"[WARNING] Id_mas not found for ID weirs {id_weir}.")
         del coords
 
     def fill_results_fg_mv(self, id_weir, param):
@@ -418,7 +415,7 @@ class ClassMethRegul:
             self.add_info(
                 "***** ERROR: "
                 "Closing level value must be lower opening level value\n"
-                " for the {} link ".format(id_weir)
+                f" for the {id_weir} link "
             )
             return False
         return True
@@ -431,7 +428,6 @@ class ClassMethRegul:
         :param param_fg (dict): Dictionary of mobile weirs parameters
         :return: val_check (float)
         """
-
         key = param_fg["OPEN_CLOSE"]
 
         # conditions
@@ -466,7 +462,6 @@ class ClassMethRegul:
         :param time (float): Current simulation time
         :return: (dict) Dictionary of updated mobile weirs parameters
         """
-
         status = param["OPEN_CLOSE"]
         if status in [None, "INIT", "MAINT"]:
             param["TIME_SAVE"] = time
@@ -566,6 +561,5 @@ class ClassMethTime:
         :param time (float): Current simulation time
         :return: (dict) Dictionary of updated mobile weirs parameters
         """
-
         dnew = {"level": np.interp(time, param["TIMEZ"], param["VALUEZ"])}
         return dnew

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,8 +17,8 @@ email                :
  ***************************************************************************/
 """
 
-from .ClassAssimData import AssimData
 from ..ClassMessage import ClassMessage
+from .ClassAssimData import AssimData
 
 
 class ClassStorageDB:
@@ -52,7 +51,6 @@ class ClassStorageDB:
 
     def storage_results(self):
         """Dispatch storage based on control type."""
-
         dispatch = {
             "ctrlKS": self.storage_ctrl_ks,
             "ctrlLaw": self.storage_ctrl_law,

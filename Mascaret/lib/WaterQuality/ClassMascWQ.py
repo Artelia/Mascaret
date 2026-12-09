@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -19,10 +18,11 @@ email                :
 comment:
 
 """
+
 import os
 
+from ..Function import del_symbol, interpole
 from .ClassTableWQ import ClassTableWQ
-from ..Function import interpole, del_symbol
 
 
 class ClassMascWQ:
@@ -56,7 +56,7 @@ class ClassMascWQ:
         self.cur_wq_mod_int = int(val)
 
     def create_filephy(self, dossier=None):
-        """creation .phy file"""
+        """Creation .phy file"""
         if dossier is None:
             dossier = self.dossier_file_masc
         result = self.mdb.select(
@@ -73,7 +73,7 @@ class ClassMascWQ:
                 fich.write("{} : {}\n".format(result["value"][idx], result["text"][idx]))
 
     def law_tracer(self, dossier=None):
-        """creation of law file for tracer"""
+        """Creation of law file for tracer"""
         if dossier is None:
             dossier = self.dossier_file_masc
         # init_case=True
@@ -111,9 +111,7 @@ class ClassMascWQ:
                     params=[self.cur_wq_mod_int, name],
                 )
                 if not loi_trac["id"]:
-                    self.mgis.add_info(
-                        "The <<{}>> law doesn't exist. Please check  laws. ".format(name)
-                    )
+                    self.mgis.add_info(f"The <<{name}>> law doesn't exist. Please check  laws. ")
                 else:
                     loi_val, col = self.mdb.run_query(
                         "SELECT DISTINCT id_trac, time, value "
@@ -126,24 +124,26 @@ class ClassMascWQ:
                         schema=True,
                     )
                     # write law
-                    with open(os.path.join(dossier, del_symbol(name.lower()) + "_tra.loi"), "w") as fich:
-                        header = "# {}\n".format(name)
+                    with open(
+                        os.path.join(dossier, del_symbol(name.lower()) + "_tra.loi"), "w"
+                    ) as fich:
+                        header = f"# {name}\n"
                         header += "# Times (s) "
                         for sigle in list_trac["sigle"]:
-                            header += "C_{} ".format(sigle)
+                            header += f"C_{sigle} "
 
                         header += "\n"
                         header += "         S\n"
                         fich.write(header)
                         t_pre = loi_val[0][1]
-                        ligne = "{} ".format(t_pre)
+                        ligne = f"{t_pre} "
                         for id, temps, val in loi_val:
                             if t_pre != temps:
                                 fich.write(ligne + "\n")
                                 t_pre = temps
-                                ligne = "{} {} ".format(t_pre, val)
+                                ligne = f"{t_pre} {val} "
                             else:
-                                ligne += "{} ".format(val)
+                                ligne += f"{val} "
                         fich.write(ligne)
                     # # case Steady
                     # if init_case:
@@ -172,7 +172,7 @@ class ClassMascWQ:
         return dict_loi_tr
 
     def init_conc_tracer(self, dossier=None):
-        """creation of initial concentration file for tracer"""
+        """Creation of initial concentration file for tracer"""
         if dossier is None:
             dossier = self.dossier_file_masc
         init_trac = self.mdb.select(
@@ -217,15 +217,13 @@ class ClassMascWQ:
                     fich.write(ligne + "\n")
                     id_pre = val[1]
                     abs_pre = val[2]
-                    ligne = '        0.0;"  {}";"   {}";  {};  {};'.format(
-                        val[1], i + 1, val[2], val[3]
-                    )
+                    ligne = f'        0.0;"  {val[1]}";"   {i + 1}";  {val[2]};  {val[3]};'
                 else:
-                    ligne += "  {};".format(val[3])
+                    ligne += f"  {val[3]};"
             fich.write(ligne)
 
     def create_filemet(self, dossier=None, typ_time=None, datefirst=None, dateend=None):
-        """creation .met file"""
+        """Creation .met file"""
         exit_satus = False
         if dossier is None:
             dossier = self.dossier_file_masc
@@ -311,20 +309,22 @@ class ClassMascWQ:
                 )
                 list_val = []
                 for id, valu in val:
-                    valf = interpole(deb_time, [time_inter, meteo_val[0][1]], [valu, meteo_val[0][2]])
+                    valf = interpole(
+                        deb_time, [time_inter, meteo_val[0][1]], [valu, meteo_val[0][2]]
+                    )
                     # valf= (deb_time-time_inter)/(meteo_val[0][1]-time_inter) *\
                     #       (meteo_val[0][2]-valu)+ valu
                     list_val.append([id, deb_time, valf])
                 meteo_val = list_val + meteo_val
 
             t_pre = meteo_val[0][1] - deb_time
-            ligne = "{} ".format(t_pre)
+            ligne = f"{t_pre} "
             for id, temps, val in meteo_val:
                 if t_pre != temps - deb_time:
                     fich.write(ligne + "\n")
                     t_pre = temps - deb_time
-                    ligne = "{} {} ".format(t_pre, val)
+                    ligne = f"{t_pre} {val} "
                 else:
-                    ligne += "{} ".format(val)
+                    ligne += f"{val} "
             fich.write(ligne)
         return exit_satus, ""

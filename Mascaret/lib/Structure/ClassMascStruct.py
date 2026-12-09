@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import collections
 import os
 
@@ -62,7 +62,6 @@ class ClassMascStruct:
         :param list_final: data law
         :return:
         """
-
         if not list_final:
             return
         with open(os.path.join(dossier, f"{nom}.loi"), "w") as fich:
@@ -78,7 +77,7 @@ class ClassMascStruct:
 
     def sort_law(self, list_final):
         """
-        sort the law
+        Sort the law
         :param list_final: law data
         :return:
         """

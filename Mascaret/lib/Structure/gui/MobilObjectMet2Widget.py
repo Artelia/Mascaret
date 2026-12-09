@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,13 +16,14 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
 from qgis.PyQt.QtCore import pyqtSignal
 from qgis.PyQt.QtWidgets import QWidget
 from qgis.PyQt.uic import loadUi
 
-from .FctDialog import ctrl_set_value, ctrl_get_value, fill_qcombobox
+from .FctDialog import ctrl_get_value, ctrl_set_value, fill_qcombobox
 
 
 class ClassMobilObjectMet2Widget(QWidget):
@@ -39,10 +39,10 @@ class ClassMobilObjectMet2Widget(QWidget):
         self.mgis = mgis
         self.mdb = self.mgis.mdb
         self.typ_obj = typ_obj
-        self.cur_obj = int()
+        self.cur_obj = 0
         self.filling_tab = False
         self.graph = None
-        self.lvls = [int(), int()]
+        self.lvls = [0, 0]
         self.dvelo = {"open": {"old_unit": 1, "val": 1.0}, "close": {"old_unit": 1, "val": 1.0}}
         self.ui = loadUi(
             os.path.join(self.mgis.masplugPath, "ui/structures/ui_mobil_object_met2.ui"), self
@@ -482,9 +482,7 @@ class ClassMobilObjectMet2Widget(QWidget):
         """
         self.cur_obj = object_id
         if self.cur_obj:
-
             if self.typ_obj == "weir":
-
                 fill_qcombobox(
                     self.ui.cb_dir,
                     [["D", "bottom"]],
@@ -544,8 +542,8 @@ class ClassMobilObjectMet2Widget(QWidget):
                     fill_qcombobox(
                         self.ui.cb_basin,
                         [
-                            [b_sta_id, "Start basin ({})".format(b_sta_name)],
-                            [b_end_id, "End basin ({})".format(b_end_name)],
+                            [b_sta_id, f"Start basin ({b_sta_name})"],
+                            [b_end_id, f"End basin ({b_end_name})"],
                         ],
                     )
                     self.d_var["USEBASIN"]["vdef"] = True
@@ -587,7 +585,7 @@ class ClassMobilObjectMet2Widget(QWidget):
             self.fill_controls()
 
     def fill_controls(self):
-        """fill table"""
+        """Fill table"""
         self.input_def_values()
         if self.cur_obj:
             l_var = list(self.d_var.keys())

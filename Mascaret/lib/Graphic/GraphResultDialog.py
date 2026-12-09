@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -20,10 +19,10 @@ email                :
 """
 
 import os
-from datetime import timedelta, datetime
+from datetime import datetime, timedelta
 
-from qgis.PyQt.QtGui import QColor
 from qgis.PyQt.QtCore import QSize, Qt, qVersion
+from qgis.PyQt.QtGui import QColor
 from qgis.PyQt.QtWidgets import (
     QAction,
     QFileDialog,
@@ -36,17 +35,17 @@ from qgis.PyQt.QtWidgets import (
 from qgis.PyQt.uic import loadUi
 from qgis.utils import QApplication
 
-from .CurveSelector import SlideCurveSelectorWidget, CompareCurveSelectorWidget
-from .GraphResult import GraphResult
-from ..Function import tw_to_txt, interpole, fill_zminbed
+from ..Function import fill_zminbed, interpole, tw_to_txt
 from ..scores.ClassScoresResDialog import ClassScoresResDialog
+from .CurveSelector import CompareCurveSelectorWidget, SlideCurveSelectorWidget
+from .GraphResult import GraphResult
 
 QT_VERSION = [int(v) for v in qVersion().split(".")][0]
 
 
 def list_sql(liste, typ="str"):
     """
-    list to srting for sql script
+    List to srting for sql script
     :param liste: element list
     :param typ : element type
     :return:
@@ -54,9 +53,9 @@ def list_sql(liste, typ="str"):
     txt = "("
     for t_res in liste:
         if typ == "str":
-            txt += "'{}',".format(t_res)
+            txt += f"'{t_res}',"
         elif typ == "int" or typ == "float":
-            txt += "{},".format(t_res)
+            txt += f"{t_res},"
     txt = txt[:-1] + ")"
     return txt
 
@@ -146,7 +145,7 @@ class GraphResultDialog(QWidget):
 
     def add_wgt_compare(self):
         """
-        compare mode widget
+        Compare mode widget
         :return:
         """
         param_init, param_date = dict(), dict()
@@ -195,7 +194,7 @@ class GraphResultDialog(QWidget):
 
     def del_wgt_compare(self):
         """
-        del graphic in compare mode
+        Del graphic in compare mode
         :return:
         """
         idx = self.lw_graph.currentRow()
@@ -224,7 +223,7 @@ class GraphResultDialog(QWidget):
 
     def graph_mode_changed(self, idx):
         """
-        change mode graphic
+        Change mode graphic
         :param idx: index
         :return:
         """
@@ -236,7 +235,7 @@ class GraphResultDialog(QWidget):
 
     def slider_graph_edited(self, idx, param):
         """
-        slider management
+        Slider management
         :param idx: index
         :param param: dict of paramater
         :return:
@@ -246,7 +245,7 @@ class GraphResultDialog(QWidget):
             self.update_graph()
 
     def compar_graph_edited(self, idx, param):
-        """edit of  compare mode"""
+        """Edit of  compare mode"""
         self.lst_comp_graph[idx] = param
 
         if not self.initialising:
@@ -256,7 +255,7 @@ class GraphResultDialog(QWidget):
 
     def compar_graph_verif_date(self):
         """
-        check date of  compare mode
+        Check date of  compare mode
         :return:
         """
         date_multi_format = False
@@ -294,7 +293,7 @@ class GraphResultDialog(QWidget):
 
     def update_graph(self):
         """
-        update graphic
+        Update graphic
         :return:
         """
         self.lst_graph.clear()
@@ -320,7 +319,7 @@ class GraphResultDialog(QWidget):
                 lst_lin.append(g)
                 lst_axe.append(graph["axe"])
                 if n_graph > 1:
-                    lst_lbl.append("[{}] {}".format(g + 1, lbl))
+                    lst_lbl.append(f"[{g + 1}] {lbl}")
                 else:
                     lst_lbl.append(lbl)
 
@@ -341,7 +340,7 @@ class GraphResultDialog(QWidget):
 
     def get_var_info(self, var):
         """
-        get information variable dict
+        Get information variable dict
         :param var: name var
         :return:
         """
@@ -354,7 +353,7 @@ class GraphResultDialog(QWidget):
             return "", "blue"
 
     def ch_score(self):
-        """change tab for score"""
+        """Change tab for score"""
         if self.cc_scores.isChecked():
             self.stw_res.setCurrentIndex(1)
         else:
@@ -362,7 +361,7 @@ class GraphResultDialog(QWidget):
 
     def checkrun(self):
         """
-        check if there is run
+        Check if there is run
         :return:
         """
         rows = self.mdb.run_query(
@@ -381,7 +380,7 @@ class GraphResultDialog(QWidget):
 
     def init_dico_run(self):
         """
-        initialize dico_run
+        Initialize dico_run
         :return: dico_run
         """
         dict_run = dict()
@@ -400,7 +399,7 @@ class GraphResultDialog(QWidget):
         return dict_run
 
     def clear_results(self):
-        """clear graphic"""
+        """Clear graphic"""
         self.cur_data.clear()
         self.graph_obj.fig.clf()
         self.graph_obj.canvas.draw()
@@ -408,7 +407,7 @@ class GraphResultDialog(QWidget):
 
     def update_data(self, lst_var):
         """
-        update data graph
+        Update data graph
         :return:
         """
         if not self.initialising:
@@ -592,7 +591,7 @@ class GraphResultDialog(QWidget):
             self.graph_obj.init_graph(self.cur_data, x_var_, lais=lais_g, weir=weir_g)
 
     def update_title(self):
-        """update graph title"""
+        """Update graph title"""
         if self.mode == "slider":
             lst_title = [self.curve_selector.cb_det.currentText()]
         elif self.mode == "compar":
@@ -603,38 +602,36 @@ class GraphResultDialog(QWidget):
             txt_title = lst_title[0]
             if self.typ_graph in ["struct", "weirs", "hydro", "link_fg"]:
                 if self.typ_graph == "link_fg":
-                    self.graph_obj.main_axe.title.set_text(r"Link - {0} ".format(txt_title))
+                    self.graph_obj.main_axe.title.set_text(rf"Link - {txt_title} ")
                 else:
                     try:
-                        self.graph_obj.main_axe.title.set_text(
-                            r"Profile - {0} m".format(float(txt_title))
-                        )
+                        self.graph_obj.main_axe.title.set_text(rf"Profile - {float(txt_title)} m")
                     except ValueError:
                         list_txt = txt_title.split(":")
                         if len(list_txt) > 1:
                             self.graph_obj.main_axe.title.set_text(
-                                r"Profile {1} - {0} m ".format(list_txt[0], list_txt[1])
+                                rf"Profile {list_txt[1]} - {list_txt[0]} m "
                             )
             elif self.typ_graph == "hydro_pk":
                 if len(lst_branch) == 1:
                     try:
                         self.graph_obj.main_axe.title.set_text(
-                            r"Branch {0} - {1} $s$".format(lst_branch[0], float(txt_title))
+                            rf"Branch {lst_branch[0]} - {float(txt_title)} $s$"
                         )
                     except ValueError:
                         self.graph_obj.main_axe.title.set_text(
-                            r"Branch {0} - {1}".format(lst_branch[0], txt_title)
+                            rf"Branch {lst_branch[0]} - {txt_title}"
                         )
             elif self.typ_graph == "hydro_basin":
-                self.graph_obj.main_axe.title.set_text(r"Basin - {0}".format(txt_title))
+                self.graph_obj.main_axe.title.set_text(rf"Basin - {txt_title}")
             elif self.typ_graph == "hydro_link":
-                self.graph_obj.main_axe.title.set_text(r"Link - {0}".format(txt_title))
+                self.graph_obj.main_axe.title.set_text(rf"Link - {txt_title}")
         else:
             self.graph_obj.main_axe.title.set_text(r"")
 
     def update_debord(self, x_var_):
         """
-         update debord variable
+         Update debord variable
         :param x_var_: name of axis variable
         :return:
         """
@@ -654,7 +651,7 @@ class GraphResultDialog(QWidget):
                 "profiles",
                 where="zleftminbed IS NOT NULL "
                 "AND zrightminbed IS NOT NULL AND active AND "
-                "branchnum = {}".format(id_branch),
+                f"branchnum = {id_branch}",
                 order="abscissa",
                 list_var=["gid", "name", "abscissa", "zleftminbed", "zrightminbed"],
             )
@@ -675,7 +672,7 @@ class GraphResultDialog(QWidget):
                     tmp_data["y_var"] = [var]
                     tmp_data["y_unit"] = "$m$"
                     tmp_data["is_obs"] = True
-                    tmp_data["name"] = "overflow level - {0} ".format(cote)
+                    tmp_data["name"] = f"overflow level - {cote} "
                     tmp_data["pknum"] = curve["x"]
                     tmp_data[var] = curve["y"][cote]
                     self.lst_debord[(cote, var)] = {"axe": axe, "name": cote}
@@ -683,7 +680,7 @@ class GraphResultDialog(QWidget):
 
     def update_obs(self, x_var_):
         """
-        update observation variable
+        Update observation variable
         :param x_var_: name of axis variable
         :return:
         """
@@ -769,7 +766,7 @@ class GraphResultDialog(QWidget):
                     if_val = True
                     self.lst_obs[(obs, var)] = param_obs
                     tmp_data = dict()
-                    tmp_data["name"] = "Obs {0} - {1}".format(obs, var)
+                    tmp_data["name"] = f"Obs {obs} - {var}"
                     tmp_data["is_obs"] = True
                     tmp_data["x_var"] = "date"
                     tmp_data["y_var"] = [var]
@@ -785,7 +782,7 @@ class GraphResultDialog(QWidget):
 
     def score(self, dict_obs):
         """
-        score management
+        Score management
         :param dict_obs: dict() observation info
         :return:
         """
@@ -820,7 +817,7 @@ class GraphResultDialog(QWidget):
 
     def fill_tab(self):
         """
-        fill table in GUI
+        Fill table in GUI
         :return:
         """
         qt_itm_ena, qt_itm_sel, qt_al_cent = self._get_item_flags_qt()
@@ -850,7 +847,7 @@ class GraphResultDialog(QWidget):
                 tw.setHorizontalHeaderItem(c, QTableWidgetItem(lst_lbls[c]))
                 for r, val in enumerate(param[var]):
                     if var == "date":
-                        val = "{:%d/%m/%Y %H:%M:%S}.{:02.0f}".format(val, val.microsecond / 10000.0)
+                        val = f"{val:%d/%m/%Y %H:%M:%S}.{val.microsecond / 10000.0:02.0f}"
                     itm = QTableWidgetItem()
                     itm.setFlags(qt_itm_ena | qt_itm_sel)
                     itm.setData(0, val)
@@ -1077,7 +1074,7 @@ class GraphResultDialog(QWidget):
 
     def get_weirs(self, param):
         """
-        get weirs data
+        Get weirs data
         :return:
         """
         condition = "active"
@@ -1124,7 +1121,7 @@ class GraphResultDialog(QWidget):
 
     def get_laisses(self, param):
         """
-        get flood marks data
+        Get flood marks data
         :return:
         """
         info = self.mdb.select("runs", where="id={} ".format(param["scen"]), list_var=["scenario"])
@@ -1199,24 +1196,23 @@ class GraphResultDialog(QWidget):
 
     def clean_score(self):
         """
-        clean scores
+        Clean scores
         """
         self.cl_scores.clear_scores()
         self.cc_scores.setChecked(False)
 
     def disable_score(self):
-        """disable scores"""
+        """Disable scores"""
         self.clean_score()
         self.cc_scores.setEnabled(False)
 
     def export_csv(self):
         """Export Table to .CSV file"""
-
         # txt = self.cb_graph.currentText()
         txt = "text"
         default_name = os.path.join(self.mgis.repProject, txt.replace(" ", "_").replace(":", "-"))
         file_name_path, _ = QFileDialog.getSaveFileName(
-            self, "saveFile", "{0}.csv".format(default_name), filter="CSV (*.csv *.)"
+            self, "saveFile", f"{default_name}.csv", filter="CSV (*.csv *.)"
         )
 
         if file_name_path:
@@ -1231,7 +1227,7 @@ class GraphResultDialog(QWidget):
             # =======================================================================
 
     def copier(self, tw):
-        """copier la zone sélectionnée dans le clipboard"""
+        """Copier la zone sélectionnée dans le clipboard"""
         # emplacement sélectionné pour copier dans le clipboard
         selected = tw.selectedRanges()
 
@@ -1257,7 +1253,7 @@ class CopySelectedCellsAction(QAction):
                      a QTableWidget. A {0} was given."""
             raise ValueError(chaine.format(type(table_widget)))
 
-        super(CopySelectedCellsAction, self).__init__("Copy", table_widget)
+        super().__init__("Copy", table_widget)
         self.setShortcut("Ctrl+C")
         self.triggered.connect(self.copy_cells_to_clipboard)
         self.table_widget = table_widget

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -24,21 +23,19 @@ folders for Mascaret runs.
 import os
 import shutil
 import sys
-from pathlib import Path
 import traceback
+from pathlib import Path
 
-from .ClassGeoWriter import ClassGeoWriter
-from .ClassXcasWriter import ClassXcasWriter
-from .ClassBCWriter import ClassBCWriter
+from ...ui.custom_control import ClassWarningBox
 from ..ClassMessage import ClassMessage
-
 from ..Structure.ClassLinkFGParam import ClassLinkFGParam
+from ..Structure.ClassMascStruct import ClassMascStruct
 from ..Structure.ClassMobilWeirsParam import ClassMobilWeirsParam
 from ..Structure.ClassParamFG import ClassParamFG
 from ..WaterQuality.ClassMascWQ import ClassMascWQ
-from ..Structure.ClassMascStruct import ClassMascStruct
-
-from ...ui.custom_control import ClassWarningBox
+from .ClassBCWriter import ClassBCWriter
+from .ClassGeoWriter import ClassGeoWriter
+from .ClassXcasWriter import ClassXcasWriter
 
 
 class ClassInitializeModel:
@@ -325,7 +322,6 @@ class ClassInitializeModel:
         :param model_folder: Reference model folder path.
         :return: None
         """
-
         if self.drun["has_run_init"]:
             # create init XCAS
             self.cl_xcas.create_init_xcas(self.XCAS_INIT_FILE)
@@ -569,7 +565,7 @@ class ClassInitializeModel:
                 if tab:
                     self.cl_bc.creer_loi(nom, tab, lst["type"])
                 else:
-                    txt = "The law for {} is not created.".format(nom)
+                    txt = f"The law for {nom} is not created."
                     self.mgis.add_info(txt)
                     return True
             else:
@@ -577,11 +573,11 @@ class ClassInitializeModel:
                     liste_ = ["pasTemps", "critereArret", "nbPasTemps", "tempsMax", "tempsInit"]
                     temp_dic = {}
                     for info in liste_:
-                        condition = "parametre ='{}'".format(info)
+                        condition = f"parametre ='{info}'"
                         dtemp = self.mdb.select_distinct("steady", "parametres", condition)
                         temp_dic[info] = dtemp["steady"][0]
                 except Exception as e:
-                    err = "[ ERROR ] Error crit, {}".format(str(e))
+                    err = f"[ ERROR ] Error crit, {str(e)}"
                     if self.dbg:
                         error_info = traceback.format_exc()
                         err = err + "\n" + error_info
@@ -608,7 +604,7 @@ class ClassInitializeModel:
                 if tab:
                     self.cl_bc.creer_loi(nom, tab, lst["type"])
                 else:
-                    txt = "The law for {} is not created.".format(nom)
+                    txt = f"The law for {nom} is not created."
                     self.mgis.add_info(txt)
                     return True
         return False
@@ -646,7 +642,6 @@ class ClassInitializeModel:
             self.mgis.add_info(f"Folder not valid {folder}", dbg=True)
             return
         for file in folder.iterdir():
-
             if not file.is_file():
                 continue
 

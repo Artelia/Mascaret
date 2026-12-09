@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,15 +17,13 @@ email                :
  ***************************************************************************/
 """
 
-
-from shapely.geometry import  GeometryCollection
+from shapely.geometry import GeometryCollection
 
 from .ClassPolygone import ClassPolygone
 from .ClassTableStructure import ClassTableStructure
 
 
 class ClassMethod:
-
     def __init__(self, parent, debug=False, cl_mess=None):
         self.cli = parent.cli
         self.mgis = parent.mgis
@@ -49,7 +46,6 @@ class ClassMethod:
                                                Da :scupper
         :return:
         """
-
         if self.checkprofil(id_config):
             profil = self.cli.get_profil(id_config)
         else:
@@ -172,17 +168,17 @@ class ClassMethod:
 
     def add_info(self, txt):
         if self.mess:
-            self.mess("clMehtod{}".format(self.num_mess), "info", txt)
+            self.mess(f"clMehtod{self.num_mess}", "info", txt)
         else:
             print(txt)
 
     def get_id_elem(self, id_config):
         """
-        get id and type of element
+        Get id and type of element
         :param id_config:
         :return:
         """
-        where = "id_config = {0}".format(id_config)  # type=0 span, =1 bridge peir
+        where = f"id_config = {id_config}"  # type=0 span, =1 bridge peir
         order = "id_elem"
         lid_elem = self.mdb.select(
             "struct_elem", where=where, order=order, list_var=["id_elem", "type"]
@@ -199,18 +195,14 @@ class ClassMethod:
         """
         param_elem = {}
         for info in list_recup:
-            where = "id_config = {0} AND id_elem= {1} AND var = '{2}' ".format(
-                id_config, id_elem, info
-            )
+            where = f"id_config = {id_config} AND id_elem= {id_elem} AND var = '{info}' "
             rows = self.mdb.select("struct_elem_param", where=where, list_var=["value"])
 
             if rows["value"]:
                 param_elem[info] = rows["value"][0]
             else:
                 if self.debug:
-                    self.add_info(
-                        "[WARNING]{} not specified in struct_elem_param table".format(info)
-                    )
+                    self.add_info(f"[WARNING]{info} not specified in struct_elem_param table")
         return param_elem
 
     def get_struct(self):
@@ -240,7 +232,7 @@ class ClassMethod:
         Check profil if it exists
         :param id_config: index of hydraulic structure
         """
-        where = "id_config = {0}".format(id_config)
+        where = f"id_config = {id_config}"
         profil = self.mdb.select("profil_struct", where=where, list_var=["id_order"])
         if profil["id_order"]:
             return True

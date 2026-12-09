@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -23,16 +22,16 @@ scenario/result deletion for Mascaret runs.
 
 """
 
-import os
 import ast
+import os
 from pathlib import Path
 
+from ...ui.custom_control import ClassWarningBox
 from ..assim.ClassAssimDB import ClassAssimDB
 from ..Structure.ClassLinkFGParam import ClassLinkFGParam
 from ..Structure.ClassMobilWeirsParam import ClassMobilWeirsParam
 from ..Structure.ClassParamFG import ClassParamFG
 from ..WaterQuality.ClassMascWQ import ClassMascWQ
-from ...ui.custom_control import ClassWarningBox
 
 
 class ClassDictRun:
@@ -143,7 +142,6 @@ class ClassDictRun:
         :type index: int or list
         :return: None
         """
-
         if self.dmodel.get("scenario"):
             if isinstance(index, list):
                 exclude = set(index)
@@ -237,7 +235,6 @@ class ClassDictRun:
             # Get scenario details
             dscen = self.get_scenario(scen)
             for instance in dscen.get("instances", []):
-
                 name = instance.get("name", "")
                 ctrl_type = instance.get("type_ctrl")
 
@@ -577,7 +574,7 @@ class ClassDictRun:
         )
 
         # Delete from the runs table
-        condition = "run LIKE %s AND " "(scenario LIKE %s OR scenario LIKE %s OR scenario LIKE %s)"
+        condition = "run LIKE %s AND (scenario LIKE %s OR scenario LIKE %s OR scenario LIKE %s)"
         self.mdb.delete(
             "runs",
             condition,

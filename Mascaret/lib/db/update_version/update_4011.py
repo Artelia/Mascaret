@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,11 +16,11 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 from lib.db import MasObject as Maso
 
 
 class ClassUpdate4011:
-
     def __init__(self, check_tab):
         self.mdb = check_tab.mdb
         self.mgis = check_tab.mgis

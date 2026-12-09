@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import json
 import os
 import sys
@@ -25,23 +25,24 @@ import numpy as np
 
 try:
     # Plugin mode: relative imports when used inside QGIS
-    from .masc import Mascaret
-    from ..Structure.ClassTableStructure import get_no_keep_break
+    from lib.assim.ClassExtractAssim import ClassExtractAssim
+
+    from ..ClassMessage import ClassMessage
     from ..Structure.ClassFloodGate import ClassFloodGate
     from ..Structure.ClassFloodGateLk import ClassFloodGateLk
     from ..Structure.ClassMobilWeirs import ClassMobilWeirs
-    from ..ClassMessage import ClassMessage
-    from lib.assim.ClassExtractAssim import ClassExtractAssim
+    from ..Structure.ClassTableStructure import get_no_keep_break
+    from .masc import Mascaret
 except Exception:
     # Standalone mode: absolute imports when run directly
     sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from api.masc import Mascaret
-    from Structure.ClassTableStructure import get_no_keep_break
+    from assim.ClassExtractAssim import ClassExtractAssim
+    from ClassMessage import ClassMessage
     from Structure.ClassFloodGate import ClassFloodGate
     from Structure.ClassFloodGateLk import ClassFloodGateLk
     from Structure.ClassMobilWeirs import ClassMobilWeirs
-    from ClassMessage import ClassMessage
-    from assim.ClassExtractAssim import ClassExtractAssim
+    from Structure.ClassTableStructure import get_no_keep_break
 
 # Mapping from file extension to Mascaret file type, used in init_file
 _EXT_TYPE_MAP = {
@@ -371,7 +372,6 @@ class ClassAPIMascaret:
 
         Builds the message string from a shared base and criterion-specific details.
         """
-
         header = "-------- Time Information --------\n"
         footer = "----------------------------------\n"
 
@@ -396,9 +396,7 @@ class ClassAPIMascaret:
         elif self.stpcrit == 3:
             ctrl_x = self.masc.get("Model.X", self.sect_co - 1)
             details += base
-            details += (
-                f"  Max Water Level    : {self.zmax_co}\n" f"  Control Abscissa   : {ctrl_x}\n"
-            )
+            details += f"  Max Water Level    : {self.zmax_co}\n  Control Abscissa   : {ctrl_x}\n"
         else:
             details = f"  Unknown criteria: {self.stpcrit}\n"
 

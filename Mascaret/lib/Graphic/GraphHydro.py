@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -45,7 +44,7 @@ class GraphHydroLaw(GraphCommon):
 
     def init_ui(self):
         """
-        initialize GUI
+        Initialize GUI
         :return:
         """
         self.axes = self.fig.add_subplot(111)
@@ -56,7 +55,7 @@ class GraphHydroLaw(GraphCommon):
 
     def draw_event(self, event):
         """
-        draw event
+        Draw event
         :param event:
         :return:
         """
@@ -75,7 +74,7 @@ class GraphHydroLaw(GraphCommon):
 
     def init_curv(self, typ_law=None, param_law=None, date_ref=None):
         """
-        initialize curve
+        Initialize curve
         :param typ_law: law type
         :param param_law: parameters law
         :param date_ref: reference date
@@ -110,7 +109,7 @@ class GraphHydroLaw(GraphCommon):
 
     def init_graph(self, id_law, date_ref=None, all_vis=False):
         """
-        update law curve
+        Update law curve
         :param id_law: id law
         :param date_ref: reference date
         :param all_vis:  bool display all curve
@@ -193,7 +192,7 @@ class GraphHydroLaw(GraphCommon):
 
     def init_graph_weir_zam(self, id_law, all_vis=False):
         """
-          update weir law curve
+          Update weir law curve
         :param id_law: id law
         :param all_vis:  bool display all curve
         :return:
@@ -249,7 +248,7 @@ class GraphHydroLaw(GraphCommon):
 
     def init_graph_obs(self, data, param_law, all_vis=False):
         """
-         update observation curve
+         Update observation curve
         :param data: dict() data
         :param param_law: dict() law parameters
         :param all_vis: bool display all curve
@@ -285,9 +284,9 @@ class GraphHydroLaw(GraphCommon):
             self.axes.set_xlabel("date")
         else:
             if unit:
-                self.axes.set_xlabel("{} ({})".format(var, unit))
+                self.axes.set_xlabel(f"{var} ({unit})")
             else:
-                self.axes.set_xlabel("{}".format(var))
+                self.axes.set_xlabel(f"{var}")
 
         if unit == "date":
             self.axes.xaxis.set_major_formatter(mdates.DateFormatter("%d-%m-%Y"))
@@ -304,13 +303,13 @@ class GraphHydroLaw(GraphCommon):
         :return:
         """
         if unit:
-            self.axes.set_ylabel("{} ({})".format(var, unit))
+            self.axes.set_ylabel(f"{var} ({unit})")
         else:
-            self.axes.set_ylabel("{}".format(var))
+            self.axes.set_ylabel(f"{var}")
 
     def init_curv_assim(self, typ_law=None, param_law=None, date_ref=None):
         """
-        initialize curve
+        Initialize curve
         :param typ_law: law type
         :param param_law: parameters law
         :param date_ref: reference date
@@ -328,26 +327,26 @@ class GraphHydroLaw(GraphCommon):
             self.axeX = param_law["graph"]["x"]["var"]
             for v, var in enumerate(param_law["graph"]["y"]["var"]):
                 self.list_var.append(
-                    {"id": var, "name": f'Initial law -{param_law["var"][var]["name"]}'}
+                    {"id": var, "name": f"Initial law -{param_law['var'][var]['name']}"}
                 )
                 (courbe_laws,) = self.axes.plot(
                     [],
                     [],
                     linestyle="-",
                     zorder=100 - v * 2,
-                    label=f'Initial law -{param_law["var"][var]["name"]}',
+                    label=f"Initial law -{param_law['var'][var]['name']}",
                     color="grey",
                 )
                 self.courbes.append(courbe_laws)
                 self.list_var.append(
-                    {"id": var, "name": f'New law - {param_law["var"][var]["name"]}'}
+                    {"id": var, "name": f"New law - {param_law['var'][var]['name']}"}
                 )
                 (courbe_ctrl,) = self.axes.plot(
                     [],
                     [],
                     linestyle="-",
                     color="blue",
-                    label=f'New law - {param_law["var"][var]["name"]}',
+                    label=f"New law - {param_law['var'][var]['name']}",
                     zorder=100 - (v + 1) * 2,
                 )
                 self.courbes.append(courbe_ctrl)
@@ -404,7 +403,7 @@ class GraphHydroLaw(GraphCommon):
 
     def init_graph_assim(self, id_law, date_ref=None, all_vis=False):
         """
-        update law curve
+        Update law curve
         :param id_law: id law
         :param date_ref: reference date
         :param all_vis:  bool display all curve

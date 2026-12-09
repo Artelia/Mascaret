@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,18 +16,18 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
+from qgis.core import QgsApplication, QgsWkbTypes
+from qgis.gui import QgsRubberBand
 from qgis.PyQt import uic
 from qgis.PyQt.QtCore import qVersion
 from qgis.PyQt.QtGui import QColor, QIcon
 
-from qgis.core import QgsApplication, QgsWkbTypes
-from qgis.gui import QgsRubberBand
-
-from .FunctionAssimDialog import reproject_geom_to_project
 from .ClassAssimKsWidget import ClassAssimKsWidget
 from .ClassAssimLawWidget import ClassAssimLawWidget
+from .FunctionAssimDialog import reproject_geom_to_project
 
 QT_VERSION = [int(v) for v in qVersion().split(".")][0]
 
@@ -51,7 +50,7 @@ class ClassAssimilationDialog(BASE, FORM_CLASS):
         :param iface: QGIS interface instance.
         :return: None. Sets up tabs, widgets, and rubber band display.
         """
-        super(ClassAssimilationDialog, self).__init__()
+        super().__init__()
         self.setupUi(self)
         self.mgis = mgis
         self.iface = iface

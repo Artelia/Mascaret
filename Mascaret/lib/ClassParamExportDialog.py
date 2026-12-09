@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import ast
 import os
 import traceback
@@ -36,8 +35,8 @@ from qgis.PyQt.uic import loadUi
 
 from .Function import del_accent, del_symbolv2
 from .model.ClassDictRun import ClassDictRun
-from .model.Fct_model_file import del_folder_mas
 from .model.ClassInitializeModel import ClassInitializeModel
+from .model.Fct_model_file import del_folder_mas
 
 
 class ClassParamExportDialog(QDialog):
@@ -86,7 +85,7 @@ class ClassParamExportDialog(QDialog):
         self.lname_export.editingFinished.connect(self.check_str)
 
     def init_ui(self):
-        """initialisation variable of GUI"""
+        """Initialisation variable of GUI"""
         self.combo = {
             "code": {1: "Steady", 2: "Unsteady", 3: "Transcritical"},
             "option": {
@@ -232,7 +231,7 @@ class ClassParamExportDialog(QDialog):
             "transcritical": "transcritical",
         }.get(self.kernel)
         if kernel_column is None:
-            raise ValueError("Unsupported kernel '{}'".format(self.kernel))
+            raise ValueError(f"Unsupported kernel '{self.kernel}'")
 
         if kernel_column == "steady":
             sql = "SELECT parametre, steady, libelle, gui, gui_type FROM {schema}.parametres;"
@@ -362,7 +361,7 @@ class ClassParamExportDialog(QDialog):
         dico_run = self.mdb.select_distinct("run", "runs")
         if dico_run:
             if dico_run != {}:
-                liste_run = ["{}".format(v) for v in dico_run["run"]]
+                liste_run = [f"{v}" for v in dico_run["run"]]
             else:
                 liste_run = []
         else:
@@ -379,7 +378,7 @@ class ClassParamExportDialog(QDialog):
             "scenario", "runs", where="run LIKE %s", params=[init_run]
         )
         if dico_scen:
-            liste_scen = ["{}".format(v) for v in dico_scen["scenario"]]
+            liste_scen = [f"{v}" for v in dico_scen["scenario"]]
         else:
             liste_scen = []
         self.cb_init_scen.addItems(liste_scen)
@@ -400,7 +399,7 @@ class ClassParamExportDialog(QDialog):
 
     def chg_init(self):
         """
-        change radio button
+        Change radio button
         """
         lst_init = [self.label_init_cas, self.cb_init_run, self.cb_init_scen]
         lst_lig = [self.label_init_lig, self.bt_lig, self.lbl_lig]
@@ -416,7 +415,7 @@ class ClassParamExportDialog(QDialog):
         self.tab_widget.setEnabled(self.bt_edit_param.isChecked())
 
     def path_search_lig(self):
-        """search path windows"""
+        """Search path windows"""
         path, _ = QFileDialog.getOpenFileNames(
             self,
             "Choose a File",
@@ -429,7 +428,7 @@ class ClassParamExportDialog(QDialog):
             self.lbl_lig.setText("")
 
     def path_search(self):
-        """search path windows"""
+        """Search path windows"""
         path = QFileDialog.getExistingDirectory(self, "Choose a folder", self.mgis.repProject)
         if path:
             self.txt_rep.setText(path)
@@ -454,21 +453,21 @@ class ClassParamExportDialog(QDialog):
 
     @staticmethod
     def str2bool(s):
-        """string to bool"""
+        """String to bool"""
         if "True" in s or "TRUE" in s:
             return True
         else:
             return False
 
     def selb(self, obj):
-        """function selectbox
+        """Function selectbox
         Args:
            :param obj: (object QT)
         """
         return lambda: self.selectbox(obj)
 
     def selectbox(self, box):
-        """function allow to select  or not for checkBox
+        """Function allow to select  or not for checkBox
         Args:
             :param box: (object QT) QcheckBox
         """
@@ -508,8 +507,9 @@ class ClassParamExportDialog(QDialog):
         self.new_par["variablesStockees"] = " ".join(liste)
 
     def check_str(self):
-        """check name :
-        - delete accent and symbol"""
+        """Check name :
+        - delete accent and symbol
+        """
         self.lname_export.blockSignals(True)
         name = self.lname_export.text().strip()
         name = name.replace(".", "_")
@@ -521,7 +521,6 @@ class ClassParamExportDialog(QDialog):
 
     def accept_dialog(self):
         """Modification of the parameters in sql table"""
-
         # if par["LigEauInit"] and not par["initialisationAuto"] and noyau != "steady":
         #     dict_scen = self.select_init_run_case(dict_scen)
         self.dict_accept = {}

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,10 +16,11 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
-from qgis.PyQt.QtCore import QT_VERSION, QVariant, Qt
-from qgis.PyQt.QtGui import QStandardItemModel, QStandardItem, QKeySequence
+from qgis.PyQt.QtCore import QT_VERSION, Qt, QVariant
+from qgis.PyQt.QtGui import QKeySequence, QStandardItem, QStandardItemModel
 from qgis.PyQt.QtWidgets import (
     QButtonGroup,
     QDialog,
@@ -33,9 +33,9 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.PyQt.uic import loadUi
 
+from ..Function import data_to_float
 from .ClassTableWQ import ClassTableWQ
 from .Graph_WQ import GraphWaterQ
-from ..Function import data_to_float
 
 
 class ClassTracerLawsDialog(QDialog):
@@ -199,7 +199,7 @@ class ClassTracerLawsDialog(QDialog):
         self.rb_sec.click()
 
     def import_csv(self):
-        """import CSV file"""
+        """Import CSV file"""
         nb_col = len(self.list_trac) + 1
 
         listf, _ = QFileDialog.getOpenFileNames(
@@ -211,7 +211,7 @@ class ClassTracerLawsDialog(QDialog):
             error = False
             self.filling_tab = True
             model = self.create_tab_model()
-            with open(listf[0], "r") as filein:
+            with open(listf[0]) as filein:
                 r = 0
                 for ligne in filein:
                     if ligne[0] != "#":
@@ -235,7 +235,7 @@ class ClassTracerLawsDialog(QDialog):
                 self.ui.tab_laws.setModel(model)
                 self.update_courbe("all")
             else:
-                self.mgis.add_info("Import failed ({})".format(listf[0]), dbg=True)
+                self.mgis.add_info(f"Import failed ({listf[0]})", dbg=True)
 
     def on_tab_data_change(self, itm):
         if itm.column() < 4:
@@ -355,11 +355,11 @@ class ClassTracerLawsDialog(QDialog):
                 QMessageBox.question(
                     self,
                     "Tracer Laws",
-                    "Delete {} ?".format(name_law),
+                    f"Delete {name_law} ?",
                     cancel_button | ok_button,
                 )
             ) == ok_button:
-                self.mgis.add_info("Deletion of {} Tracer Laws".format(name_law), dbg=True)
+                self.mgis.add_info(f"Deletion of {name_law} Tracer Laws", dbg=True)
                 self.mdb.delete("laws_wq", where="id_config = %s", params=[int(id_law)])
                 self.mdb.delete("tracer_config", where="id = %s", params=[int(id_law)])
                 self.fill_lst_conf()
@@ -418,7 +418,7 @@ class ClassTracerLawsDialog(QDialog):
         if self.ui.tab_laws.model().rowCount() > 0:
             name_law = str(self.ui.LawWQ.text())
             if self.cur_wq_law == -1:
-                self.mgis.add_info("Addition of {} Tracer Laws".format(name_law), dbg=True)
+                self.mgis.add_info(f"Addition of {name_law} Tracer Laws", dbg=True)
                 self.mdb.execute(
                     "INSERT INTO {schema}.tracer_config (name, type) VALUES (%s, %s)",
                     params=[name_law, self.cur_wq_mod],
@@ -426,7 +426,7 @@ class ClassTracerLawsDialog(QDialog):
                 )
                 self.cur_wq_law = self.mdb.select_max("id", "tracer_config")
             else:
-                self.mgis.add_info("Editing of {} Tracer Laws".format(name_law), dbg=True)
+                self.mgis.add_info(f"Editing of {name_law} Tracer Laws", dbg=True)
                 self.mdb.execute(
                     "UPDATE {schema}.tracer_config SET name = %s WHERE id = %s",
                     params=[name_law, self.cur_wq_law],
@@ -486,7 +486,7 @@ class ItemEditorFactory(QItemEditorFactory):
 
 class MySpinBox(QDoubleSpinBox):
     def __init__(self, parent=None):
-        super(MySpinBox, self).__init__(parent)
+        super().__init__(parent)
 
         # def textFromValue(self, value):
         #     print ("value : {}".format(value))

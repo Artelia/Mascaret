@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -22,17 +21,18 @@ This module implements a QgsTask that submits multiple model runs to a thread po
 collects results and emits signals in the original submission order.
 
 """
+
 import concurrent.futures
+import json
 import os
 import subprocess
-import json
 import time
 
 from qgis.core import Qgis, QgsMessageLog, QgsTask
-from qgis.PyQt.QtCore import pyqtSignal, QObject
-from ..python_exec import resolve_python_executable
-from ..process_utils import run_cancellable
+from qgis.PyQt.QtCore import QObject, pyqtSignal
 
+from ..process_utils import run_cancellable
+from ..python_exec import resolve_python_executable
 
 MESSAGE_CATEGORY = "TaskCreatFAssim"
 
@@ -69,7 +69,6 @@ class TaskCreatFAssim(QgsTask):
         :param max_workers: Maximum number of concurrent worker threads. Auto-calculated if None.
         :return: None.
         """
-
         super().__init__(description, QgsTask.CanCancel)
         self.signal = TaskSignals()
 
@@ -230,7 +229,6 @@ class TaskCreatFAssim(QgsTask):
                     # Submit the next model if available
                     self._submit_next_model()
 
-
             # Ensure all results are processed
             self._process_completed_results()
 
@@ -383,7 +381,6 @@ class TaskCreatFAssim(QgsTask):
         dict
             Dictionary of keyword arguments ready to be passed to subprocess.run.
         """
-
         run_kwargs = {
             "cwd": script_dir,  # Working directory for the subprocess
             "text": True,  # Return stdout/stderr as strings instead of bytes

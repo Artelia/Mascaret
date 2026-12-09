@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,14 +16,15 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
 from qgis.PyQt.QtCore import QT_VERSION, Qt
 from qgis.PyQt.QtWidgets import QComboBox, QTableWidgetItem, QWidget
 from qgis.PyQt.uic import loadUi
 
-from .FctDialog import ctrl_get_value, fill_qcombobox
 from ..ClassTableStructure import ClassTableStructure
+from .FctDialog import ctrl_get_value, fill_qcombobox
 
 
 class MetBordaPaWidget(QWidget):

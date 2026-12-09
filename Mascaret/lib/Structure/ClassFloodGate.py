@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,6 +17,7 @@ email                :
  ***************************************************************************/
 
 """
+
 import numpy as np
 
 from .ClassLaws import ClassLaws
@@ -110,7 +110,7 @@ class ClassFloodGate:
 
     def update_law_mas(self, id_config, list_q, list_zav, list_zam):
         """
-         update information model with api
+         Update information model with api
         :param id_config: index of structure
         :param list_q: list of flow rate
         :param list_zav: list of upstream Z
@@ -144,7 +144,7 @@ class ClassFloodGate:
                 for jj in range(nbzav):
                     zav = self.masc.get("Model.Weir.PtZds", i=num, j=jj, k=0)
                     zam = self.masc.get("Model.Weir.PtZus", i=num, j=ii, k=jj)
-                    file.write("{};{};{}\n".format(q, zav, zam))
+                    file.write(f"{q};{zav};{zam}\n")
 
     def finalize(self, tfin):
         if len(self.results_fg_mv) > 0:
@@ -154,7 +154,7 @@ class ClassFloodGate:
                 res["ZSTR"].append(self.param_fg[id_config]["ZOLD"])
 
     def fg_active(self):
-        """check if floodgate is active"""
+        """Check if floodgate is active"""
         listid = self.fg_actif()
         if listid:
             return True
@@ -190,7 +190,7 @@ class ClassFloodGate:
 
     def sort_law(self, list_final):
         """
-        sort the law
+        Sort the law
         :param list_final: law data
         :return:
         """
@@ -325,7 +325,7 @@ class ClassFloodGate:
 
     def fill_results_fg_mv(self, id_config, time, newz, zold, dt):
         """
-        fill the results_fg_mv dico
+        Fill the results_fg_mv dico
         :param id_config: configuration id
         :param time: time
         :param newz:  new Z

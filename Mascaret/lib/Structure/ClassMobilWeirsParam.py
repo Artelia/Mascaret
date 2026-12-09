@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,19 +16,20 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 # import pickle
 import json
 import os
 
 try:
-    from ..Function import str2bool, data_to_float, data_to_int
     from ..ClassMessage import ClassMessage
+    from ..Function import data_to_float, data_to_int, str2bool
 except ImportError:
-    from Function import str2bool, data_to_float, data_to_int
     from ClassMessage import ClassMessage
+    from Function import data_to_float, data_to_int, str2bool
 
 
-class ClassMobilWeirsParam(object):
+class ClassMobilWeirsParam:
     def __init__(self):
         """
         Initialize the ClassMobilWeirsParam object.
@@ -222,7 +222,7 @@ class ClassMobilWeirsParam(object):
 
         if complet:
             txt = "Import configuration weirs mobile"
-            self.mess.add_mess("import_weirs_fg", "info" "warning", txt)
+            self.mess.add_mess("import_weirs_fg", "infowarning", txt)
         else:
             txt = "Error when the weirs mobile import"
             self.mess.add_mess("import_weirs_fg", "warning", txt)
@@ -460,7 +460,7 @@ class ClassMobilWeirsParam(object):
         :return: (bool) True if the file is successfully loaded, otherwise False
         """
         if os.path.isfile(name):
-            with open(name, "r") as file:
+            with open(name) as file:
                 obj = json.load(file)
 
             for key, val in obj.items():

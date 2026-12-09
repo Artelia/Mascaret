@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -59,7 +58,7 @@ class SelectWidget(QWidget):
 
     def init_gui(self):
         """
-        initialize GUI
+        Initialize GUI
         :return:
         """
         if QT_VERSION > 5:
@@ -107,29 +106,28 @@ class SelectWidget(QWidget):
                     item_flag.setFlags(item_flag.flags() | qt_item_check)
                     item_flag.setText(0, scen)
                     item_flag.setCheckState(0, qt_ucheck)  # qt6
-                    lbl = QLabel("{:%d/%m/%Y %H:%M}".format(date))
+                    lbl = QLabel(f"{date:%d/%m/%Y %H:%M}")
                     self.tw_runs.setItemWidget(self.child[run][scen], 1, lbl)
                     maxi = max(maxi, date)
 
                     lbl = QLabel(comments)
                     self.tw_runs.setItemWidget(self.child[run][scen], 2, lbl)
 
-                lbl = QLabel("{:%d/%m/%Y %H:%M}".format(maxi))
+                lbl = QLabel(f"{maxi:%d/%m/%Y %H:%M}")
                 self.tw_runs.setItemWidget(self.parent[run], 1, lbl)
 
         self.bt_clean.clicked.connect(self.clean)
 
     def ch_date(self):
-        """change color"""
+        """Change color"""
         for run in self.listeRuns:
             for scen, date, comments in self.listeScen[run]:
                 if self.dateedit[run][scen].dateTime() != self.today:
                     self.dateedit[run][scen].setStyleSheet("color: Black")
 
     def clean(self):
-        """clean selection"""
+        """Clean selection"""
         for run in self.listeRuns:
-
             is_checked = _qt_is_checked(self.parent[run], check_level="any")
             qt_ucheck = get_qt_unchecked()
             if is_checked:
@@ -137,14 +135,14 @@ class SelectWidget(QWidget):
                     self.child[run][scen].setCheckState(0, qt_ucheck)
 
     def get_selection(self):
-        """get selectioned runs"""
+        """Get selectioned runs"""
         selection = {}
         for run in self.listeRuns:
             if _qt_is_checked(self.parent[run], check_level="any"):
                 selection[run] = []
                 for scen, date, comments in self.listeScen[run]:
                     if _qt_is_checked(self.child[run][scen], check_level="partial_or_full"):
-                        selection[run].append("{}".format(scen))
+                        selection[run].append(f"{scen}")
         list_id_select = self.mdb.get_id_run(selection)
 
         return list_id_select

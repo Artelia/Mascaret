@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -21,8 +20,8 @@ email                :
 import matplotlib.lines as mlines
 import numpy as np
 from matplotlib import patches
-
 from qgis.PyQt.QtCore import qVersion
+
 from .GraphCommon import GraphCommonNew
 
 MPL_LINE_STYLE = {0: "-", 1: ":", 2: "--", 3: "-."}
@@ -184,9 +183,9 @@ class GraphResult(GraphCommonNew):
                 if self.ax[idx + 1]["axe"]:
                     txt_ylabel = r""
                     if title_y[idx] is not None:
-                        txt_ylabel += r"{} ".format(title_y[idx])
+                        txt_ylabel += rf"{title_y[idx]} "
                         if unit_y[idx] != "":
-                            txt_ylabel += r"({}) ".format(unit_y[idx])
+                            txt_ylabel += rf"({unit_y[idx]}) "
                     self.ax[idx + 1]["axe"].set_ylabel(txt_ylabel)
 
         self.v_line = self.main_axe.axvline(color="black")
@@ -381,7 +380,7 @@ class GraphResult(GraphCommonNew):
                 markersize=4,
                 zorder=100 - v,
                 linestyle=MPL_LINE_STYLE[idx + 1],
-                label="overflow level - {0} ".format(id_debord),
+                label=f"overflow level - {id_debord} ",
             )
 
             self.ax[param_debord["axe"]]["curves"].append(courbe_debord)
@@ -427,7 +426,7 @@ class GraphResult(GraphCommonNew):
                 markeredgewidth=0,
                 zorder=100 - v,
                 linestyle=MPL_LINE_STYLE[idx],
-                label="Obs {0} - {1}".format(id_obs, var),
+                label=f"Obs {id_obs} - {var}",
             )
 
             self.ax[param_obs["axe"]]["curves"].append(courbe_obs)
@@ -528,7 +527,6 @@ class GraphResult(GraphCommonNew):
         :param laisses (dict): Flood marks data
         :return: None
         """
-
         self.clear_laisse()
 
         self.courbeLaisses.append(
@@ -565,7 +563,6 @@ class GraphResult(GraphCommonNew):
         :param weirs (dict): Weirs data
         :return: None
         """
-
         self.clear_weirs()
         self.courbe_weirs.append(
             self.main_axe.scatter(

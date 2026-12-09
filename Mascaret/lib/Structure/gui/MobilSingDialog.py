@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,10 +16,11 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
-from qgis.PyQt.QtCore import QT_VERSION, QVariant, Qt
-from qgis.PyQt.QtGui import QStandardItemModel, QStandardItem, QKeySequence
+from qgis.PyQt.QtCore import QT_VERSION, Qt, QVariant
+from qgis.PyQt.QtGui import QKeySequence, QStandardItem, QStandardItemModel
 from qgis.PyQt.QtWidgets import (
     QButtonGroup,
     QDialog,
@@ -32,10 +32,10 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.PyQt.uic import loadUi
 
-from .FctDialog import ctrl_set_value, ctrl_get_value, fill_qcombobox
+from ....ui.custom_control import _qt_is_checked, get_qt_checked, get_qt_unchecked
 from ...Function import data_to_float
 from ...Graphic.GraphCommon import GraphCommon
-from ....ui.custom_control import _qt_is_checked, get_qt_checked, get_qt_unchecked
+from .FctDialog import ctrl_get_value, ctrl_set_value, fill_qcombobox
 
 
 class ClassMobilSingDialog(QDialog):
@@ -236,7 +236,7 @@ class ClassMobilSingDialog(QDialog):
             model = self.create_tab_model()
             r = 0
 
-            with open(listf[0], "r") as filein:
+            with open(listf[0]) as filein:
                 for num_ligne, ligne in enumerate(filein):
                     if ligne[0] != "#":
                         liste = ligne.replace("\n", "").replace("\t", " ").split(";")
@@ -265,7 +265,7 @@ class ClassMobilSingDialog(QDialog):
                 self.ui.tab_sets.setModel(model)
                 self.update_courbe("all")
             else:
-                self.mgis.add_info("Import failed ({})".format(listf[0]), dbg=True)
+                self.mgis.add_info(f"Import failed ({listf[0]})", dbg=True)
 
     def on_tab_data_change(self, itm):
         if itm.column() < 4:
@@ -331,7 +331,7 @@ class ClassMobilSingDialog(QDialog):
                 self.update_courbe([idx.column() - 4])
 
     def create_tab_model(self):
-        """create table"""
+        """Create table"""
         model = QStandardItemModel()
         model.insertColumns(0, 5)
         if QT_VERSION > 5:
@@ -365,7 +365,6 @@ class ClassMobilSingDialog(QDialog):
 
             if rows:
                 if "VALUEZ" in rows["name_var"]:
-
                     self.mdb.delete(
                         "weirs_mob_val",
                         where="id_weirs = %s AND name_var = 'VALUEZ'",
@@ -505,7 +504,7 @@ class ClassMobilSingDialog(QDialog):
             self.mdb.run_query(sql, params=[name], schema=True)
 
     def init_ui(self):
-        """initialisation gui"""
+        """Initialisation gui"""
         self.delete_useless_data()
         self.ui.weirs_pages.setCurrentIndex(0)
         self.graph_edit = GraphMobSing(self.mgis, self.ui.lay_graph_edit, self.id, self.dico_meth1)
@@ -523,7 +522,7 @@ class ClassMobilSingDialog(QDialog):
         self.mdb.run_query(sql, schema=True)
 
     def fill_lst_conf(self, id=None):
-        """fill configuration list"""
+        """Fill configuration list"""
         model = QStandardItemModel()
         qt_check = get_qt_checked()
         qt_ucheck = get_qt_unchecked()
@@ -565,7 +564,7 @@ class ClassMobilSingDialog(QDialog):
 
     def short_cut_row_del(self):
         """
-        cut row
+        Cut row
         """
         if self.ui.tab_sets.hasFocus():
             cols = []
@@ -645,7 +644,7 @@ class ClassMobilSingDialog(QDialog):
                     ctrl_set_value(ctrl, 0.0)
 
     def fill_tab_sets(self):
-        """fill table"""
+        """Fill table"""
         self.filling_tab = True
         self.ui.tab_sets.setModel(self.create_tab_model())
         model = self.ui.tab_sets.model()
@@ -721,7 +720,7 @@ class ItemEditorFactory(QItemEditorFactory):
 
 class MySpinBox(QDoubleSpinBox):
     def __init__(self, parent=None):
-        super(MySpinBox, self).__init__(parent)
+        super().__init__(parent)
 
         # def textFromValue(self, value):
         #     print ("value : {}".format(value))

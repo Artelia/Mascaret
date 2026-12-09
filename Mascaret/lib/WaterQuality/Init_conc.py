@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,10 +16,11 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
-from qgis.PyQt.QtCore import QT_VERSION, QVariant, Qt
-from qgis.PyQt.QtGui import QStandardItemModel, QStandardItem, QKeySequence
+from qgis.PyQt.QtCore import QT_VERSION, Qt, QVariant
+from qgis.PyQt.QtGui import QKeySequence, QStandardItem, QStandardItemModel
 from qgis.PyQt.QtWidgets import (
     QDialog,
     QDoubleSpinBox,
@@ -124,7 +124,7 @@ class InitConcDialog(QDialog):
             self.update_courbe(cols)
 
     def fill_tab_laws(self):
-        """fill table"""
+        """Fill table"""
         self.ui.tab_laws.setModel(self.create_tab_model())
         if self.cur_wq_law != -1:
             self.filling_tab = True
@@ -141,7 +141,7 @@ class InitConcDialog(QDialog):
                 if len(lst_bief) > 0:
                     self.ui.cb_bief.blockSignals(True)
                     for bief in lst_bief:
-                        self.ui.cb_bief.addItem("Bief {}".format(bief[0]), bief[0])
+                        self.ui.cb_bief.addItem(f"Bief {bief[0]}", bief[0])
                     self.ui.cb_bief.blockSignals(False)
                     self.graph_edit.init_graph(self.cur_wq_law, lst_bief[0][0])
                 else:
@@ -178,7 +178,7 @@ class InitConcDialog(QDialog):
             self.graph_edit.init_graph(None, None)
 
     def import_csv(self):
-        """import CSV"""
+        """Import CSV"""
         # +2 (bief , abscissa)
         nb_col = len(self.list_trac) + 2
         f = QFileDialog.getOpenFileName(
@@ -190,7 +190,7 @@ class InitConcDialog(QDialog):
             self.filling_tab = True
             model = self.create_tab_model()
             r = 0
-            with open(f[0], "r", encoding="utf-8") as filein:
+            with open(f[0], encoding="utf-8") as filein:
                 for num_ligne, ligne in enumerate(filein):
                     if ligne[0] != "#":
                         liste = ligne.split(";")
@@ -217,9 +217,7 @@ class InitConcDialog(QDialog):
                 self.update_courbe("all")
             else:
                 self.mgis.add_info(
-                    "Import failed ({}) because the colone number of file isn't agree.".format(
-                        f[0]
-                    ),
+                    f"Import failed ({f[0]}) because the colone number of file isn't agree.",
                     dbg=True,
                 )
 
@@ -241,7 +239,7 @@ class InitConcDialog(QDialog):
         self.ui.cb_bief.blockSignals(True)
         self.ui.cb_bief.clear()
         for bief in lst_bief:
-            self.ui.cb_bief.addItem("Bief {}".format(bief), bief)
+            self.ui.cb_bief.addItem(f"Bief {bief}", bief)
         if cur_bief:
             self.ui.cb_bief.findData(cur_bief)
         self.ui.cb_bief.blockSignals(False)
@@ -343,9 +341,7 @@ class InitConcDialog(QDialog):
         if self.ui.tab_laws.model().rowCount() > 0:
             name_law = str(self.ui.LawWQ.text())
             if self.cur_wq_law == -1:
-                self.mgis.add_info(
-                    "Addition of {} Tracer initial condition".format(name_law), dbg=True
-                )
+                self.mgis.add_info(f"Addition of {name_law} Tracer initial condition", dbg=True)
                 self.mdb.execute(
                     "INSERT INTO {schema}.init_conc_config (name, type) VALUES (%s, %s)",
                     params=[name_law, self.cur_wq_mod],
@@ -358,9 +354,7 @@ class InitConcDialog(QDialog):
                 )
                 self.cur_wq_law = res[0][0]
             else:
-                self.mgis.add_info(
-                    "Editing of {} Tracer Initial Concentration".format(name_law), dbg=True
-                )
+                self.mgis.add_info(f"Editing of {name_law} Tracer Initial Concentration", dbg=True)
                 self.mdb.run_query(
                     "UPDATE {schema}.init_conc_config SET name = %s WHERE id = %s",
                     params=[name_law, self.cur_wq_law],

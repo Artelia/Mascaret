@@ -2,6 +2,7 @@ import json
 import os
 from datetime import datetime
 
+from qgis.core import QgsApplication, QgsTask
 from qgis.PyQt.QtCore import QDir, Qt, qVersion
 from qgis.PyQt.QtWidgets import (
     QDialog,
@@ -12,12 +13,11 @@ from qgis.PyQt.QtWidgets import (
     QTreeWidgetItem,
 )
 from qgis.PyQt.uic import loadUi
-from qgis.core import QgsApplication, QgsTask
 from qgis.utils import Qgis, QgsMessageLog, iface
 
-from .Function import read_version
-from .db.Check_tab import CheckTab
 from ..ui.custom_control import _qt_is_checked
+from .db.Check_tab import CheckTab
+from .Function import read_version
 
 QT_VERSION = [int(v) for v in qVersion().split(".")][0]
 
@@ -43,7 +43,7 @@ class ClassDlgExport(QDialog):
 
     def init_gui(self):
         """
-        initialisation GUI
+        Initialisation GUI
         """
         if QT_VERSION > 5:
             qt_tris = Qt.ItemFlag.ItemIsAutoTristate
@@ -104,7 +104,7 @@ class ClassDlgExport(QDialog):
 
                         self.child[run][scen].setText(0, scen)
 
-                        lbl = QLabel("{:%d/%m/%Y %H:%M}".format(date))
+                        lbl = QLabel(f"{date:%d/%m/%Y %H:%M}")
                         self.tw_runs.setItemWidget(self.child[run][scen], 1, lbl)
 
                         maxi = max(maxi, date)
@@ -118,12 +118,12 @@ class ClassDlgExport(QDialog):
                         item_flag.setCheckState(0, qt_ucheck)
                         self.child[run][scen].setText(0, scen)
 
-                        lbl = QLabel("{:%d/%m/%Y %H:%M}".format(date))
+                        lbl = QLabel(f"{date:%d/%m/%Y %H:%M}")
                         self.tw_runs.setItemWidget(self.child[run][scen], 1, lbl)
 
                         maxi = max(maxi, date)
 
-                lbl = QLabel("{:%d/%m/%Y %H:%M}".format(maxi))
+                lbl = QLabel(f"{maxi:%d/%m/%Y %H:%M}")
                 self.tw_runs.setItemWidget(self.parent[run], 1, lbl)
 
         self.b_export.clicked.connect(self.export)
@@ -141,13 +141,13 @@ class ClassDlgExport(QDialog):
             self.tw_runs.setEnabled(True)
 
     def export(self):
-        """export results selected"""
+        """Export results selected"""
         selection = {}
         if self.cb_all_exp_res.isChecked():
             for run in self.listeRuns:
                 selection[run] = []
                 for tple in self.listeScen[run]:
-                    selection[run].append("'{}'".format(tple[0]))
+                    selection[run].append(f"'{tple[0]}'")
         else:
             for run in self.listeRuns:
                 if _qt_is_checked(self.parent[run], check_level="any"):
@@ -155,11 +155,11 @@ class ClassDlgExport(QDialog):
                     if self.cond_com:
                         for scen, date, comments in self.listeScen[run]:
                             if _qt_is_checked(self.child[run][scen], check_level="partial_or_full"):
-                                selection[run].append("'{}'".format(scen))
+                                selection[run].append(f"'{scen}'")
                     else:
                         for scen, date in self.listeScen[run]:
                             if _qt_is_checked(self.child[run][scen], check_level="partial_or_full"):
-                                selection[run].append("'{}'".format(scen))
+                                selection[run].append(f"'{scen}'")
 
         file = self.choix_file()
         if file != "":
@@ -189,16 +189,15 @@ class ClassDlgExport(QDialog):
         self.mgis.task_exp = None
 
     def completed(self, exception):
-        """this is called when run is finished. Exception is not None if run
-        raises an exception. Result is the return value of run."""
+        """This is called when run is finished. Exception is not None if run
+        raises an exception. Result is the return value of run.
+        """
         message_category = "My tasks from a function"
         self.mdb.ignor_schema = list()
         if exception is None:
             QgsMessageLog.logMessage("task completed", message_category, Qgis.Info)
         else:
-            QgsMessageLog.logMessage(
-                "Exception: {}".format(exception), message_category, Qgis.Critical
-            )
+            QgsMessageLog.logMessage(f"Exception: {exception}", message_category, Qgis.Critical)
             raise exception
 
     def task_export(self, task, tup=None):
@@ -259,7 +258,7 @@ class ClassDlgImport(QDialog):
 
     def init_gui(self):
         """
-        initialisation GUI
+        Initialisation GUI
         """
         chkt = CheckTab(self, self.mdb)
         self.list_ver = chkt.list_hist_version
@@ -273,7 +272,7 @@ class ClassDlgImport(QDialog):
 
     def change_file(self):
         """
-        check text
+        Check text
         :return:
         """
         txt = self.txt_file.text()
@@ -307,12 +306,12 @@ class ClassDlgImport(QDialog):
         :param filein:
         :return:
         """
-        with open(filein, "r") as file:
+        with open(filein) as file:
             self.metadict = json.load(file)
 
     def clean_gui(self):
         """
-        clean gui
+        Clean gui
         :return:
         """
         self.txt_shem.setText("")
@@ -357,7 +356,7 @@ class ClassDlgImport(QDialog):
 
     def check_metadata(self):
         """
-        check metadata file
+        Check metadata file
         :return:
         """
         if self.metadict is None:
@@ -393,7 +392,7 @@ class ClassDlgImport(QDialog):
 
     def check_ver_postgres(self):
         """
-        check version of postgres
+        Check version of postgres
         :return:
         """
         self.checkdict["updat_pgsql"] = False
@@ -456,7 +455,7 @@ class ClassDlgImport(QDialog):
         return cond
 
     def check_name_schema(self):
-        """check if name exists yet"""
+        """Check if name exists yet"""
         self.checkdict["exist_schema"] = False
         lst_schema = self.mdb.list_schema()
         if self.metadict["schema_name"] in lst_schema:
@@ -464,7 +463,7 @@ class ClassDlgImport(QDialog):
 
     def import_db(self):
         """
-        import of database
+        Import of database
         :return:
         """
         txt = self.txt_file.text()
@@ -478,7 +477,7 @@ class ClassDlgImport(QDialog):
         file_name = os.path.splitext(os.path.basename(self.jsfile))[0]
         psqlfile = os.path.join(dir, file_name + ".psql")
         if not os.path.isfile(psqlfile):
-            QMessageBox.critical(None, "Error", "Not found {}".format(psqlfile))
+            QMessageBox.critical(None, "Error", f"Not found {psqlfile}")
             return
 
             # Impossible to import
@@ -489,7 +488,7 @@ class ClassDlgImport(QDialog):
             txt = ""
             if self.checkdict["err"] == 2:
                 txt = "Metafile isn't right."
-            QMessageBox.critical(None, "Error", "Import isn't possible.\n {}".format(txt))
+            QMessageBox.critical(None, "Error", f"Import isn't possible.\n {txt}")
             return
         elif self.checkdict["updat_plug"]:
             bool_import = False
@@ -520,8 +519,9 @@ class ClassDlgImport(QDialog):
                 rep = QMessageBox.question(
                     self,
                     "MessageBox",
-                    "The {} schema already exists.\n "
-                    "Do you want overwrite the schema ?".format(self.metadict["schema_name"]),
+                    "The {} schema already exists.\n Do you want overwrite the schema ?".format(
+                        self.metadict["schema_name"]
+                    ),
                     y_bt | n_bt | cancel_bt,
                     cancel_bt,
                 )
@@ -539,18 +539,14 @@ class ClassDlgImport(QDialog):
                             bool_import = True
                         else:
                             txt = f"the name {newname} exists yet"
-                            QMessageBox.critical(
-                                None, "Error", "Import isn't possible.\n {}".format(txt)
-                            )
+                            QMessageBox.critical(None, "Error", f"Import isn't possible.\n {txt}")
                             return
                     else:
                         txt = "the name is empty."
-                        QMessageBox.critical(
-                            None, "Error", "Import isn't possible.\n {}".format(txt)
-                        )
+                        QMessageBox.critical(None, "Error", f"Import isn't possible.\n {txt}")
                         return
                 else:
-                    QMessageBox.warning(None, "Warning", "Import is canceled.\n {}".format(txt))
+                    QMessageBox.warning(None, "Warning", f"Import is canceled.\n {txt}")
                     return
 
         if bool_import:
@@ -577,16 +573,15 @@ class ClassDlgImport(QDialog):
         self.mgis.task_imp = None
 
     def completed(self, exception):
-        """this is called when run is finished. Exception is not None if run
-        raises an exception. Result is the return value of run."""
+        """This is called when run is finished. Exception is not None if run
+        raises an exception. Result is the return value of run.
+        """
         message_category = "My tasks from a function"
         self.mdb.ignor_schema = list()
         if exception is None:
             QgsMessageLog.logMessage("task completed", message_category, Qgis.Info)
         else:
-            QgsMessageLog.logMessage(
-                "Exception: {}".format(exception), message_category, Qgis.Critical
-            )
+            QgsMessageLog.logMessage(f"Exception: {exception}", message_category, Qgis.Critical)
             raise exception
 
     def task_import(self, task, tup=None):
@@ -624,7 +619,7 @@ class CloneTask(QgsTask):
 
     def finished(self, result=None):
         """
-        display message when the task is finished
+        Display message when the task is finished
         :param result: boolean
         """
         QgsMessageLog.logMessage("Running", self.message_category, Qgis.Info)
@@ -640,9 +635,7 @@ class CloneTask(QgsTask):
                     )
                 else:
                     QgsMessageLog.logMessage(
-                        "CloneTask is in error Exception: {exception}".format(
-                            exception=self.exception
-                        ),
+                        f"CloneTask is in error Exception: {self.exception}",
                         self.message_category,
                         Qgis.Critical,
                     )
@@ -650,6 +643,6 @@ class CloneTask(QgsTask):
         self.first = False
 
     def cancel(self):
-        """cancel function ( can not use)"""
+        """Cancel function ( can not use)"""
         QgsMessageLog.logMessage(" CloneTask was canceled", self.message_category, Qgis.Info)
         super().cancel()

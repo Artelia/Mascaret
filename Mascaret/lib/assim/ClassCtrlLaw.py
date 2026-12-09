@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret – CtrlLaw assimilation
@@ -56,7 +55,7 @@ class CtrlLaw(ModelAssimBase):
         shutil.copy2(file_law, file_tmp)
         cond_min = True
         cond_max = True
-        with open(file_tmp, "r") as filein, open(file_law, "w") as fileout:
+        with open(file_tmp) as filein, open(file_law, "w") as fileout:
             cpt = 1
             for line in filein:
                 if line.startswith("#"):

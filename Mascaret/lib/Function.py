@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,20 +16,27 @@ email                :
  ***************************************************************************/
 
 """
+
+import ast
+import bisect
 import math
+import operator
 import os
 import re
 import string as st
-import bisect
-import operator
-import ast
 from shutil import copy2
 
 import dateutil
 import numpy as np
 
 try:
-    from qgis.core import QgsGeometryAnalyzer, QgsVectorLayer, QgsField, QgsFeature, QVariant
+    from qgis.core import (
+        QgsFeature,
+        QgsField,
+        QgsGeometryAnalyzer,
+        QgsVectorLayer,
+        QVariant,
+    )
 except ImportError:
     pass
 
@@ -76,7 +82,8 @@ def interpole(a, l1, l2):
     """Interpolation
     l1: list 1
     l2: list 2
-    a interpol value"""
+    a interpol value
+    """
     i, x = min(enumerate(l1), key=lambda xx: abs(xx[1] - a))
 
     if i < len(l1) - 1 and a >= x:
@@ -88,7 +95,7 @@ def interpole(a, l1, l2):
 
 
 def str2bool(s):
-    """string to bool"""
+    """String to bool"""
     if "True" in s or "true".upper() in s or "true" in s:
         return True
     else:
@@ -267,7 +274,7 @@ def copy_dir_to_dir(src, target):
 
 
 def del_symbol(ligne):
-    """supprime les symbol du texte source"""
+    """Supprime les symbol du texte source"""
     accents = {"_": ["-", "."]}
     for char, accented_chars in accents.items():
         for accented_char in accented_chars:
@@ -303,7 +310,7 @@ def replace_all(txt, dico):
 
 def read_version(masplug_path):
     """
-    read version of plugin
+    Read version of plugin
     :return: (str) version
     """
     val = None
@@ -319,15 +326,15 @@ def tw_to_txt(tw, range_r, range_c, sep):
     clipboard = ""
     for c in range_c:
         if c != range_c[-1]:
-            clipboard = "{}{}{}".format(clipboard, tw.horizontalHeaderItem(c).text(), sep)
+            clipboard = f"{clipboard}{tw.horizontalHeaderItem(c).text()}{sep}"
         else:
-            clipboard = "{}{}\n".format(clipboard, tw.horizontalHeaderItem(c).text())
+            clipboard = f"{clipboard}{tw.horizontalHeaderItem(c).text()}\n"
     for r in range_r:
         for c in range_c:
             if c != range_c[-1]:
-                clipboard = "{}{}{}".format(clipboard, tw.item(r, c).data(0), sep)
+                clipboard = f"{clipboard}{tw.item(r, c).data(0)}{sep}"
             else:
-                clipboard = "{}{}\n".format(clipboard, tw.item(r, c).data(0))
+                clipboard = f"{clipboard}{tw.item(r, c).data(0)}\n"
     return clipboard
 
 
@@ -342,13 +349,13 @@ def datum_to_float(d, init):
 
 def fill_zminbed(mdb):
     """
-    fill zleftminbed zrightminbed variables for profiles table
+    Fill zleftminbed zrightminbed variables for profiles table
     :param mdb: classMasDatabase
     :return:
     """
     info = mdb.select(
         "profiles",
-        where="X IS NOT NULL AND (zleftminbed IS NULL " "OR zrightminbed IS NULL)",
+        where="X IS NOT NULL AND (zleftminbed IS NULL OR zrightminbed IS NULL)",
         list_var=["gid", "x", "z", "leftminbed", "zleftminbed", "rightminbed", "zrightminbed"],
     )
     if not info:
@@ -478,7 +485,7 @@ def find_perpendicular_distance(p, p1, p2):
 
 def proper_rdp(points, epsilon):
     """
-    function of filter according to the perpendicular distance
+    Function of filter according to the perpendicular distance
      :param points: list of points
     :param epsilon: limit distance
     :return: filters points
@@ -509,7 +516,7 @@ def proper_rdp(points, epsilon):
 
 def filter_dist_perpendiculaire(pr_x, pr_z, seuil, fixe_x=[], dist_detection_vert=0.2):
     """
-    filters the points of a profile according to the perpendicular distance
+    Filters the points of a profile according to the perpendicular distance
     :param pr_x: list of X point
     :param pr_z: list of Z point
     :param seuil: limit distance
@@ -603,7 +610,6 @@ def interp_point_fix(points, fixe_x):
     :param fixe_x : X point list of fixpoints
      :return: new points
     """
-
     newfixe_x = []
     points_tmp = np.array(points)
     if len(fixe_x) > 0:
@@ -656,7 +662,7 @@ class TypeErrorModel:
 
     def add_err(self, name_obj, txt, value=True):
         """
-        add element error
+        Add element error
         Args:
             :param name_obj : object name
             :param value : bool value of error
@@ -666,7 +672,7 @@ class TypeErrorModel:
 
     def del_err(self, name_obj):
         """
-        delete in error dict
+        Delete in error dict
         Args:
             :param name_obj : object name
         """
@@ -675,7 +681,7 @@ class TypeErrorModel:
 
     def get_val(self, name_obj):
         """
-        delete in error dict
+        Delete in error dict
         Args:
             :param name_obj : object name
         Returns:
@@ -685,7 +691,7 @@ class TypeErrorModel:
 
     def get_txt(self, name_obj):
         """
-        get txt in error dict
+        Get txt in error dict
         Args:
             :param name_obj : object name
         Returns:
@@ -695,9 +701,10 @@ class TypeErrorModel:
 
     def get_alltxt(self):
         """
-        get all txt in error dict
+        Get all txt in error dict
 
-        Returns:
+        Returns
+        -------
             :return  txt : text of error
         """
         txtr = ""
@@ -706,7 +713,7 @@ class TypeErrorModel:
             for name_obj in self.dicterr.keys():
                 if self.get_val(name_obj):
                     if first:
-                        txtr += "*** {} ***\n".format(self.description)
+                        txtr += f"*** {self.description} ***\n"
                         first = False
                     txtr += self.get_txt(name_obj)
                     txtr += "\n"
@@ -714,7 +721,7 @@ class TypeErrorModel:
 
     def get_status(self):
         """
-        get status
+        Get status
         """
         if len(self.dicterr.keys()) > 0:
             for name_obj in self.dicterr.keys():
@@ -734,7 +741,8 @@ def find_latest_lis_file(root_dir):
      Args:
          root_dir (str): Path to the root directory (e.g., 'macaret')
 
-     Returns:
+    Returns
+    -------
          str: Full path to the most recent .lis file, or None if none found
     """
     latest_file = None
@@ -828,6 +836,7 @@ def filter_xy_by_time_ensur(x, y, start, end):
         Start of the time window.
     end : datetime
         End of the time window.
+
     Returns
     -------
     tuple of (list of datetime, list of float)

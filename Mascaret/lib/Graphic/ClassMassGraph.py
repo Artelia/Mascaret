@@ -3,9 +3,9 @@ import os
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+from qgis.core import QgsField, QgsProject
 from qgis.PyQt.QtCore import QMetaType
 from qgis.PyQt.QtWidgets import QFileDialog, QInputDialog, QMessageBox
-from qgis.core import QgsField, QgsProject
 
 from ...ui.custom_control import ClassWarningBox
 
@@ -300,11 +300,11 @@ class MassGraph:
         if code is None:
             if_obs = False
         if if_obs:
-            path_csv = os.path.join(dossier, "{0}_{1}.csv".format(run, code))
-            path_pdf = os.path.join(dossier, "{0}_{1}.pdf".format(run, code))
+            path_csv = os.path.join(dossier, f"{run}_{code}.csv")
+            path_pdf = os.path.join(dossier, f"{run}_{code}.pdf")
         else:
-            path_csv = os.path.join(dossier, "{0}_{1}.csv".format(run, nom))
-            path_pdf = os.path.join(dossier, "{0}_{1}.pdf".format(run, nom))
+            path_csv = os.path.join(dossier, f"{run}_{nom}.csv")
+            path_pdf = os.path.join(dossier, f"{run}_{nom}.pdf")
 
         try:
             with open(path_csv, "w") as fich:
@@ -353,7 +353,6 @@ class MassGraph:
                                 tab[i][date][g + "obs"] = valeur
 
                         for j, g in enumerate(("H", "Q")):
-
                             if i % 5 == 0 and j == 0:
                                 plt.rcParams["text.usetex"] = False
                                 fig, ax = plt.subplots(5, 2, figsize=(8.27, 11.69))
@@ -421,11 +420,9 @@ class MassGraph:
                                                     alpha=0.7,
                                                 )
                             if if_obs:
-                                ax[i % 5, j].set_title(
-                                    "{0} ({1}) - {2}".format(nom, code, scenario), fontsize=10
-                                )
+                                ax[i % 5, j].set_title(f"{nom} ({code}) - {scenario}", fontsize=10)
                             else:
-                                ax[i % 5, j].set_title("{0} - {1}".format(nom, code), fontsize=10)
+                                ax[i % 5, j].set_title(f"{nom} - {code}", fontsize=10)
                             ax[i % 5, j].legend(fontsize=6)
                             plt.tight_layout()
                         if i % 5 == 4:
@@ -459,7 +456,7 @@ class MassGraph:
             self.mgis.add_info(msg)
         except Exception as err:
             self.mgis.add_info("********* Failed to create the graphics ***********")
-            self.mgis.add_info("Error : {}".format(err))
+            self.mgis.add_info(f"Error : {err}")
 
     def law_graph(self, dossier, dict_check, run, output_info, aff_seuil, par_event):
         """
@@ -475,8 +472,8 @@ class MassGraph:
         abscisse = output_info["abscissa"][0]
         zero = 0 if output_info["zero"][0] is None else output_info["zero"][0]
 
-        path_csv = os.path.join(dossier, "{0}_{1}.csv".format(run, nom))
-        path_pdf = os.path.join(dossier, "{0}_{1}.pdf".format(run, nom))
+        path_csv = os.path.join(dossier, f"{run}_{nom}.csv")
+        path_pdf = os.path.join(dossier, f"{run}_{nom}.pdf")
 
         try:
             with open(path_csv, "w") as fich:
@@ -505,7 +502,6 @@ class MassGraph:
                                 tab[i][date]["Qprev"] = val
 
                         for j, g in enumerate(("H", "Q")):
-
                             if i % 5 == 0 and j == 0:
                                 plt.rcParams["text.usetex"] = False
                                 fig, ax = plt.subplots(5, 2, figsize=(8.27, 11.69))
@@ -560,7 +556,7 @@ class MassGraph:
                                                     alpha=0.7,
                                                 )
 
-                            ax[i % 5, j].set_title("{0} - {1}".format(nom, scenario), fontsize=10)
+                            ax[i % 5, j].set_title(f"{nom} - {scenario}", fontsize=10)
                             ax[i % 5, j].legend(fontsize=6)
                             plt.tight_layout()
                         if i % 5 == 4:
@@ -591,4 +587,4 @@ class MassGraph:
             self.mgis.add_info(msg)
         except Exception as err:
             self.mgis.add_info("********* Failed to create the graphics ***********")
-            self.mgis.add_info("Error : {}".format(err))
+            self.mgis.add_info(f"Error : {err}")

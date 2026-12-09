@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
 from qgis.PyQt.QtWidgets import QDialog, QFileDialog, QMessageBox
@@ -58,7 +57,7 @@ class ClassExportLigDialog(QDialog):
         dico_run = self.mdb.select_distinct("run", "runs")
         if dico_run:
             if dico_run != {}:
-                liste_run = ["{}".format(v) for v in dico_run["run"]]
+                liste_run = [f"{v}" for v in dico_run["run"]]
             else:
                 liste_run = []
         else:
@@ -74,13 +73,13 @@ class ClassExportLigDialog(QDialog):
 
         dico_scen = self.mdb.select_distinct("scenario", "runs", "run LIKE %s ", params=[init_run])
         if dico_scen:
-            liste_scen = ["{}".format(v) for v in dico_scen["scenario"]]
+            liste_scen = [f"{v}" for v in dico_scen["scenario"]]
         else:
             liste_scen = []
         self.cb_init_scen.addItems(liste_scen)
 
     def path_search(self):
-        """search path windows"""
+        """Search path windows"""
         path = QFileDialog.getExistingDirectory(self, "Choose a folder", self.mgis.repProject)
         if path:
             self.txt_rep.setText(path)
@@ -89,15 +88,16 @@ class ClassExportLigDialog(QDialog):
 
     @staticmethod
     def str2bool(s):
-        """string to bool"""
+        """String to bool"""
         if "True" in s or "TRUE" in s:
             return True
         else:
             return False
 
     def check_str(self):
-        """check name :
-        - delete accent and symbol"""
+        """Check name :
+        - delete accent and symbol
+        """
         self.lname_export.blockSignals(True)
         name = self.lname_export.text().strip()
         name = name.replace(".", "_")
@@ -109,11 +109,10 @@ class ClassExportLigDialog(QDialog):
 
     def accept_dialog(self):
         """Creation of .lig File"""
-
         case = self.cb_init_run.currentText()
         scen = self.cb_init_scen.currentText()
         id_run = self.mdb.run_query(
-            "SELECT id FROM {schema}.runs " "WHERE run = %s " "AND scenario = %s",
+            "SELECT id FROM {schema}.runs WHERE run = %s AND scenario = %s",
             fetch=True,
             schema=True,
             params=(case, scen),

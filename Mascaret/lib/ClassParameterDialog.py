@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import ast
 import os
 
@@ -71,7 +70,7 @@ class ClassParameterDialog(QDialog):
         self.decentrement.hide()
 
     def init_ui(self):
-        """initialisation GUI"""
+        """Initialisation GUI"""
         self.combo = {
             "code": {1: "Steady", 2: "Unsteady", 3: "Transcritical"},
             "compositionLits": {0: "Aucun", 1: "Debord", 2: "fond/berge"},
@@ -246,7 +245,7 @@ class ClassParameterDialog(QDialog):
             "transcritical": "transcritical",
         }.get(self.kernel)
         if kernel_column is None:
-            raise ValueError("Unsupported kernel '{}'".format(self.kernel))
+            raise ValueError(f"Unsupported kernel '{self.kernel}'")
 
         if kernel_column == "steady":
             sql = "SELECT parametre, steady, libelle, gui, gui_type FROM {schema}.parametres;"
@@ -321,7 +320,7 @@ class ClassParameterDialog(QDialog):
                         getattr(self.ui, "label_" + param).hide()
 
     def ch_event(self):
-        """event change between law and evenment"""
+        """Event change between law and evenment"""
         event = self.ui.evenement.isChecked()
         self.par["evenement"]["val"] = event
 
@@ -337,19 +336,18 @@ class ClassParameterDialog(QDialog):
 
     @staticmethod
     def str2bool(s):
-        """string to bool"""
+        """String to bool"""
         if "True" in s or "TRUE" in s:
             return True
         else:
             return False
 
     def selb(self, obj):
-        """function selectbox"""
+        """Function selectbox"""
         return lambda: self.selectbox(obj)
 
     def selectbox(self, box):
-        """function allow to select  or not for checkBox"""
-
+        """Function allow to select  or not for checkBox"""
         for checkbox in box.findChildren(QCheckBox):
             checkbox.setChecked(box.isChecked())
             # checkbox.setEnabled(True)

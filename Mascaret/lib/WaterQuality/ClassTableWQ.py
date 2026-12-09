@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -442,8 +441,7 @@ class ClassTableWQ:
                         "sigle": "FP",
                         "text": "PROPORTION OF PHOSPHORUS IN "
                         "THE PHYTOPLANKTON CELLS (MGP/MICROGCHLA)",
-                        "textfr": "PROP DE PHOSPHORE DANS "
-                        "LES CELLULES DU PHYTO (MGP/MICROGCHLA)",
+                        "textfr": "PROP DE PHOSPHORE DANS LES CELLULES DU PHYTO (MGP/MICROGCHLA)",
                         "value": 0.0025,
                     },
                     {

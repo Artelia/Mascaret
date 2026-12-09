@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -20,16 +19,17 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import re
 
 import numpy as np
-
-from qgis.PyQt.QtCore import Qt, QDateTime, qVersion
+from qgis.PyQt.QtCore import QDateTime, Qt, qVersion
 from qgis.PyQt.QtGui import QValidator
-from qgis.PyQt.QtWidgets import QMessageBox, QDoubleSpinBox
+from qgis.PyQt.QtWidgets import QDoubleSpinBox, QMessageBox
+
+QT_VERSION = [int(v) for v in qVersion().split(".")][0]
 
 
-QT_VERSION = [int(v) for v in qVersion().split('.')][0]
 # *******************************************************************************
 #   Class  warningBox
 # *******************************************************************************
@@ -43,7 +43,7 @@ class ClassWarningBox:
         d = QMessageBox()
         try:
             StandardButton = QMessageBox.StandardButton
-        except  AttributeError:
+        except AttributeError:
             StandardButton = QMessageBox
         d.setWindowTitle(title)
         d.addButton(StandardButton.Yes)
@@ -60,14 +60,18 @@ class ClassWarningBox:
         else:
             return False
 
-    def ok_cancel_q(self, wgt,  msg, title=""):
+    def ok_cancel_q(self, wgt, msg, title=""):
         if QT_VERSION > 5:
             StandardButton = QMessageBox.StandardButton
         else:
             StandardButton = QMessageBox
 
-        ret = QMessageBox.question(wgt, title, msg,
-            StandardButton.Cancel | StandardButton.Ok,)
+        ret = QMessageBox.question(
+            wgt,
+            title,
+            msg,
+            StandardButton.Cancel | StandardButton.Ok,
+        )
 
         if ret == StandardButton.Ok:
             return True
@@ -115,7 +119,7 @@ class ScientificDoubleSpinBox(QDoubleSpinBox):
     """
 
     def __init__(self, *args, **kwargs):
-        super(ScientificDoubleSpinBox, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.setMinimum(-np.inf)
         self.setMaximum(np.inf)
         self.validator = FloatValidator()
@@ -136,7 +140,7 @@ class ScientificDoubleSpinBox(QDoubleSpinBox):
 
 def format_float(value):
     """Modified form of the 'g' format specifier."""
-    string = "{:g}".format(value).replace("e+", "e")
+    string = f"{value:g}".replace("e+", "e")
     string = re.sub(r"e(-?)0*(\d+)", r"e\1\2", string)
     return string
     # *******************************************************************************
@@ -145,16 +149,17 @@ def format_float(value):
 def datetime2QDateTime(date):
     return QDateTime(date.year, date.month, date.day, date.hour, date.minute, date.second)
 
+
 # *******************************************************************************
 # compatible with PyQt5/6
 # *******************************************************************************
 
-def _qt_is_checked( item, check_level="any"):
+
+def _qt_is_checked(item, check_level="any"):
     """
     Utility to check the status of an item, compatible with PyQt5/6
     check_level: "any" (> 0), "full" (== 2), "partial_or_full" (> 1)
     """
-
     # QTreeWidgetItem ou QTableWidgetItem
     try:
         # Essaye avec argument colonne
@@ -162,7 +167,6 @@ def _qt_is_checked( item, check_level="any"):
     except TypeError:
         # Sinon, essaye sans argument (QStandardItem)
         state = item.checkState()
-
 
     try:
         # PyQt6
@@ -192,6 +196,7 @@ def get_qt_checked():
 def get_qt_unchecked():
     """Return the Unchecked value for both PyQt5 and PyQt6."""
     return Qt.CheckState.Unchecked if hasattr(Qt, "CheckState") else Qt.Unchecked
+
 
 def exec_dialog(dialog):
     """Execute dialog in a PyQt5/PyQt6 compatible way."""

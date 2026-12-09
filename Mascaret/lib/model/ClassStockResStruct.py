@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,6 +17,7 @@ email                :
  ***************************************************************************/
 
 """
+
 import json
 
 
@@ -43,7 +43,6 @@ class ClassStockResStruct:
         :param id_run: Run identifier.
         :return: None
         """
-
         handlers = {
             "STRUCT_FG": self.res_fg,
             "LINK_FG": self.res_link_fg,
@@ -250,7 +249,7 @@ class ClassStockResStruct:
         """Parse the crest file and return organized data."""
         dico_res = {}
 
-        with open(file_path, "r") as fich:
+        with open(file_path) as fich:
             for line in fich:
                 parts = line.split()
                 if len(parts) <= 1:

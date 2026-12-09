@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,33 +16,37 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import json
 import math
 import os
 import posixpath
 
-from qgis.PyQt.QtCore import Qt, QSettings, qVersion, pyqtSignal
-from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import (
-    QMainWindow,
-    QMenu,
-    QToolBar,
-    QToolButton,
-    QInputDialog,
-    QMessageBox,
-    QFileDialog,
-    QApplication,
-    QAction,
-)
-from qgis.PyQt.uic import loadUi
 from qgis.core import (
+    QgsApplication,
+    QgsAuthMethodConfig,
     QgsCoordinateReferenceSystem,
     QgsProject,
     QgsRasterLayer,
-    QgsApplication,
-    QgsAuthMethodConfig,
 )
+from qgis.PyQt.QtCore import QSettings, Qt, pyqtSignal, qVersion
+from qgis.PyQt.QtGui import QIcon
+from qgis.PyQt.QtWidgets import (
+    QAction,
+    QApplication,
+    QFileDialog,
+    QInputDialog,
+    QMainWindow,
+    QMenu,
+    QMessageBox,
+    QToolBar,
+    QToolButton,
+)
+from qgis.PyQt.uic import loadUi
 
+from .lib.assim.ClassAssimilationDialog import ClassAssimilationDialog
+from .lib.assim.TaskBLUE import TaskBLUE
+from .lib.assim.TaskCreatFAssim import TaskCreatFAssim
 from .lib.ClassCartoZi import ClassCartoZI
 from .lib.ClassDeletrunDialog import ClassDeletrunDialog
 from .lib.ClassDeletshDialog import ClassDeletshDialog
@@ -52,23 +55,32 @@ from .lib.ClassEditKsDialog import ClassEditKsDialog
 from .lib.ClassExportDataRun import ClassExportDataRun
 from .lib.ClassExportLigDialog import ClassExportLigDialog
 from .lib.ClassExtractBedDialog import ClassExtractBedDialog
-from .lib.ClassImportExportDialog import ClassDlgExport, ClassDlgImport, CloneTask
 from .lib.ClassImport_res import ClassImportRes
+from .lib.ClassImportExportDialog import ClassDlgExport, ClassDlgImport, CloneTask
+from .lib.ClassLisDialog import ClassLisDialog
 from .lib.ClassMNT import ClassMNT
 from .lib.ClassObservation import ClassEventObsDialog
-from .lib.ClassParamExportDialog import ClassParamExportDialog
 from .lib.ClassParameterDialog import ClassParameterDialog
+from .lib.ClassParamExportDialog import ClassParamExportDialog
 from .lib.ClassSettingsDialog import ClassSettingsDialog
 from .lib.ClassUpdateBedDialog import (
     ClassUpdateBedDialog,
-    update_all_bed_geometry,
     refresh_minor_bed_layer,
+    update_all_bed_geometry,
 )
 from .lib.ClassUpdatePk import ClassUpdatePk
-from .lib.Function import read_version, filter_pr_fct, filter_dist_perpendiculaire
+from .lib.db.Check_tab import CheckTab
+from .lib.db.ClassMasDatabase import ClassMasDatabase
+from .lib.Function import filter_dist_perpendiculaire, filter_pr_fct, read_version
 from .lib.Graphic.FilterDialog import ClassFilterDialog
 from .lib.Graphic.GraphProfilDialog import IdentifyFeatureTool
 from .lib.HydroLawsDialog import ClassHydroLawsDialog
+from .lib.model.ClassDictRun import ClassDictRun
+from .lib.model.ClassInitializeModel import ClassInitializeModel
+from .lib.model.ClassMascaret import ClassMascaret
+from .lib.model.Fct_model_file import compress_run_file
+from .lib.model.TaskMascaret import TaskMascaret
+from .lib.scores.ClassScoresDialog import ClassScoresDialog
 from .lib.Structure.gui.MobilObjectDialog import ClassMobilObjectDialog
 
 # old
@@ -81,20 +93,7 @@ from .lib.Structure.gui.StructureDialog import ClassStructureDialog
 from .lib.WaterQuality.ClassMascWQ import ClassMascWQ
 from .lib.WaterQuality.ClassWaterQualityDialog import ClassWaterQualityDialog
 from .lib.WaterQuality.TracerLawsDialog import ClassTracerLawsDialog
-from .lib.db.Check_tab import CheckTab
-from .lib.db.ClassMasDatabase import ClassMasDatabase
-from .lib.model.ClassMascaret import ClassMascaret
-from .lib.model.ClassInitializeModel import ClassInitializeModel
-from .lib.model.Fct_model_file import compress_run_file
-from .lib.model.ClassDictRun import ClassDictRun
-from .lib.model.TaskMascaret import TaskMascaret
-from .lib.scores.ClassScoresDialog import ClassScoresDialog
 from .ui.custom_control import ClassWarningBox, exec_dialog
-
-from .lib.assim.ClassAssimilationDialog import ClassAssimilationDialog
-from .lib.assim.TaskBLUE import TaskBLUE
-from .lib.assim.TaskCreatFAssim import TaskCreatFAssim
-from .lib.ClassLisDialog import ClassLisDialog
 
 QT_VERSION = [int(v) for v in qVersion().split(".")][0]
 
@@ -164,7 +163,7 @@ class MascPlugDialog(QMainWindow):
         self.box = ClassWarningBox()
         # variables liste of results
         self.variables = {}
-        with open(os.path.join(self.masplugPath, "variables.dat"), "r") as fichier:
+        with open(os.path.join(self.masplugPath, "variables.dat")) as fichier:
             for ligne in fichier:
                 val = ligne.strip().replace('"', "").split(";")
                 self.variables[val[1].lower()] = {
@@ -247,7 +246,7 @@ class MascPlugDialog(QMainWindow):
         # Check API library
         self.check_dll_api()
 
-            # Menu action
+        # Menu action
         # visu Mascaret plugin
         self.ui.actionCross_section.triggered.connect(self.main_graph)
         self.ui.actionHydrogramme.triggered.connect(self.main_graph)
@@ -388,7 +387,7 @@ class MascPlugDialog(QMainWindow):
         # A loaded model keeps the SRID stored in the database
         if self.mdb and not self.mdb.last_schema:
             self.mdb.SRID = int(self.crs.postgisSrid())
-        self.add_info("\nCurrent projection is {0}".format(self.crs.authid()))
+        self.add_info(f"\nCurrent projection is {self.crs.authid()}")
 
     def disable_all(self):
         menus_always_on = ["Help", "Setting"]
@@ -401,7 +400,7 @@ class MascPlugDialog(QMainWindow):
                 b.setDisabled(True)
 
     def disable_actions_connection(self):
-        """cache les items avant la connection"""
+        """Cache les items avant la connection"""
         self.disable_all()
         self.list_menu = ["Refresh Connections List"]
         for t in self.ui.dbToolBar.findChildren(QToolButton):
@@ -454,14 +453,13 @@ class MascPlugDialog(QMainWindow):
             a.setEnabled(True)
 
     def disable_actions(self, list_action_block):
-        """cache les items de la liste d'action"""
-
+        """Cache les items de la liste d'action"""
         self.ui.menuDB.findChildren(QAction)[0].setEnabled(True)
         for a in list_action_block:
             a.setDisabled(True)
 
     def enable_actions(self, list_action_block):
-        """montre les items de la liste d'action"""
+        """Montre les items de la liste d'action"""
         self.ui.menuDB.findChildren(QAction)[0].setEnabled(True)
         for a in list_action_block:
             a.setEnabled(True)
@@ -481,9 +479,7 @@ class MascPlugDialog(QMainWindow):
             Active tasks launched by the plugin.
         """
         own_types = (TaskMascaret, TaskBLUE, TaskCreatFAssim, CloneTask)
-        own_refs = [
-            t for t in (self.task_mas, self.task_exp, self.task_imp) if t is not None
-        ]
+        own_refs = [t for t in (self.task_mas, self.task_exp, self.task_imp) if t is not None]
         return [
             task
             for task in QgsApplication.taskManager().activeTasks()
@@ -494,8 +490,7 @@ class MascPlugDialog(QMainWindow):
         # Worker threads still use this window and its database connection
         if self._running_tasks():
             self.box.info(
-                "Mascaret tasks are still running.\n"
-                "Cancel them before closing the window.",
+                "Mascaret tasks are still running.\nCancel them before closing the window.",
                 title="Warning",
             )
             e.ignore()
@@ -520,18 +515,17 @@ class MascPlugDialog(QMainWindow):
         QMainWindow.closeEvent(self, e)
 
     def conn_changed(self, conn_name="toto", old_sh=False):
-        """change the data base
-        old_sh : if old schemas is possible"""
+        """Change the data base
+        old_sh : if old schemas is possible
+        """
         # close any existing connection to a MascPlug database
         old_schema = None
         if self.mdb:
             if old_sh:
                 old_schema = self.mdb.SCHEMA
-            self.mdb.remove_group_layer("Mas_{}".format(self.mdb.SCHEMA))
+            self.mdb.remove_group_layer(f"Mas_{self.mdb.SCHEMA}")
             self.add_info(
-                "Closing existing connection to {0}@{1} Mascaret database".format(
-                    self.mdb.dbname, self.mdb.host
-                )
+            f"Closing existing connection to {self.mdb.dbname}@{self.mdb.host} Mascaret database"
             )
             self.mdb.disconnect_pg()
             self.mdb = None
@@ -544,7 +538,7 @@ class MascPlugDialog(QMainWindow):
             self.curConnName = conn_name
         else:
             self.curConnName = self.ui.connsCbo.currentText()
-        self.add_info("{}".format(self.curConnName))
+        self.add_info(f"{self.curConnName}")
         self.ui.connsCbo.clear()
         self.ui.connsCbo.addItem("")
         for conn in conns_names:
@@ -557,7 +551,7 @@ class MascPlugDialog(QMainWindow):
         conn_name = self.ui.connsCbo.currentText()
         settings.endGroup()
 
-        settings.beginGroup("/PostgreSQL/connections/{0}".format(conn_name))
+        settings.beginGroup(f"/PostgreSQL/connections/{conn_name}")
         # first try to get the credentials from AuthManager, then from the basic settings
         authconf = settings.value("authcfg", None)
         if authconf:
@@ -584,11 +578,7 @@ class MascPlugDialog(QMainWindow):
         self.chkt = CheckTab(self, self.mdb)
         self.mdb.SRID = int(self.crs.postgisSrid())
         msg = self.mdb.connect_pg()
-        self.add_info(
-            "Created connection to mascaret database: {0}@{1}".format(
-                self.mdb.dbname, self.mdb.host
-            )
-        )
+        self.add_info(f"Created connection to mascaret database: {self.mdb.dbname}@{self.mdb.host}")
         self.mdb.last_conn = conn_name
         if "Error:" in msg or "None:" in msg:
             self.disable_actions_connection()
@@ -611,8 +601,7 @@ class MascPlugDialog(QMainWindow):
                 return
             if not self.check_newname(model_name.lower(), lst_schema):
                 ok2 = self.box.yes_no_q(
-                    "The {} model already exists. Change the model name.\n "
-                    "".format(model_name.lower())
+                    f"The {model_name.lower()} model already exists. Change the model name.\n "
                 )
                 if not ok2:
                     self.add_info("Creating new model cancelled")
@@ -637,7 +626,7 @@ class MascPlugDialog(QMainWindow):
         exec_dialog(dlg)
 
     def db_load(self, schema_info=None):
-        """load model"""
+        """Load model"""
         try:
             self.repProject = os.path.dirname(QgsProject.instance().fileName())
         except Exception:
@@ -659,15 +648,15 @@ class MascPlugDialog(QMainWindow):
                 self.chkt.update_adim()
             except Exception as e:
                 self.add_info("********* Echec of update table ***********")
-                self.add_info("Error : {}".format(e))
+                self.add_info(f"Error : {e}")
 
             self.mdb.load_model()
             self.iface.mapCanvas().waitWhileRendering()
 
-            crs = QgsCoordinateReferenceSystem("POSTGIS:{}".format(self.mdb.SRID))
+            crs = QgsCoordinateReferenceSystem(f"POSTGIS:{self.mdb.SRID}")
             if crs.isValid() and QgsProject.instance().crs() != crs:
                 QgsProject.instance().setCrs(crs)
-                self.add_info("QGIS project CRS set to {}".format(crs.authid()))
+                self.add_info(f"QGIS project CRS set to {crs.authid()}")
             self.ui.crsWidget.setCrs(crs)
 
             self.mdb.last_schema = self.mdb.SCHEMA
@@ -753,17 +742,16 @@ class MascPlugDialog(QMainWindow):
         Open parametters menu
         :return:
         """
-
         case, ok = QInputDialog.getItem(None, "Study case", "Kernel", self.listeState, 0, False)
         # kernel list
         if ok:
             if self.DEBUG:
-                self.add_info("Kernel {}".format(self.Klist[self.listeState.index(case)]))
+                self.add_info(f"Kernel {self.Klist[self.listeState.index(case)]}")
             dlg = ClassParameterDialog(self, self.Klist[self.listeState.index(case)])
             exec_dialog(dlg)
 
     def fct_create_xcas(self):
-        """create Xcas"""
+        """Create Xcas"""
         case, ok = QInputDialog.getItem(self, "Study case", "Kernel", self.listeState, 0, False)
 
         # kernel list
@@ -789,7 +777,7 @@ class MascPlugDialog(QMainWindow):
             clinit.check_and_log_errors()
 
     def fct_create_geo(self):
-        """create Xcas"""
+        """Create Xcas"""
         obj_model = ClassDictRun(self)
         obj_model.fill_drun("unsteady", "Mascaret")
         file_name_path, _ = QFileDialog.getSaveFileName(
@@ -808,7 +796,7 @@ class MascPlugDialog(QMainWindow):
             clinit.check_and_log_errors()
 
     def fct_create_casier(self):
-        """create file .Casier"""
+        """Create file .Casier"""
         # Mascaret.exe demande un .casier et pas basin d'ou le nom de la fonction
         # Pas de dialog box sur le noyau: les casiers sont uniquement en transitoire
         obj_model = ClassDictRun(self)
@@ -837,7 +825,6 @@ class MascPlugDialog(QMainWindow):
 
     def del_run(self):
         """Delete run of curent model"""
-
         dlg = ClassDeletrunDialog(self, self.iface)
         exec_dialog(dlg)
 
@@ -862,7 +849,6 @@ class MascPlugDialog(QMainWindow):
 
     def options(self, widget):
         """GUI option"""
-
         dlg = ClassSettingsDialog(self)
         exec_dialog(dlg)
 
@@ -871,11 +857,11 @@ class MascPlugDialog(QMainWindow):
         self.ui.actionStructures_weirs_old.setVisible(not self.cond_api)
 
     def read_settings(self, defaults=False):
-        """read Option"""
+        """Read Option"""
         s_file = os.path.join(self.masplugPath, "settings.json")
         if not os.path.isfile(s_file) or defaults:
             s_file = os.path.join(self.masplugPath, "template_file", "default_settings.json")
-        with open(s_file, "r") as f:
+        with open(s_file) as f:
             self.opts = json.load(f)
         for group, options in self.opts.items():
             for name, defaultValue in options.items():
@@ -884,23 +870,23 @@ class MascPlugDialog(QMainWindow):
                 elif group == "mdb" and name in self.opts["mdb"].keys():
                     setattr(self, name, self.opts["mdb"][name])
                 else:
-                    self.add_info("Options have no key ['{}']['{}']".format(group, name))
+                    self.add_info(f"Options have no key ['{group}']['{name}']")
 
     def write_settings(self):
-        """write Option"""
+        """Write Option"""
         for group, options in self.opts.items():
             for name, defaultValue in options.items():
                 if group == "mgis":
                     try:
                         self.opts["mgis"][name] = getattr(self, name)
                     except Exception:
-                        self.add_info("Error: write_settings , group :{0}".format(group))
+                        self.add_info(f"Error: write_settings , group :{group}")
                         pass
                 elif group == "mdb":
                     try:
                         self.opts["mdb"][name] = getattr(self.mdb, name)
                     except Exception:
-                        self.add_info("Error: write_settings , group :{0}".format(group))
+                        self.add_info(f"Error: write_settings , group :{group}")
                         pass
         # self.add_info('{0}'.format(self.opts))
         with open(os.path.join(self.masplugPath, "settings.json"), "w") as f:
@@ -915,7 +901,7 @@ class MascPlugDialog(QMainWindow):
 
     def export_model_dgl(self):
         if self.task_exp:
-            self.box.info("The export is not running,\n" " because the previous export running yet")
+            self.box.info("The export is not running,\n because the previous export running yet")
             self.add_info("The export is not running\n")
             return
         dlg = ClassDlgExport(self)
@@ -925,7 +911,7 @@ class MascPlugDialog(QMainWindow):
 
     def import_model_dgl(self):
         if self.task_imp:
-            self.box.info("The export is not running,\n" " because the previous import running yet")
+            self.box.info("The export is not running,\n because the previous import running yet")
             self.add_info("The import is not running\n")
             return
         dlg = ClassDlgImport(self)
@@ -952,7 +938,7 @@ class MascPlugDialog(QMainWindow):
 
         self.up_rep_project(file_name_path[0])
         if self.mdb.check_extension():
-            self.add_info(" Shema est {}".format(self.mdb.SCHEMA))
+            self.add_info(f" Shema est {self.mdb.SCHEMA}")
             self.mdb.add_ext_postgis()
             self.mdb.public_fct_sql()
 
@@ -964,25 +950,23 @@ class MascPlugDialog(QMainWindow):
                     if namesh in liste:
                         # demande change name
                         ok = self.box.yes_no_q(
-                            "The {} shema already exists.\n "
+                            f"The {namesh} shema already exists.\n "
                             "Do you want change the schema "
-                            "name befor import?".format(namesh)
+                            "name befor import?"
                         )
                         if ok:
                             newname, ok = QInputDialog.getText(self, "New Model", "New Model name:")
                             if ok and self.check_newname(newname, liste):
-                                sql = "ALTER SCHEMA {0} RENAME TO {0}_tmp".format(namesh)
+                                sql = f"ALTER SCHEMA {namesh} RENAME TO {namesh}_tmp"
                                 self.mdb.run_query(sql)
                                 sql = ""
                                 if self.mdb.import_schema(file, old=True):
                                     self.add_info("Import is done.")
-                                    sql = "ALTER SCHEMA {0} RENAME TO {1};\n".format(
-                                        namesh, newname
-                                    )
+                                    sql = f"ALTER SCHEMA {namesh} RENAME TO {newname};\n"
                                 else:
                                     self.add_info("Import failed.")
                                 #
-                                sql += "ALTER SCHEMA {0}_tmp RENAME TO {0};".format(namesh)
+                                sql += f"ALTER SCHEMA {namesh}_tmp RENAME TO {namesh};"
                                 self.mdb.run_query(sql)
                             else:
                                 self.add_info("Import cancel.")
@@ -1008,21 +992,21 @@ class MascPlugDialog(QMainWindow):
     def check_newname(self, name, liste):
         """Check the new name validation
         name : test name
-        liste : exclud list"""
+        liste : exclud list
+        """
         if name == "":
             if self.DEBUG:
                 self.add_info("Name is not correct.")
             return False
         elif name in liste:
             if self.DEBUG:
-                self.add_info("<<{}>> schema name already exists".format(name))
+                self.add_info(f"<<{name}>> schema name already exists")
             return False
         else:
             return True
 
     def main_graph(self):
         """GUI graphique"""
-
         canvas = self.iface.mapCanvas()
         self.coucheProfils = None
         self.profil = self.ui.actionCross_section.isChecked()
@@ -1109,7 +1093,7 @@ class MascPlugDialog(QMainWindow):
     def about(self):
         val = read_version(self.masplugPath)
         # TODO get "about" info of file
-        txt = """
+        txt = f"""
 Plugin dedicated to the building and exploitation of Mascaret models.
 
 Requires PostgreSQL and PostGIS.
@@ -1121,10 +1105,8 @@ Some parts are based on the RiverGIS plugin developped by Radek Pasiok & Lukasz 
 (Many thanks for the work they've done on RiverGis).
 
 
-Version : {}
-           """.format(
-            val
-        )
+Version : {val}
+           """
         self.windinfo(txt, title="About")
 
     def website(self):
@@ -1181,13 +1163,11 @@ Version : {}
 
     def fct_mv_dam_old(self):
         """Running GUI of movable dam"""
-
         dlg = ClassMobilSingDialog(self)
         exec_dialog(dlg)
 
     def fct_mv_dam(self):
         """Running GUI of movable dam"""
-
         dlg = ClassMobilObjectDialog(self, "weir")
         exec_dialog(dlg)
 
@@ -1198,7 +1178,7 @@ Version : {}
 
     def fct_creat_run(self):
         """
-        model creation to run with api
+        Model creation to run with api
         :return:
         """
         case, ok = QInputDialog.getItem(None, "Study case", "Kernel", self.listeState, 0, False)
@@ -1213,7 +1193,7 @@ Version : {}
 
     def import_resu_model(self):
         """
-        import resultats
+        Import resultats
         :return:
         """
         obj_model = ClassDictRun(self)
@@ -1230,8 +1210,7 @@ Version : {}
         pass
 
     def update_ks_mesh_planim(self):
-        """update value of the seleted profiles"""
-
+        """Update value of the seleted profiles"""
         self.dockwidgetKs = ClassEditKsDialog(self, self.iface)
         # connect to provide cleanup on closing of dockwidget
         if QT_VERSION > 5:
@@ -1251,7 +1230,7 @@ Version : {}
 
     def update_pk(self):
         """
-        update the abscissa
+        Update the abscissa
         :return:
         """
         dlg = ClassUpdatePk(self, self.iface)
@@ -1259,7 +1238,7 @@ Version : {}
 
     def download_bin(self, dll_only=False):
         """
-        download the Mascaret executable
+        Download the Mascaret executable
         :param dll_only : if True, only the dll are downloaded
         :return: True if all expected files are present after download
         """
@@ -1297,7 +1276,7 @@ Version : {}
 
     def up_rep_project(self, file_):
         """
-        update repProject
+        Update repProject
         :param file_: file_path
         """
         patmp = os.path.dirname(file_)
@@ -1318,7 +1297,7 @@ Version : {}
             # demande change name
             cpt += 1
             newname, ok = QInputDialog.getText(
-                self, "Model Copy {}".format(self.mdb.SCHEMA), "Model name of copy:"
+                self, f"Model Copy {self.mdb.SCHEMA}", "Model name of copy:"
             )
             newname = newname.lower()
             if not ok:
@@ -1326,9 +1305,9 @@ Version : {}
                 return
             if not self.check_newname(newname, liste):
                 ok = self.box.yes_no_q(
-                    "The {} model already exists.\n "
+                    f"The {newname} model already exists.\n "
                     "Do you want change the model "
-                    "name before clone?".format(newname)
+                    "name before clone?"
                 )
                 if not ok:
                     self.add_info("The copy is cancel")
@@ -1388,7 +1367,7 @@ Version : {}
                 newx, newz = [], []
 
             if err != "":
-                self.add_info("Profile {} : {}".format(gid, err))
+                self.add_info(f"Profile {gid} : {err}")
             newx_str = " ".join([str(val) for val in newx])
             newz_str = " ".join([str(val) for val in newz])
             tab[gid] = {"x": newx_str, "z": newz_str}
@@ -1436,7 +1415,7 @@ Version : {}
 
     def mass_graph_hq(self):
         """
-        run the mass graphic
+        Run the mass graphic
         """
         canvas = self.iface.mapCanvas()
         self.mass_graph = True
@@ -1456,10 +1435,9 @@ Version : {}
 
     def assimilation(self):
         """
-        update the assimilation parameters
+        Update the assimilation parameters
         :return:
         """
-
         self.dockwidgetAssim = ClassAssimilationDialog(self, self.iface)
         # connect to provide cleanup on closing of dockwidget
         if QT_VERSION > 5:

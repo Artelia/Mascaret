@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,11 +16,12 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
 from qgis import core
-from qgis.PyQt import QtWidgets, uic
 from qgis.core import QgsProject
+from qgis.PyQt import QtWidgets, uic
 
 from ..ui.custom_control import ClassWarningBox
 
@@ -42,7 +42,7 @@ class ClassEditKsDialog(BASE, FORM_CLASS):
     """
 
     def __init__(self, mgis, iface):
-        super(ClassEditKsDialog, self).__init__()
+        super().__init__()
         self.setupUi(self)
         self.mgis = mgis
         self.mdb = self.mgis.mdb
@@ -59,7 +59,7 @@ class ClassEditKsDialog(BASE, FORM_CLASS):
 
     def init_gui(self):
         """
-        initialisation GUI
+        Initialisation GUI
         """
         self.chall.stateChanged.connect(self.chall_event)
         self.chall.setChecked(False)
@@ -68,7 +68,7 @@ class ClassEditKsDialog(BASE, FORM_CLASS):
         self.bcancel.clicked.connect(self.annule)
 
     def chall_event(self):
-        """event change check all"""
+        """Event change check all"""
         # self.sender()
         val = self.chall.isChecked()
         for var, ctrl, crtl2 in self.ctrl_ch:
@@ -76,7 +76,6 @@ class ClassEditKsDialog(BASE, FORM_CLASS):
 
     def lancement(self):
         """Delete selection function"""
-
         tempo = QgsProject.instance().mapLayers().values()
         profil = None
         for couche in tempo:
@@ -100,7 +99,7 @@ class ClassEditKsDialog(BASE, FORM_CLASS):
                 if ctrl.isChecked():
                     tab[feature["gid"]][var] = crtl2.value()
         ok = self.box.yes_no_q(
-            "Do you confirm the modification of the {} profiles ?".format(len(lst_name)), title=""
+            f"Do you confirm the modification of the {len(lst_name)} profiles ?", title=""
         )
 
         if ok:

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -21,9 +20,9 @@ email                :
 import os
 import posixpath
 
-from qgis.PyQt.QtCore import QUrl, QEventLoop, QTimer, qVersion
-from qgis.PyQt.QtNetwork import QNetworkRequest, QNetworkReply
 from qgis.core import QgsNetworkAccessManager
+from qgis.PyQt.QtCore import QEventLoop, QTimer, QUrl, qVersion
+from qgis.PyQt.QtNetwork import QNetworkReply, QNetworkRequest
 
 QT_VERSION = [int(v) for v in qVersion().split(".")][0]
 
@@ -57,14 +56,12 @@ class ClassDownloadMasc:
 
     def download_dir(self, dir):
         """
-        download dir represitory
+        Download dir represitory
         :param dir : (dict)the keys are represitory and the element is list_file
         :return:
         """
         for rep in dir.keys():
-            self.print_(
-                'Downloading executable file in "{}" directory\n' "Download ...".format(rep)
-            )
+            self.print_(f'Downloading executable file in "{rep}" directory\nDownload ...')
             url = posixpath.join(self.url_base, rep)
             os.makedirs(os.path.join(self.masplug_path, rep), exist_ok=True)
             for filen in dir[rep]:
@@ -75,7 +72,7 @@ class ClassDownloadMasc:
 
     def download_file(self, url, path_file):
         """
-        download function
+        Download function
         :param url: url path of file
         :param path_file: path to save file
         :return:
@@ -98,7 +95,7 @@ class ClassDownloadMasc:
             ret = loop.exec_()  # PyQt5
         timer.stop()
         if ret == 0:
-            self.print_("{} is received".format(os.path.basename(path_file)), self.dbg)
+            self.print_(f"{os.path.basename(path_file)} is received", self.dbg)
         elif result.isRunning():
             # Time-out: abort so the reply cannot write the file later
             result.abort()
@@ -114,7 +111,7 @@ class ClassDownloadMasc:
 
     def fin_req(self, loop, result):
         """
-        action when received the request
+        Action when received the request
         :param loop (obj)
         :param result (obj) reply in request
         :return:
@@ -124,7 +121,7 @@ class ClassDownloadMasc:
         else:
             qnet = QNetworkReply.NoError
         if result.error() != qnet:
-            self.print_("Error of request : {}".format(self.url))
+            self.print_(f"Error of request : {self.url}")
             loop.exit(1)
             return
         loop.exit()
