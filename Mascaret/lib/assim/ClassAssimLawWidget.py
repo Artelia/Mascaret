@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,23 +16,24 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
-import os
 
-from qgis.PyQt import uic
-from qgis.PyQt.QtCore import pyqtSignal, Qt, QSize, qVersion
-from qgis.PyQt.QtGui import QIcon, QStandardItemModel, QStandardItem
-from qgis.PyQt.QtWidgets import QMessageBox, QButtonGroup
+import os
 
 from qgis.core import (
     QgsApplication,
-    QgsGeometry,
     QgsCoordinateReferenceSystem,
-    QgsRectangle,
-    QgsWkbTypes,
     QgsDistanceArea,
+    QgsGeometry,
     QgsProject,
+    QgsRectangle,
     QgsUnitTypes,
+    QgsWkbTypes,
 )
+from qgis.PyQt import uic
+from qgis.PyQt.QtCore import QSize, Qt, pyqtSignal, qVersion
+from qgis.PyQt.QtGui import QIcon, QStandardItem, QStandardItemModel
+from qgis.PyQt.QtWidgets import QButtonGroup, QMessageBox
+
 from .FunctionAssimDialog import reproject_geom_to_project
 from .tooltips.tooltips import apply_tooltips_from_json
 
@@ -60,7 +60,7 @@ class ClassAssimLawWidget(BASE, FORM_CLASS):
         :param iface: QGIS interface instance.
         :return: None.
         """
-        super(ClassAssimLawWidget, self).__init__()
+        super().__init__()
         self.setupUi(self)
         self.mgis = mgis
         apply_tooltips_from_json(self, "assim_law_widget.json")
@@ -95,11 +95,11 @@ class ClassAssimLawWidget(BASE, FORM_CLASS):
         laws_updated = self.verif_laws()
         if laws_updated:
             QMessageBox.warning(
-                None, "Warning", "Definition of some laws " "have been automatically upadated."
+                None, "Warning", "Definition of some laws have been automatically upadated."
             )
 
-        self.cur_perturb_var = str()
-        self.cur_source = str()
+        self.cur_perturb_var = ""
+        self.cur_source = ""
         self.cur_law = None
         self.cur_obs_law = None
         self.last_selection_kind = None
@@ -153,7 +153,6 @@ class ClassAssimLawWidget(BASE, FORM_CLASS):
 
     def update_law_edit_state(self):
         """Enable or disable law edit frame depending on current selection state."""
-
         editable = self.is_current_law_editable()
         self.fra_law_edit.setEnabled(editable)
 
@@ -235,7 +234,6 @@ class ClassAssimLawWidget(BASE, FORM_CLASS):
 
     def load_obs(self):
         """Load available observations for the current observation variable."""
-
         mdl = QStandardItemModel()
         mdl.setColumnCount(1)
         self.d_obs_law.clear()
@@ -321,7 +319,6 @@ class ClassAssimLawWidget(BASE, FORM_CLASS):
             sb.setEnabled(True)
 
         if self.cur_perturb_var == "perturbationsCote":
-
             self.lbl_typ_law.setText("Limnigraphs")
             for sb in [
                 self.sb_debit_a,
@@ -508,7 +505,7 @@ class ClassAssimLawWidget(BASE, FORM_CLASS):
         laws_updated = self.verif_laws()
         if laws_updated:
             QMessageBox.warning(
-                None, "Warning", "Definition of some laws " "have been automatically upadated."
+                None, "Warning", "Definition of some laws have been automatically upadated."
             )
             self.load_laws()
 

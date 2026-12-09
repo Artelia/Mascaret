@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,13 +16,14 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
 from qgis.PyQt.QtWidgets import QDialog
 from qgis.PyQt.uic import loadUi
 
-from .FctDialog import ctrl_set_value, ctrl_get_value, fill_qcombobox
 from ..ClassTableStructure import ClassTableStructure
+from .FctDialog import ctrl_get_value, ctrl_set_value, fill_qcombobox
 
 
 class StructureFgDialog(QDialog):

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
 from qgis.PyQt.QtWidgets import QDialog
@@ -46,7 +46,7 @@ class ClassProfInterpDialog(QDialog):
         self.ch_autdisc.stateChanged.connect(self.fct_autdisc)
 
     def init_gui(self, nplan, plani, dict_interp, pk_int, err):
-        """initialize GUI"""
+        """Initialize GUI"""
         self.pk_int = pk_int
         self.data = dict_interp
         self.plani = plani
@@ -56,7 +56,7 @@ class ClassProfInterpDialog(QDialog):
         if len(err.keys()) > 0:
             msg_lbl = "WARNING: \n"
             for key, msg in err.items():
-                msg_lbl += "  - {}\n".format(msg)
+                msg_lbl += f"  - {msg}\n"
                 if key == "plani":
                     self.ch_autdisc.setEnabled(False)
                 if key == "iderr":
@@ -86,7 +86,7 @@ class ClassProfInterpDialog(QDialog):
             self.lb_message.setText(msg_lbl)
 
     def fct_autdisc(self):
-        """enable if auto discretization"""
+        """Enable if auto discretization"""
         if self.ch_autdisc.isChecked():
             self.lb_disc.setEnabled(False)
             self.sp_nbplan.setEnabled(False)
@@ -96,10 +96,9 @@ class ClassProfInterpDialog(QDialog):
 
     def accept_page(self):
         """
-        run the profile interpolation
+        Run the profile interpolation
         :return:
         """
-
         if self.compute:
             nplan_s = self.sp_nbplan.value()
             if self.ch_autdisc.isChecked():

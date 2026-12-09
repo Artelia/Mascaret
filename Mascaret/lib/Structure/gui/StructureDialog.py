@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,16 +16,17 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
 from qgis.PyQt.QtCore import QT_VERSION, Qt
 from qgis.PyQt.QtWidgets import QDialog, QTreeWidgetItem
 from qgis.PyQt.uic import loadUi
 
+from ..ClassTableStructure import ClassTableStructure
 from .GraphStructure import GraphStructure
 from .StructureCreateDialog import ClassStructureCreateDialog
 from .StructureEditDialog import ClassStructureEditDialog
-from ..ClassTableStructure import ClassTableStructure
 
 
 class ClassStructureDialog(QDialog):

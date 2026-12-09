@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 """
 /***************************************************************************
 Name                 :  Mascaret
@@ -18,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
 from qgis.PyQt.QtCore import Qt, qVersion
@@ -55,7 +54,7 @@ class ClassSettingsDialog(QDialog):
         self.mgis.task_use = True
         self.ui.taskQChbox.setChecked(self.mgis.task_use)
         self.ui.taskQChbox.hide()
-        
+
         self.ui.debugModeChbox.setChecked(self.mgis.DEBUG)
         # DB
         # self.ui.db_loadAllChbox.setChecked(self.mgis.mdb.LOAD_ALL)
@@ -64,7 +63,7 @@ class ClassSettingsDialog(QDialog):
         self.ui.txt_path_postgres.textChanged["QString"].connect(self.path_change)
 
     def accept_dialog(self):
-        """validation dialog function"""
+        """Validation dialog function"""
         if QT_VERSION > 5:
             wait_cursor = Qt.CursorShape.WaitCursor
         else:
@@ -92,14 +91,14 @@ class ClassSettingsDialog(QDialog):
         QDialog.accept(self)
 
     def path_search(self):
-        """search path windows"""
+        """Search path windows"""
         path = QFileDialog.getExistingDirectory(self, "Choose a folder", self.mgis.postgres_path)
         if path:
             self.mgis.postgres_path = path
             self.ui.txt_path_postgres.setText(self.mgis.postgres_path)
 
     def path_change(self, text):
-        """change path"""
+        """Change path"""
         if os.path.isdir(text):
             self.mgis.postgres_path = text
         else:

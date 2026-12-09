@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,11 +16,13 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import json
 import os
-import numpy as np
 import traceback
 from pathlib import Path
+
+import numpy as np
 
 try:
     from .ClassAssimData import AssimData
@@ -142,7 +143,6 @@ class ClassMatrix:
 
         :return: None
         """
-
         liste_sigma = []
         if self.ctrlLaw or self.ctrlKs:
             for d in self.dict_assim.get(self.ctrl_type)[self.key_lst]:

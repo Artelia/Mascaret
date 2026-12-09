@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,6 +17,7 @@ email                :
  ***************************************************************************/
 
 """
+
 import datetime
 import json
 import os
@@ -121,7 +121,7 @@ class ClassBCWriter:
         valeur_init = None
         fichier_loi = os.path.join(self.folder, del_symbol(nom) + self.LAW_EXTENSION)
         with open(fichier_loi, "w") as fich_sortie:
-            fich_sortie.write("# {0}\n".format(nom))
+            fich_sortie.write(f"# {nom}\n")
             if type_ == "Q":
                 fich_sortie.write("# Temps (H) Debit\n")
             else:
@@ -325,9 +325,9 @@ class ClassBCWriter:
             if not tab:
                 if self.mess:
                     self.mess.add_mess(
-                        "CreatLaw_{}".format(nom),
+                        f"CreatLaw_{nom}",
                         "critic",
-                        "The law for {} is not create.".format(nom),
+                        f"The law for {nom} is not create.",
                     )
                 continue
             self.creer_loi(nom, tab, loi["type"])
@@ -355,9 +355,9 @@ class ClassBCWriter:
             cond = True
             if self.mess:
                 self.mess.add_mess(
-                    "tLaw_{}".format(name),
+                    f"tLaw_{name}",
                     "critic",
-                    " Error law {} on the Initial Time".format(name),
+                    f" Error law {name} on the Initial Time",
                 )
 
         if par["critereArret"] == 1:
@@ -366,9 +366,9 @@ class ClassBCWriter:
                 cond = True
                 if self.mess:
                     self.mess.add_mess(
-                        "tLaw_{}".format(name),
+                        f"tLaw_{name}",
                         "critic",
-                        " Error law {} on the Last Time".format(name),
+                        f" Error law {name} on the Last Time",
                     )
 
         elif par["critereArret"] == 2:
@@ -377,9 +377,9 @@ class ClassBCWriter:
                 cond = True
                 if self.mess:
                     self.mess.add_mess(
-                        "tLaw_{}".format(name),
+                        f"tLaw_{name}",
                         "critic",
-                        " Error law {} on the Last Time".format(name),
+                        f" Error law {name} on the Last Time",
                     )
 
         return cond
@@ -395,22 +395,17 @@ class ClassBCWriter:
         :param date_fin (datetime): End date for filtering
         :return: (dict) Law data or None if not found
         """
-
         try:
             if obs and date_deb is not None and date_fin is not None:
-                condition = """geom_obj='{0}' 
-                                 AND id_law_type = {1}
-                                 AND starttime <= '{2:%Y-%m-%d %H:%M}' 
-                                 AND endtime >= '{3:%Y-%m-%d %H:%M}'
+                condition = f"""geom_obj='{name_obj}' 
+                                 AND id_law_type = {typ_law}
+                                 AND starttime <= '{date_deb:%Y-%m-%d %H:%M}' 
+                                 AND endtime >= '{date_fin:%Y-%m-%d %H:%M}'
                                  AND active
-                                 """.format(
-                    name_obj, typ_law, date_deb, date_fin
-                )
+                                 """
 
             else:
-                condition = "geom_obj='{0}' AND id_law_type={1} AND active".format(
-                    name_obj, typ_law
-                )
+                condition = f"geom_obj='{name_obj}' AND id_law_type={typ_law} AND active"
             config = self.mdb.select_one("law_config", condition)
             if config:
                 values = self.mdb.select(
@@ -420,11 +415,9 @@ class ClassBCWriter:
                     list_var=["id_var", "id_order", "value"],
                 )
                 if not values:
-                    err = "Error: Please check if law for {0} object " "is correct. \n".format(
-                        name_obj
-                    )
+                    err = f"Error: Please check if law for {name_obj} object is correct. \n"
                     if self.mess:
-                        self.mess.add_mess("obsLaw_{}_2".format(name_obj), "critic", err)
+                        self.mess.add_mess(f"obsLaw_{name_obj}_2", "critic", err)
                     return None
                 lst_var = [tmp["code"] for tmp in dico_typ_law[typ_law]["var"]]
                 lst_idvar = [id for id, tmp in enumerate(dico_typ_law[typ_law]["var"])]
@@ -450,16 +443,16 @@ class ClassBCWriter:
                 results["time"] = [(t - x_filt[0]).total_seconds() for t in x_filt]
                 return results
             else:
-                err = "Error: Please check if law for {0} object " "is correct. \n".format(name_obj)
+                err = f"Error: Please check if law for {name_obj} object is correct. \n"
                 if self.mess:
-                    self.mess.add_mess("obsLaw_{}".format(name_obj), "critic", err)
+                    self.mess.add_mess(f"obsLaw_{name_obj}", "critic", err)
                 return None
 
         except Exception as e:
-            err = "Error: Please check if law for {0} object " "is correct. \n".format(name_obj)
+            err = f"Error: Please check if law for {name_obj} object is correct. \n"
             err += str(e)
             if self.mess:
-                self.mess.add_mess("obsLaw_{}".format(name_obj), "critic", err)
+                self.mess.add_mess(f"obsLaw_{name_obj}", "critic", err)
             return None
 
     def _init_classic_law(self, nom, tab, loi, par):
@@ -492,9 +485,10 @@ class ClassBCWriter:
                 self.creer_loi(nom, tab, loi["type"], init=True)
             else:
                 par["initialisationAuto"] = False
-                txt = "No initialisation because of no steady value set for {} condition".format(
-                    nom
-                ) + 'Set "steadyValue" in extremities layer for entity {}'.format(nom)
+                txt = (
+                    f"No initialisation because of no steady value set for {nom} condition"
+                    + f'Set "steadyValue" in extremities layer for entity {nom}'
+                )
                 if self.mess:
                     self.mess.add_mess(txt, "NoInitUnsteady", "warning")
         return par
@@ -519,9 +513,9 @@ class ClassBCWriter:
             else:
                 if self.mess:
                     self.mess.add_mess(
-                        "CreatLaw_{}".format(nom),
+                        f"CreatLaw_{nom}",
                         "critic",
-                        "The law for {} is not create.".format(nom),
+                        f"The law for {nom} is not create.",
                     )
             par = self._init_classic_law(nom, tab, loi, par)
 
@@ -534,8 +528,8 @@ class ClassBCWriter:
         Creation of .lig file
         :param id_run (int): run index
         :param base_namefiles (str): base name for the lig file
-        :return: None"""
-
+        :return: None
+        """
         result = self.get_for_lig(id_run)
         if not result:
             return None
@@ -564,17 +558,17 @@ class ClassBCWriter:
 
         with open(lig_path, "w") as fich:
             date = datetime.datetime.now()
-            fich.write("RESULTATS CALCUL,DATE :  {0:%d/%m/%y %H:%M}\n".format(date))
+            fich.write(f"RESULTATS CALCUL,DATE :  {date:%d/%m/%y %H:%M}\n")
             fich.write("FICHIER RESULTAT MASCARET{0}\n".format(" " * 47))
             fich.write("{0} \n".format("-" * 71))
-            fich.write(" IMAX  ={0:5d} NBBIEF={1:5d}\n".format(int(imax), int(nb_bief)))
+            fich.write(f" IMAX  ={int(imax):5d} NBBIEF={int(nb_bief):5d}\n")
 
             chaine = [""]
             for k in range(0, len(i1i2), 10):
                 chaine.append("I1,I2 =")
                 for i in range(k, k + 10):
                     if i < len(i1i2):
-                        chaine.append("{0:4}".format(i1i2[i]))
+                        chaine.append(f"{i1i2[i]:4}")
                 chaine.append("\n")
             fich.write(" ".join(chaine))
 
@@ -582,7 +576,7 @@ class ClassBCWriter:
                 fich.write(" " + k + "\n")
                 long = 0
                 for x in result[k]:
-                    fich.write("{:13.2f}".format(x))
+                    fich.write(f"{x:13.2f}")
                     long += 1
                     if long == 5:
                         fich.write("\n")
@@ -793,7 +787,7 @@ class ClassBCWriter:
         for i, numb in enumerate(apports["branchnum"]):
             branches = self.mdb.select_one(
                 "visu_branchs",
-                "branchnum={}".format(numb),
+                f"branchnum={numb}",
                 "abs_start",
                 list_var=["abs_start", "mesh"],
             )

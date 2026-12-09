@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
 from qgis.PyQt.QtCore import Qt, qVersion
@@ -47,7 +47,7 @@ class ClassDeletshDialog(QDialog):
 
     def init_gui(self):
         """
-        initialisation GUI
+        Initialisation GUI
         """
         if len(self.liste_model) > 0:
             if QT_VERSION > 5:
@@ -76,7 +76,7 @@ class ClassDeletshDialog(QDialog):
         selection = []
         for model in self.liste_model:
             if _qt_is_checked(self.parent[model], check_level="any"):
-                selection.append("{}".format(model))
+                selection.append(f"{model}")
         self.close()
 
         self.iface.messageBar().clearWidgets()
@@ -92,7 +92,7 @@ class ClassDeletshDialog(QDialog):
             for i, model in enumerate(selection):
                 self.mdb.drop_model(model, cascade=True)
 
-                self.mgis.add_info("Deletion of {0} Model is done".format(model))
+                self.mgis.add_info(f"Deletion of {model} Model is done")
 
                 progress.setValue(round(i / n * 100))
         else:

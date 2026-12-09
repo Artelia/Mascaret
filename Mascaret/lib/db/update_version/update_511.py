@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,11 +16,11 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 from lib.db import MasObject as Maso
 
 
 class ClassUpdate511:
-
     def __init__(self, check_tab):
         self.mdb = check_tab.mdb
         self.mgis = check_tab.mgis
@@ -29,7 +28,7 @@ class ClassUpdate511:
 
     def update511(self):
         """
-        updat 5.1.1
+        Updat 5.1.1
         """
         self.mgis.add_info("*** Update 5.1.1  ***")
         valid = True
@@ -66,27 +65,22 @@ class ClassUpdate511:
                 "cle_fin TO cle_fin_old;"
             )
             sql += "\n"
-            sql += (
-                "ALTER INDEX IF EXISTS {schema}.branchs_geom_idx RENAME TO " "branchs_old_geom_idx;"
-            )
+            sql += "ALTER INDEX IF EXISTS {schema}.branchs_geom_idx RENAME TO branchs_old_geom_idx;"
             sql += "\n"
             sql += (
-                "ALTER SEQUENCE IF EXISTS  {schema}.branchs_gid_seq RENAME TO "
-                "branchs_old_gid_seq;"
+                "ALTER SEQUENCE IF EXISTS  {schema}.branchs_gid_seq RENAME TO branchs_old_gid_seq;"
             )
             sql += "\n"
             # delete TRIGGER
             if "branchs_calcul_abscisse" in lst_trigger_b:
                 # sql += "DROP TRIGGER IF EXISTS branchs_calcul_abscisse
                 # ON {}.branchs_old;".format(self.mdb.SCHEMA)
-                sql += (
-                    "ALTER TABLE {schema}.branchs_old DISABLE TRIGGER " "branchs_calcul_abscisse;"
-                )
+                sql += "ALTER TABLE {schema}.branchs_old DISABLE TRIGGER branchs_calcul_abscisse;"
                 sql += "\n"
             if "branchs_chstate_active" in lst_trigger_b:
                 # sql += "DROP TRIGGER IF EXISTS branchs_chstate_active
                 # ON {}.branchs_old;".format(self.mdb.SCHEMA)
-                sql += "ALTER TABLE {schema}.branchs_old DISABLE TRIGGER " "branchs_chstate_active;"
+                sql += "ALTER TABLE {schema}.branchs_old DISABLE TRIGGER branchs_chstate_active;"
 
             err = self.mdb.run_query(sql, schema=True)
             if err:
@@ -224,13 +218,10 @@ $BODY$;
                 self.mgis.add_info("Fill new branchs table - OK")
         if valid:
             # TRIGGER
-            sql = (
-                "DROP TRIGGER IF EXISTS flood_marks_delete_point_flood " "ON {schema}.flood_marks;"
-            )
+            sql = "DROP TRIGGER IF EXISTS flood_marks_delete_point_flood ON {schema}.flood_marks;"
             sql += "\n"
             sql += (
-                "DROP TRIGGER IF EXISTS flood_marks_calcul_abscisse_flood "
-                "ON {schema}.flood_marks;"
+                "DROP TRIGGER IF EXISTS flood_marks_calcul_abscisse_flood ON {schema}.flood_marks;"
             )
             sql += "\n"
             sql += "DROP TRIGGER IF EXISTS weirs_calcul_abscisse ON {schema}.weirs;"
@@ -246,9 +237,7 @@ $BODY$;
             sql += "\n"
             sql += "DROP TRIGGER IF EXISTS links_calcul_abscisse ON {schema}.links;"
             sql += "\n"
-            sql += (
-                "DROP TRIGGER IF EXISTS lateral_weirs_calcul_abscisse " "ON {schema}.lateral_weirs;"
-            )
+            sql += "DROP TRIGGER IF EXISTS lateral_weirs_calcul_abscisse ON {schema}.lateral_weirs;"
             sql += "\n"
             sql += (
                 "DROP TRIGGER IF EXISTS lateral_inflows_calcul_abscisse "
@@ -256,8 +245,7 @@ $BODY$;
             )
             sql += "\n"
             sql += (
-                "DROP TRIGGER IF EXISTS hydraulic_head_calcul_abscisse "
-                "ON {schema}.hydraulic_head;"
+                "DROP TRIGGER IF EXISTS hydraulic_head_calcul_abscisse ON {schema}.hydraulic_head;"
             )
             sql += "\n"
             sql += "DROP TRIGGER IF EXISTS basins_chstate_active ON {schema}.basins;"
@@ -287,14 +275,14 @@ $BODY$;
                 obj = obj_()
                 obj.schema = self.mdb.SCHEMA
                 if name == "flood_marks":
-                    sql += getattr(obj, "pg_calcul_abscisse_flood")()
-                    sql += getattr(obj, "pg_clear_tab")()
+                    sql += obj.pg_calcul_abscisse_flood()
+                    sql += obj.pg_clear_tab()
                 elif name == "outputs":
-                    sql += getattr(obj, "pg_create_calcul_abscisse_outputs")()
+                    sql += obj.pg_create_calcul_abscisse_outputs()
                 elif name == "basins":
-                    sql += getattr(obj, "pg_updat_actv")()
+                    sql += obj.pg_updat_actv()
                 else:
-                    sql += getattr(obj, "pg_create_calcul_abscisse")()
+                    sql += obj.pg_create_calcul_abscisse()
             err2 = self.mdb.run_query(sql)
             if err2:
                 self.mgis.add_info("Adding the new Triggers using the local functions - ERROR")
@@ -314,7 +302,7 @@ $BODY$;
                     sql = "DROP TABLE IF EXISTS {schema}.branchs;"
                     err = self.mdb.run_query(sql, schema=True)
 
-                sql = "ALTER TABLE IF EXISTS {schema}.branchs_old RENAME " "TO branchs;"
+                sql = "ALTER TABLE IF EXISTS {schema}.branchs_old RENAME TO branchs;"
                 sql += "\n"
                 sql += (
                     "ALTER TABLE IF EXISTS {schema}.branchs RENAME "
@@ -346,8 +334,8 @@ $BODY$;
             self.cht.box.info(
                 "WARNING:\n\n"
                 "Check the profiles : \n\n"
-                "{}\n\n"
-                "because they intersected two branches:\n".format(txt)
+                f"{txt}\n\n"
+                "because they intersected two branches:\n"
             )
 
         self.mgis.add_info("******")

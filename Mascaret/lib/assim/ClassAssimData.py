@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret – AssimData
@@ -33,8 +32,8 @@ class AssimData:
 
         ad = AssimData()
         ad.load(".", "data_assim.json")
-        d_scen = ad.dscen          # typed shortcut
-        ad.dscen = d_scen          # write-back
+        d_scen = ad.dscen  # typed shortcut
+        ad.dscen = d_scen  # write-back
         ad.save()
     """
 
@@ -75,7 +74,7 @@ class AssimData:
         """
         self._folder_js = folder
         self._file_js = filename
-        with open(self.filepath, "r") as fp:
+        with open(self.filepath) as fp:
             self.raw = json.load(fp)
         self._convert_str_to_datetime(self.raw)
 

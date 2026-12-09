@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -19,13 +18,13 @@ email                :
 """
 
 from qgis.PyQt.QtCore import Qt, qVersion
-from qgis.PyQt.QtGui import QStandardItemModel, QStandardItem
+from qgis.PyQt.QtGui import QStandardItem, QStandardItemModel
 from qgis.PyQt.QtWidgets import QMessageBox
 
+from ...ui.custom_control import _qt_is_checked, get_qt_checked, get_qt_unchecked
 from .ClassTableWQ import ClassTableWQ
 from .Graph_WQ import GraphInitConc
 from .Init_conc import InitConcDialog
-from ...ui.custom_control import _qt_is_checked, get_qt_checked, get_qt_unchecked
 
 QT_VERSION = [int(v) for v in qVersion().split(".")][0]
 
@@ -59,7 +58,7 @@ class ClassTracerInitDialog:
         self.fill_lst_conf()
 
     def fill_lst_conf(self, id_=None):
-        """fill list configuration"""
+        """Fill list configuration"""
         qt_check = get_qt_checked()
         qt_ucheck = get_qt_unchecked()
 
@@ -114,7 +113,7 @@ class ClassTracerInitDialog:
             )
             if len(lst_bief) > 0:
                 for bief in lst_bief:
-                    self.ui.cb_bief_home.addItem("Bief {}".format(bief[0]), bief[0])
+                    self.ui.cb_bief_home.addItem(f"Bief {bief[0]}", bief[0])
             else:
                 self.display_graph_home()
 
@@ -198,11 +197,11 @@ class ClassTracerInitDialog:
                 QMessageBox.question(
                     self.paramTr,
                     "Tracer Initial Concentration",
-                    "Delete {} ?".format(name_law),
+                    f"Delete {name_law} ?",
                     cancel_button | ok_button,
                 )
             ) == ok_button:
-                self.mgis.add_info("Deletion of {} Tracer Laws".format(name_law), dbg=True)
+                self.mgis.add_info(f"Deletion of {name_law} Tracer Laws", dbg=True)
                 self.mdb.delete("init_conc_wq", where="id_config = %s", params=[int(id_law)])
                 self.mdb.delete("init_conc_config", where="id = %s", params=[int(id_law)])
                 self.fill_lst_conf()

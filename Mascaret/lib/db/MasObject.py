@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -19,7 +18,7 @@ email                :
 """
 
 
-class MasObject(object):
+class MasObject:
     """
     Class for Mascaret geometry objects processing.
     """
@@ -44,7 +43,7 @@ class MasObject(object):
 
     # def pg_create_table(self, geo_ori=False):
     def pg_create_table(self):
-        schema_name = "{0}.{1}".format(self.schema, self.name)
+        schema_name = f"{self.schema}.{self.name}"
         attrs = self.pg_geom_attri()
         # if geo_ori:
         #     attrs_ori = self.pg_geom_ori_attri()
@@ -65,39 +64,35 @@ class MasObject(object):
 
     def pg_geom_attri(self):
         if self.geom_type is not None:
-            attrs = ["geom geometry({0}, {1})".format(self.geom_type, self.srid)]
+            attrs = [f"geom geometry({self.geom_type}, {self.srid})"]
         else:
             attrs = []
         return attrs
 
     def pg_geom_ori_attri(self):
         if self.geom_type is not None:
-            attrs = ["geom_ori geometry({0}, {1})".format(self.geom_type, self.srid)]
+            attrs = [f"geom_ori geometry({self.geom_type}, {self.srid})"]
         else:
             attrs = []
         return attrs
 
     def pg_create_index(self):
-        qry = "CREATE INDEX {1}_geom_idx\n  ON {0}.{1} \n  USING gist \n  (geom);\n".format(
-            self.schema, self.name
-        )
+        qry = f"CREATE INDEX {self.name}_geom_idx\n  ON {self.schema}.{self.name} \n  USING gist \n  (geom);\n"
         return qry
 
     def pg_create_calcul_abscisse(self):
         qry = (
-            "CREATE TRIGGER {1}_calcul_abscisse\n"
-            "  BEFORE INSERT OR UPDATE\n  ON {0}.{1}\n".format(self.schema, self.name)
+            f"CREATE TRIGGER {self.name}_calcul_abscisse\n"
+            f"  BEFORE INSERT OR UPDATE\n  ON {self.schema}.{self.name}\n"
         )
-        qry += "   FOR EACH ROW\nEXECUTE PROCEDURE {0}.calcul_abscisse_point();\n".format(
-            self.schema
-        )
+        qry += f"   FOR EACH ROW\nEXECUTE PROCEDURE {self.schema}.calcul_abscisse_point();\n"
         return qry
 
 
 # *****************************************
 class laws(MasObject):
     def __init__(self):
-        super(laws, self).__init__()
+        super().__init__()
         self.order = 99
         self.geom_type = None
         self.attrs = [
@@ -121,7 +116,7 @@ class laws(MasObject):
 # *****************************************
 class events(MasObject):
     def __init__(self):
-        super(events, self).__init__()
+        super().__init__()
         self.order = 1
         self.geom_type = None
         self.attrs = [
@@ -136,7 +131,7 @@ class events(MasObject):
 # *****************************************
 class extremities(MasObject):
     def __init__(self):
-        super(extremities, self).__init__()
+        super().__init__()
         self.order = 2
         self.geom_type = "Point"
         self.attrs = [
@@ -159,7 +154,7 @@ class extremities(MasObject):
 # *****************************************
 class flood_marks(MasObject):
     def __init__(self):
-        super(flood_marks, self).__init__()
+        super().__init__()
         self.order = 3
         self.geom_type = "Point"
         self.attrs = [
@@ -180,27 +175,23 @@ class flood_marks(MasObject):
         ]
 
     def pg_clear_tab(self):
-        """create trigger"""
-        qry = """CREATE TRIGGER flood_marks_delete_point_flood
+        """Create trigger"""
+        qry = f"""CREATE TRIGGER flood_marks_delete_point_flood
             AFTER DELETE
-            ON {0}.{1}
+            ON {self.schema}.{self.name}
             FOR EACH ROW
-            EXECUTE PROCEDURE {0}.delete_point_flood();""".format(
-            self.schema, self.name
-        )
+            EXECUTE PROCEDURE {self.schema}.delete_point_flood();"""
         return qry
 
     def pg_calcul_abscisse_flood(self):
-        """create trigger"""
-        qry = """
-        CREATE TRIGGER {1}_calcul_abscisse_flood
+        """Create trigger"""
+        qry = f"""
+        CREATE TRIGGER {self.name}_calcul_abscisse_flood
         BEFORE INSERT OR UPDATE 
-        ON {0}.{1}
+        ON {self.schema}.{self.name}
         FOR EACH ROW
-        EXECUTE PROCEDURE {0}.calcul_abscisse_point_flood();
-        """.format(
-            self.schema, self.name
-        )
+        EXECUTE PROCEDURE {self.schema}.calcul_abscisse_point_flood();
+        """
         return qry
 
     def pg_create_table(self):
@@ -216,7 +207,7 @@ class flood_marks(MasObject):
 
 class visu_flood_marks(MasObject):
     def __init__(self):
-        super(visu_flood_marks, self).__init__()
+        super().__init__()
         self.order = 4
         self.geom_type = "LineString"
         self.attrs = [
@@ -236,7 +227,7 @@ class visu_flood_marks(MasObject):
 # *****************************************
 class weirs(MasObject):
     def __init__(self):
-        super(weirs, self).__init__()
+        super().__init__()
         self.order = 5
         self.geom_type = "Point"
         self.attrs = [
@@ -271,7 +262,7 @@ class weirs(MasObject):
 # *****************************************
 class hydraulic_head(MasObject):
     def __init__(self):
-        super(hydraulic_head, self).__init__()
+        super().__init__()
         self.order = 6
         self.geom_type = "Point"
         self.attrs = [
@@ -296,7 +287,7 @@ class hydraulic_head(MasObject):
 # *****************************************
 class lateral_inflows(MasObject):
     def __init__(self):
-        super(lateral_inflows, self).__init__()
+        super().__init__()
         self.order = 7
         self.geom_type = "Point"
         self.attrs = [
@@ -323,7 +314,7 @@ class lateral_inflows(MasObject):
 # *****************************************
 class lateral_weirs(MasObject):
     def __init__(self):
-        super(lateral_weirs, self).__init__()
+        super().__init__()
         self.order = 8
         self.geom_type = "Point"
         self.attrs = [
@@ -351,7 +342,7 @@ class lateral_weirs(MasObject):
 # *********** Water quality ***************
 class tracer_lateral_inflows(MasObject):
     def __init__(self):
-        super(tracer_lateral_inflows, self).__init__()
+        super().__init__()
         self.order = 9
         self.geom_type = "Point"
         self.attrs = [
@@ -378,7 +369,7 @@ class tracer_lateral_inflows(MasObject):
 # *****************************************
 class outputs(MasObject):
     def __init__(self):
-        super(outputs, self).__init__()
+        super().__init__()
         self.order = 10
         self.geom_type = "Point"
         self.attrs = [
@@ -398,11 +389,11 @@ class outputs(MasObject):
 
     def pg_create_calcul_abscisse_outputs(self):
         qry = (
-            "CREATE TRIGGER {1}_calcul_abscisse\n"
-            "  BEFORE INSERT OR UPDATE\n  ON {0}.{1}\n".format(self.schema, self.name)
+            f"CREATE TRIGGER {self.name}_calcul_abscisse\n"
+            f"  BEFORE INSERT OR UPDATE\n  ON {self.schema}.{self.name}\n"
         )
-        qry += "   FOR EACH ROW\nEXECUTE PROCEDURE {0}.calcul_abscisse_point_outputs();\n".format(
-            self.schema
+        qry += (
+            f"   FOR EACH ROW\nEXECUTE PROCEDURE {self.schema}.calcul_abscisse_point_outputs();\n"
         )
         return qry
 
@@ -418,7 +409,7 @@ class outputs(MasObject):
 # *****************************************
 class topo(MasObject):
     def __init__(self):
-        super(topo, self).__init__()
+        super().__init__()
         self.order = 11
         self.geom_type = "Point"
         self.attrs = [
@@ -448,7 +439,7 @@ class topo(MasObject):
 # *****************************************
 class profiles(MasObject):
     def __init__(self):
-        super(profiles, self).__init__()
+        super().__init__()
         self.order = 12
         self.geom_type = "MultiLineString"
         self.attrs = [
@@ -482,12 +473,10 @@ class profiles(MasObject):
 
     def pg_create_calcul_abscisse(self):
         qry = (
-            "CREATE TRIGGER {1}_calcul_abscisse\n"
-            "  BEFORE INSERT OR UPDATE\n  ON {0}.{1}\n".format(self.schema, self.name)
+            f"CREATE TRIGGER {self.name}_calcul_abscisse\n"
+            f"  BEFORE INSERT OR UPDATE\n  ON {self.schema}.{self.name}\n"
         )
-        qry += "   FOR EACH ROW\nEXECUTE PROCEDURE {0}.calcul_abscisse_profil();\n".format(
-            self.schema
-        )
+        qry += f"   FOR EACH ROW\nEXECUTE PROCEDURE {self.schema}.calcul_abscisse_profil();\n"
         return qry
 
     def pg_profiles_edition(self):
@@ -513,7 +502,7 @@ class profiles(MasObject):
 # *****************************************
 class links(MasObject):
     def __init__(self):
-        super(links, self).__init__()
+        super().__init__()
         self.order = 13
         self.geom_type = "MultiLineString"
         self.attrs = [
@@ -546,12 +535,10 @@ class links(MasObject):
 
     def pg_create_calcul_abscisse(self):
         qry = (
-            "CREATE TRIGGER {1}_calcul_abscisse\n"
-            "  BEFORE INSERT OR UPDATE\n  ON {0}.{1}\n".format(self.schema, self.name)
+            f"CREATE TRIGGER {self.name}_calcul_abscisse\n"
+            f"  BEFORE INSERT OR UPDATE\n  ON {self.schema}.{self.name}\n"
         )
-        qry += "   FOR EACH ROW\nEXECUTE PROCEDURE {0}.calcul_abscisse_profil();\n".format(
-            self.schema
-        )
+        qry += f"   FOR EACH ROW\nEXECUTE PROCEDURE {self.schema}.calcul_abscisse_profil();\n"
         return qry
 
     def pg_create_table(self):
@@ -566,7 +553,7 @@ class links(MasObject):
 # *****************************************
 class visu_branchs(MasObject):
     def __init__(self):
-        super(visu_branchs, self).__init__()
+        super().__init__()
         self.order = 14
         self.geom_type = "LineString"
         self.attrs = [
@@ -593,7 +580,7 @@ class visu_branchs(MasObject):
 # *****************************************
 class branchs(MasObject):
     def __init__(self):
-        super(branchs, self).__init__()
+        super().__init__()
         self.order = 15
         self.geom_type = "MultiLineString"
         self.attrs = [
@@ -606,14 +593,14 @@ class branchs(MasObject):
             (
                 "CONSTRAINT cle_debut",
                 "FOREIGN KEY (startb)\n"
-                "\t   REFERENCES {0}.extremities (name) MATCH SIMPLE \n"
-                "\t   ON UPDATE NO ACTION ON DELETE NO ACTION".format(self.schema),
+                f"\t   REFERENCES {self.schema}.extremities (name) MATCH SIMPLE \n"
+                "\t   ON UPDATE NO ACTION ON DELETE NO ACTION",
             ),
             (
                 "CONSTRAINT cle_fin",
                 "FOREIGN KEY (startb)"
-                "\t   REFERENCES {0}.extremities (name) MATCH SIMPLE \n"
-                "\t   ON UPDATE NO ACTION ON DELETE NO ACTION".format(self.schema),
+                f"\t   REFERENCES {self.schema}.extremities (name) MATCH SIMPLE \n"
+                "\t   ON UPDATE NO ACTION ON DELETE NO ACTION",
             ),
         ]
 
@@ -626,13 +613,13 @@ class branchs(MasObject):
 
     def pg_updat_actv(self):
         qry = (
-            "CREATE TRIGGER {1}_chstate_active\n"
-            " AFTER UPDATE OF active \n  ON {0}.{1}\n".format(self.schema, self.name)
+            f"CREATE TRIGGER {self.name}_chstate_active\n"
+            f" AFTER UPDATE OF active \n  ON {self.schema}.{self.name}\n"
         )
         qry += (
             " FOR EACH ROW\n"
             "WHEN (OLD.active IS DISTINCT FROM NEW.active)\n"
-            "EXECUTE PROCEDURE {0}.chstate_branch();\n".format(self.schema)
+            f"EXECUTE PROCEDURE {self.schema}.chstate_branch();\n"
         )
         return qry
 
@@ -673,7 +660,7 @@ class branchs(MasObject):
 # *****************************************
 class visu_minor_river_bed(MasObject):
     def __init__(self):
-        super(visu_minor_river_bed, self).__init__()
+        super().__init__()
         self.order = 16
         self.geom_type = "LineString"
         self.attrs = [
@@ -694,7 +681,7 @@ class visu_minor_river_bed(MasObject):
 # **************** Basins *************************
 class basins(MasObject):
     def __init__(self):
-        super(basins, self).__init__()
+        super().__init__()
         self.order = 17
         self.geom_type = "MultiPolygon"
         self.attrs = [
@@ -712,13 +699,14 @@ class basins(MasObject):
         ]
 
     def pg_updat_actv(self):
-        qry = "CREATE TRIGGER {1}_chstate_active\n" " AFTER UPDATE\n  ON {0}.{1}\n".format(
-            self.schema, self.name
+        qry = (
+            f"CREATE TRIGGER {self.name}_chstate_active\n"
+            f" AFTER UPDATE\n  ON {self.schema}.{self.name}\n"
         )
         qry += (
             " FOR EACH ROW\n"
             "WHEN (OLD.active IS DISTINCT FROM NEW.active)\n"
-            "EXECUTE PROCEDURE {0}.chstate_basin();\n".format(self.schema)
+            f"EXECUTE PROCEDURE {self.schema}.chstate_basin();\n"
         )
         return qry
 
@@ -738,7 +726,7 @@ class basins(MasObject):
 
 class observations(MasObject):
     def __init__(self):
-        super(observations, self).__init__()
+        super().__init__()
         self.order = 18
         self.geom_type = None
         self.attrs = [
@@ -756,7 +744,7 @@ class observations(MasObject):
         qry += "\n"
         qry += (
             "CREATE INDEX IF NOT EXISTS observations_code_type "
-            "ON {0}.observations(code, type);".format(self.schema)
+            f"ON {self.schema}.observations(code, type);"
         )
         qry += "\n"
         return qry
@@ -765,7 +753,7 @@ class observations(MasObject):
 # *****************************************
 class runs(MasObject):
     def __init__(self):
-        super(runs, self).__init__()
+        super().__init__()
         self.order = 19
         self.geom_type = None
         self.attrs = [
@@ -785,7 +773,7 @@ class runs(MasObject):
 # *****************************************
 class parametres(MasObject):
     def __init__(self):
-        super(parametres, self).__init__()
+        super().__init__()
         self.order = 20
         self.geom_type = None
         self.attrs = [
@@ -806,12 +794,12 @@ class parametres(MasObject):
 # *****************************************
 class class_fct_psql(MasObject):
     def __init__(self):
-        super(class_fct_psql, self).__init__()
+        super().__init__()
         self.order = 21
 
     def pg_clone_schema(self, local=None):
         """
-        clone schema in psql
+        Clone schema in psql
         example : SELECT clone_schema('ouvrage3','ouvrage3_ext','runs,results,
         results_sect,runs_graph');
         """
@@ -1509,9 +1497,9 @@ $BODY$;
         return qry.format(local)
 
     def pg_up_abs_branch(self, local="public"):
-        """update the all abscissa when branch changes"""
-        qry = """
-        CREATE OR REPLACE FUNCTION {}.up_abs_branch()
+        """Update the all abscissa when branch changes"""
+        qry = f"""
+        CREATE OR REPLACE FUNCTION {local}.up_abs_branch()
     RETURNS trigger
     LANGUAGE 'plpgsql'
     COST 100
@@ -1523,9 +1511,7 @@ AS $BODY$
           _tbl_branch regclass;
     BEGIN 
     _tbl_branch=TG_TABLE_SCHEMA || '.branchs';
-    """.format(
-            local
-        )
+    """
 
         list_pr = ["profiles", "links"]
         list_pts = [
@@ -1539,10 +1525,10 @@ AS $BODY$
         ]
         sql1 = ""
         for tab in list_pr:
-            sql1 += "_tbl=TG_TABLE_SCHEMA || '.{}';\n".format(tab)
+            sql1 += f"_tbl=TG_TABLE_SCHEMA || '.{tab}';\n"
             sql1 += "EXECUTE 'SELECT '|| TG_TABLE_SCHEMA || '.update_abscisse_profil($1, $2, $3);'  USING TG_TABLE_SCHEMA, _tbl, _tbl_branch ;\n"
         for tab in list_pts:
-            sql1 += "_tbl=TG_TABLE_SCHEMA || '.{}';\n".format(tab)
+            sql1 += f"_tbl=TG_TABLE_SCHEMA || '.{tab}';\n"
             sql1 += "EXECUTE 'SELECT '|| TG_TABLE_SCHEMA || '.update_abscisse_point( $1, $2, $3);'  USING TG_TABLE_SCHEMA, _tbl, _tbl_branch ;\n"
         qry += sql1
         qry += """
@@ -1592,7 +1578,7 @@ AS $BODY$
 # *****************************************
 class laws_wq(MasObject):
     def __init__(self):
-        super(laws_wq, self).__init__()
+        super().__init__()
         self.order = 22
         self.geom_type = None
         self.attrs = [
@@ -1610,7 +1596,7 @@ class laws_wq(MasObject):
 
 class tracer_physic(MasObject):
     def __init__(self):
-        super(tracer_physic, self).__init__()
+        super().__init__()
         self.order = 23
         self.geom_type = None
         self.attrs = [
@@ -1626,7 +1612,7 @@ class tracer_physic(MasObject):
 
 class tracer_name(MasObject):
     def __init__(self):
-        super(tracer_name, self).__init__()
+        super().__init__()
         self.order = 24
         self.geom_type = None
         self.attrs = [
@@ -1643,7 +1629,7 @@ class tracer_name(MasObject):
 
 class tracer_config(MasObject):
     def __init__(self):
-        super(tracer_config, self).__init__()
+        super().__init__()
         self.order = 25
         self.geom_type = None
         self.attrs = [
@@ -1656,7 +1642,7 @@ class tracer_config(MasObject):
 
 class meteo_config(MasObject):
     def __init__(self):
-        super(meteo_config, self).__init__()
+        super().__init__()
         self.order = 26
         self.geom_type = None
         self.attrs = [
@@ -1670,7 +1656,7 @@ class meteo_config(MasObject):
 
 class laws_meteo(MasObject):
     def __init__(self):
-        super(laws_meteo, self).__init__()
+        super().__init__()
         self.order = 27
         self.geom_type = None
         self.attrs = [
@@ -1684,7 +1670,7 @@ class laws_meteo(MasObject):
 
 class init_conc_config(MasObject):
     def __init__(self):
-        super(init_conc_config, self).__init__()
+        super().__init__()
         self.order = 28
         self.geom_type = None
         self.attrs = [
@@ -1698,7 +1684,7 @@ class init_conc_config(MasObject):
 
 class init_conc_wq(MasObject):
     def __init__(self):
-        super(init_conc_wq, self).__init__()
+        super().__init__()
         self.order = 29
         self.geom_type = None
         self.attrs = [
@@ -1716,7 +1702,7 @@ class init_conc_wq(MasObject):
 # ******************************************
 class struct_config(MasObject):
     def __init__(self):
-        super(struct_config, self).__init__()
+        super().__init__()
         self.order = 30
         self.geom_type = None
         self.attrs = [
@@ -1737,7 +1723,7 @@ class struct_config(MasObject):
 
 class profil_struct(MasObject):
     def __init__(self):
-        super(profil_struct, self).__init__()
+        super().__init__()
         self.order = 31
         self.geom_type = None
         self.attrs = [
@@ -1751,7 +1737,7 @@ class profil_struct(MasObject):
 
 class struct_param(MasObject):
     def __init__(self):
-        super(struct_param, self).__init__()
+        super().__init__()
         self.order = 32
         self.geom_type = None
         self.attrs = [
@@ -1764,7 +1750,7 @@ class struct_param(MasObject):
 
 class struct_elem_param(MasObject):
     def __init__(self):
-        super(struct_elem_param, self).__init__()
+        super().__init__()
         self.order = 33
         self.geom_type = None
         self.attrs = [
@@ -1778,7 +1764,7 @@ class struct_elem_param(MasObject):
 
 class struct_elem(MasObject):
     def __init__(self):
-        super(struct_elem, self).__init__()
+        super().__init__()
         self.order = 34
         self.geom_type = None
         self.attrs = [
@@ -1792,7 +1778,7 @@ class struct_elem(MasObject):
 
 class struct_abac(MasObject):
     def __init__(self):
-        super(struct_abac, self).__init__()
+        super().__init__()
         self.order = 35
         self.geom_type = None
         self.attrs = [
@@ -1807,7 +1793,7 @@ class struct_abac(MasObject):
 
 class struct_laws(MasObject):
     def __init__(self):
-        super(struct_laws, self).__init__()
+        super().__init__()
         self.order = 36
         self.geom_type = None
         self.attrs = [
@@ -1825,7 +1811,7 @@ class struct_laws(MasObject):
 class struct_fg(MasObject):
     # parameter vanne
     def __init__(self):
-        super(struct_fg, self).__init__()
+        super().__init__()
         self.order = 37
         self.geom_type = None
         self.attrs = [
@@ -1842,7 +1828,7 @@ class struct_fg(MasObject):
 class struct_fg_val(MasObject):
     # valeur des variable float
     def __init__(self):
-        super(struct_fg_val, self).__init__()
+        super().__init__()
         self.order = 38
         self.geom_type = None
         self.attrs = [
@@ -1858,7 +1844,7 @@ class struct_fg_val(MasObject):
 class weirs_mob_val(MasObject):
     # valeur des variable float
     def __init__(self):
-        super(weirs_mob_val, self).__init__()
+        super().__init__()
         self.order = 39
         self.geom_type = None
         self.attrs = [
@@ -1873,7 +1859,7 @@ class weirs_mob_val(MasObject):
 class admin_tab(MasObject):
     # valeur des variable float
     def __init__(self):
-        super(admin_tab, self).__init__()
+        super().__init__()
         self.order = 40
         self.geom_type = None
         self.attrs = [
@@ -1887,7 +1873,7 @@ class admin_tab(MasObject):
 # new results table
 class results_by_pk(MasObject):
     def __init__(self):
-        super(results_by_pk, self).__init__()
+        super().__init__()
         self.order = 41
         self.geom_type = None
         self.attrs = [
@@ -1905,14 +1891,14 @@ class results_by_pk(MasObject):
         qry += "\n"
         qry += (
             "CREATE INDEX IF NOT EXISTS results_by_pk_id_runs_pknum_idx "
-            "ON {0}.results_by_pk USING btree"
-            "(id_runs ASC NULLS LAST, pknum ASC NULLS LAST);".format(self.schema)
+            f"ON {self.schema}.results_by_pk USING btree"
+            "(id_runs ASC NULLS LAST, pknum ASC NULLS LAST);"
         )
         qry += "\n"
         qry += (
             "CREATE INDEX IF NOT EXISTS results_by_pk_id_runs_var_idx "
-            "ON {0}.results_by_pk USING btree"
-            "(id_runs ASC NULLS LAST, var ASC NULLS LAST);".format(self.schema)
+            f"ON {self.schema}.results_by_pk USING btree"
+            "(id_runs ASC NULLS LAST, var ASC NULLS LAST);"
         )
         qry += "\n"
         return qry
@@ -1920,7 +1906,7 @@ class results_by_pk(MasObject):
 
 class results_sect(MasObject):
     def __init__(self):
-        super(results_sect, self).__init__()
+        super().__init__()
         self.order = 42
         self.geom_type = None
         self.attrs = [
@@ -1934,7 +1920,7 @@ class results_sect(MasObject):
 
 class results_var(MasObject):
     def __init__(self):
-        super(results_var, self).__init__()
+        super().__init__()
         self.order = 43
         self.geom_type = None
         self.attrs = [
@@ -1949,7 +1935,7 @@ class results_var(MasObject):
 
 class runs_graph(MasObject):
     def __init__(self):
-        super(runs_graph, self).__init__()
+        super().__init__()
         self.order = 44
         self.geom_type = None
         self.attrs = [
@@ -1964,7 +1950,7 @@ class runs_graph(MasObject):
 
 class runs_plani(MasObject):
     def __init__(self):
-        super(runs_plani, self).__init__()
+        super().__init__()
         self.order = 45
         self.geom_type = None
         self.attrs = [
@@ -1980,7 +1966,7 @@ class runs_plani(MasObject):
 
 class law_config(MasObject):
     def __init__(self):
-        super(law_config, self).__init__()
+        super().__init__()
         self.order = 46
         self.geom_type = None
         self.attrs = [
@@ -1998,7 +1984,7 @@ class law_config(MasObject):
 
 class law_values(MasObject):
     def __init__(self):
-        super(law_values, self).__init__()
+        super().__init__()
         self.order = 47
         self.geom_type = None
         self.attrs = [
@@ -2013,7 +1999,7 @@ class law_values(MasObject):
 class links_mob_val(MasObject):
     # valeur des variable float
     def __init__(self):
-        super(links_mob_val, self).__init__()
+        super().__init__()
         self.order = 48
         self.geom_type = None
         self.attrs = [
@@ -2027,7 +2013,7 @@ class links_mob_val(MasObject):
 
 class assim_config(MasObject):
     def __init__(self):
-        super(assim_config, self).__init__()
+        super().__init__()
         self.order = 49
         self.geom_type = None
         self.attrs = [
@@ -2046,7 +2032,7 @@ class assim_config(MasObject):
 
 class assim_ks(MasObject):
     def __init__(self):
-        super(assim_ks, self).__init__()
+        super().__init__()
         self.order = 50
         self.geom_type = None
         self.attrs = [
@@ -2073,7 +2059,7 @@ class assim_ks(MasObject):
 
 class assim_law(MasObject):
     def __init__(self):
-        super(assim_law, self).__init__()
+        super().__init__()
         self.order = 51
         self.geom_type = None
         self.attrs = [
@@ -2096,7 +2082,7 @@ class assim_law(MasObject):
 
 class assim_res(MasObject):
     def __init__(self):
-        super(assim_res, self).__init__()
+        super().__init__()
         self.order = 52
         self.geom_type = None
         self.attrs = [
@@ -2112,7 +2098,7 @@ class assim_res(MasObject):
 
 class assim_res_ks(MasObject):
     def __init__(self):
-        super(assim_res_ks, self).__init__()
+        super().__init__()
         self.order = 53
         self.geom_type = None
         self.attrs = [
@@ -2130,7 +2116,7 @@ class assim_res_ks(MasObject):
 
 class assim_res_law(MasObject):
     def __init__(self):
-        super(assim_res_law, self).__init__()
+        super().__init__()
         self.order = 54
         self.geom_type = None
         self.attrs = [
@@ -2148,7 +2134,7 @@ class assim_res_law(MasObject):
 # *****************************************
 class branchs_old(MasObject):
     def __init__(self):
-        super(branchs_old, self).__init__()
+        super().__init__()
         self.order = 98
         self.geom_type = "MultiLineString"
         self.attrs = [
@@ -2168,36 +2154,34 @@ class branchs_old(MasObject):
             (
                 "CONSTRAINT cle_debut",
                 "FOREIGN KEY (startb)\n"
-                "\t   REFERENCES {0}.extremities (name) MATCH SIMPLE \n"
-                "\t   ON UPDATE NO ACTION ON DELETE NO ACTION".format(self.schema),
+                f"\t   REFERENCES {self.schema}.extremities (name) MATCH SIMPLE \n"
+                "\t   ON UPDATE NO ACTION ON DELETE NO ACTION",
             ),
             (
                 "CONSTRAINT cle_fin",
                 "FOREIGN KEY (startb)"
-                "\t   REFERENCES {0}.extremities (name) MATCH SIMPLE \n"
-                "\t   ON UPDATE NO ACTION ON DELETE NO ACTION".format(self.schema),
+                f"\t   REFERENCES {self.schema}.extremities (name) MATCH SIMPLE \n"
+                "\t   ON UPDATE NO ACTION ON DELETE NO ACTION",
             ),
         ]
 
     def pg_create_calcul_abscisse(self):
         qry = (
-            "CREATE TRIGGER {1}_calcul_abscisse\n"
-            "  BEFORE INSERT OR UPDATE\n  ON {0}.{1}\n".format(self.schema, self.name)
+            f"CREATE TRIGGER {self.name}_calcul_abscisse\n"
+            f"  BEFORE INSERT OR UPDATE\n  ON {self.schema}.{self.name}\n"
         )
-        qry += "   FOR EACH ROW\nEXECUTE PROCEDURE {0}.calcul_abscisse_branche();\n".format(
-            self.schema
-        )
+        qry += f"   FOR EACH ROW\nEXECUTE PROCEDURE {self.schema}.calcul_abscisse_branche();\n"
         return qry
 
     def pg_updat_actv(self):
         qry = (
-            "CREATE TRIGGER {1}_chstate_active\n"
-            " AFTER UPDATE OF active \n  ON {0}.{1}\n".format(self.schema, self.name)
+            f"CREATE TRIGGER {self.name}_chstate_active\n"
+            f" AFTER UPDATE OF active \n  ON {self.schema}.{self.name}\n"
         )
         qry += (
             " FOR EACH ROW\n"
             "WHEN (OLD.active IS DISTINCT FROM NEW.active)\n"
-            "EXECUTE PROCEDURE {0}.chstate_branch();\n".format(self.schema)
+            f"EXECUTE PROCEDURE {self.schema}.chstate_branch();\n"
         )
         return qry
 
@@ -2215,7 +2199,7 @@ class branchs_old(MasObject):
 # new results table
 class results_old(MasObject):
     def __init__(self):
-        super(results_old, self).__init__()
+        super().__init__()
         self.order = 97
         self.geom_type = None
         self.attrs = [
@@ -2232,12 +2216,12 @@ class results_old(MasObject):
         qry += "\n"
         qry += (
             "CREATE INDEX IF NOT EXISTS results_old_id_runs_pknum "
-            "ON {0}.results_old(id_runs, pknum);".format(self.schema)
+            f"ON {self.schema}.results_old(id_runs, pknum);"
         )
         qry += "\n"
         qry += (
             "CREATE INDEX IF NOT EXISTS results_old_id_runs_time "
-            "ON {0}.results_old(id_runs, time);".format(self.schema)
+            f"ON {self.schema}.results_old(id_runs, time);"
         )
         qry += "\n"
         return qry
@@ -2245,7 +2229,7 @@ class results_old(MasObject):
 
 class results_sect_old(MasObject):
     def __init__(self):
-        super(results_sect_old, self).__init__()
+        super().__init__()
         self.order = 96
         self.geom_type = None
         self.attrs = [
@@ -2259,7 +2243,7 @@ class results_sect_old(MasObject):
 
 class results_idx(MasObject):
     def __init__(self):
-        super(results_idx, self).__init__()
+        super().__init__()
         self.order = 95
         self.geom_type = None
         self.attrs = [
@@ -2275,12 +2259,12 @@ class results_idx(MasObject):
         qry += "\n"
         qry += (
             "CREATE INDEX IF NOT EXISTS results_idx_id_runs_pknum "
-            "ON {0}.results_idx(id_runs, pknum);".format(self.schema)
+            f"ON {self.schema}.results_idx(id_runs, pknum);"
         )
         qry += "\n"
         qry += (
             "CREATE INDEX IF NOT EXISTS results_idx_id_runs_time "
-            "ON {0}.results_idx(id_runs, time);".format(self.schema)
+            f"ON {self.schema}.results_idx(id_runs, time);"
         )
         qry += "\n"
         return qry
@@ -2288,7 +2272,7 @@ class results_idx(MasObject):
 
 class results_val(MasObject):
     def __init__(self):
-        super(results_val, self).__init__()
+        super().__init__()
         self.order = 94
         self.geom_type = None
         self.attrs = [
@@ -2303,7 +2287,7 @@ class results_val(MasObject):
         qry += "\n"
         qry += (
             "CREATE INDEX IF NOT EXISTS results_val_idRunTPk "
-            "ON {0}.results_val(idRunTPk, var);".format(self.schema)
+            f"ON {self.schema}.results_val(idRunTPk, var);"
         )
         qry += "\n"
         return qry
@@ -2311,7 +2295,7 @@ class results_val(MasObject):
 
 class observations_old(MasObject):
     def __init__(self):
-        super(observations_old, self).__init__()
+        super().__init__()
         self.order = 93
         self.geom_type = None
         self.attrs = [
@@ -2329,7 +2313,7 @@ class observations_old(MasObject):
         qry += "\n"
         qry += (
             "CREATE INDEX IF NOT EXISTS observations_old_code_type "
-            "ON {0}.observations_old(code, type);".format(self.schema)
+            f"ON {self.schema}.observations_old(code, type);"
         )
         qry += "\n"
         return qry

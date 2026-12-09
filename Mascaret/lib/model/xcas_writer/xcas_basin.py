@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,6 +17,7 @@ email                :
  ***************************************************************************/
 
 """
+
 from xml.etree.ElementTree import SubElement
 
 from ..Fct_model_file import fmt_sans_none
@@ -30,7 +30,6 @@ def fmt_plani_casier(liste, mess=None):
     :param mess: Optional message handler object.
     :return: (str) Space-separated string
     """
-
     # volume du casier
     liste_plani = []
     for chaine_z in liste:
@@ -41,7 +40,7 @@ def fmt_plani_casier(liste, mess=None):
             liste_plani.append(str(plani_entier))
             plani_decimale = int((float(liste_z[1]) - float(liste_z[0])) % 1)
             if plani_decimale > 0 and mess:
-                txt = "Simulation Error: the basin planimetry has " "to be an integer value"
+                txt = "Simulation Error: the basin planimetry has to be an integer value"
                 mess.add_mess("CreatBasinPlani", "critic", txt)
         except Exception:
             txt = "Simulation Error: the basin planimetry is not correct"
@@ -72,7 +71,7 @@ def fmt_num_basin(liste, dico_num, remplace_none, mess=None):
             try:
                 liste_num_masca.append(dico_num[num_qgis])
             except KeyError:
-                txterr = "Error, the basin {} does not exist".format(num_qgis)
+                txterr = f"Error, the basin {num_qgis} does not exist"
                 if mess:
                     mess.add_mess("CreatBasinNoNum", "critic", txterr)
     return " ".join([str(var) for var in liste_num_masca])
@@ -93,11 +92,11 @@ def check_basin(liaisons, casiers, dico_basinnum, mess=None):
             and mess
         ):
             txte = (
-                '*** Error: The "Reference level" for the basins {} '
+                f'*** Error: The "Reference level" for the basins {num} '
                 "which must be greater than or equal to "
-                "the minimum level of the height volume law".format(num)
+                "the minimum level of the height volume law"
             )
-            mess.add_mess("BasinErr_{}".format(num), "critic", txte)
+            mess.add_mess(f"BasinErr_{num}", "critic", txte)
 
     check_typ_link = {
         1: ["level", "width", "weirdischargecoef"],
@@ -122,17 +121,17 @@ def check_basin(liaisons, casiers, dico_basinnum, mess=None):
         # check "Basin-Reach" have an abscissa
         if nat == 1 and (abs is None or abs == -1) and mess:
             txte = (
-                '*** Error: The "Basin-Reach" type link {} '
-                "does not have an abscissa on the reach".format(num)
+                f'*** Error: The "Basin-Reach" type link {num} '
+                "does not have an abscissa on the reach"
             )
-            mess.add_mess("LinkBR_{}".format(num), "critic", txte)
+            mess.add_mess(f"LinkBR_{num}", "critic", txte)
         # check coherent between variable and typ
         for key in check_typ_link[tupl]:
             val = liaisons[key][idl]
             if val is None:
-                txte = "*** Error: Link {} is not type coherent.".format(num)
+                txte = f"*** Error: Link {num} is not type coherent."
                 if mess:
-                    mess.add_mess("LinkErr_{}".format(num), "critic", txte)
+                    mess.add_mess(f"LinkErr_{num}", "critic", txte)
                 break
 
         # check level for the start basin
@@ -142,14 +141,14 @@ def check_basin(liaisons, casiers, dico_basinnum, mess=None):
             if level < init_level and mess:
                 txtw = (
                     "*** Warning: Please note that the elevation of "
-                    "the upstream basin {} is higher than the elevation of the link {}. \n"
-                    "This can generate an artificial flow.".format(numc, num)
+                    f"the upstream basin {numc} is higher than the elevation of the link {num}. \n"
+                    "This can generate an artificial flow."
                 )
-                mess.add_mess("Links_{}_{}".format(numc, num), "warning", txtw)
+                mess.add_mess(f"Links_{numc}_{num}", "warning", txtw)
         else:
-            txte = "*** Error: The link {} " 'does not have "Basin number start"'.format(num)
+            txte = f'*** Error: The link {num} does not have "Basin number start"'
             if mess:
-                mess.add_mess("LinksB_{}".format(num), "critic", txte)
+                mess.add_mess(f"LinksB_{num}", "critic", txte)
         # check if "basinend" is existed  before  check level
         if ste is None or ste == -1:
             continue
@@ -161,15 +160,15 @@ def check_basin(liaisons, casiers, dico_basinnum, mess=None):
             if level < init_level and mess:
                 txtw = (
                     "*** Warning: Please note that the elevation of "
-                    "the downtream basin {} is higher than the elevation of the link {}. \n"
-                    "This can generate an artificial flow.".format(numc, num)
+                    f"the downtream basin {numc} is higher than the elevation of the link {num}. \n"
+                    "This can generate an artificial flow."
                 )
-                mess.add_mess("Links1_{}_{}".format(numc, num), "warning", txtw)
+                mess.add_mess(f"Links1_{numc}_{num}", "warning", txtw)
 
         else:
-            txte = "*** Error: The link {} " 'does not have "Basin number End"'.format(num)
+            txte = f'*** Error: The link {num} does not have "Basin number End"'
             if mess:
-                mess.add_mess("LinksB1_{}".format(num), "critic", txte)
+                mess.add_mess(f"LinksB1_{num}", "critic", txte)
 
 
 def add_basin_xcas(fichier_cas, casiers, liaisons, name_geo_casier="mascaret.casier", mess=None):

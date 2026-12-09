@@ -1,10 +1,11 @@
 # Configuration Ruff - plugin QGIS (PEP 8 + docstrings NumPy)
-line-length = 88            # PEP 8 strict = 79 ; 88 = valeur usuelle Black/Ruff
+line-length = 100            # PEP 8 strict = 79 ; 88 = valeur usuelle Black/Ruff
 target-version = "py312"    # Python embarqué QGIS 3.40
 extend-exclude = [
     "resources.py", "resources_rc.py",   # fichiers générés pyrcc
     "*_ui.py", "ui_*.py",                # fichiers générés pyuic
     "i18n", "help", ".venv",
+    "MasObject.py"
 ]
 
 [lint]

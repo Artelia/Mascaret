@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
 from qgis.PyQt.QtWidgets import QDialog
@@ -72,7 +72,7 @@ class ClassStructureCreateDialog(QDialog):
             self.id_profil = self.cb_profil.itemData(self.cb_profil.currentIndex())
 
         tab = {"x": [], "z": []}
-        where = "gid = '{0}' ".format(self.id_profil)
+        where = f"gid = '{self.id_profil}' "
         feature = self.mdb.select(
             "profiles", where=where, list_var=["x", "z", "abscissa", "branchnum"]
         )

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 :  Mascaret
@@ -17,8 +16,9 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
-import os
+
 import json
+import os
 
 
 class ClassMessage:
@@ -35,7 +35,7 @@ class ClassMessage:
 
     def get_critic_status(self):
         """
-        get critical status
+        Get critical status
          Returns:
             :return True if error stop model
         """
@@ -47,7 +47,7 @@ class ClassMessage:
 
     def add_mess(self, code_err, type_mes, message):
         """
-        add element error
+        Add element error
         Args:
             :param code_err : error code
             :param type_mes : message type
@@ -57,7 +57,7 @@ class ClassMessage:
 
     def del_mess(self, code_err):
         """
-        delete in error dict
+        Delete in error dict
         Args:
             :param code_err : error code
         """
@@ -66,7 +66,7 @@ class ClassMessage:
 
     def get_mess(self, code_err):
         """
-        get txt in error dict
+        Get txt in error dict
         Args:
             :param code_err : error code
         Returns:
@@ -78,7 +78,7 @@ class ClassMessage:
 
     def get_type(self, code_err):
         """
-        get txt in error dict
+        Get txt in error dict
         Args:
             :param code_err : error code
         Returns:
@@ -122,7 +122,7 @@ class ClassMessage:
         pkl_path = os.path.join(rep, "derror.pkl")
 
         if os.path.isfile(json_path):
-            with open(json_path, "r", encoding="utf-8") as file:
+            with open(json_path, encoding="utf-8") as file:
                 self.derror = json.load(file)
             return
 

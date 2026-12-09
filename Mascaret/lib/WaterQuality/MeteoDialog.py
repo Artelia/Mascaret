@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,12 +16,13 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 from datetime import datetime, timedelta
 
 from matplotlib.dates import date2num
-from qgis.PyQt.QtCore import QDate, QDateTime, QT_VERSION, QTime, QVariant, Qt
-from qgis.PyQt.QtGui import QStandardItemModel, QStandardItem, QKeySequence
+from qgis.PyQt.QtCore import QT_VERSION, QDate, QDateTime, Qt, QTime, QVariant
+from qgis.PyQt.QtGui import QKeySequence, QStandardItem, QStandardItemModel
 from qgis.PyQt.QtWidgets import (
     QButtonGroup,
     QDialog,
@@ -35,11 +35,10 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.PyQt.uic import loadUi
 
+from ...ui.custom_control import _qt_is_checked, get_qt_unchecked
+from ..Function import data_to_date, data_to_float
 from .ClassTableWQ import ClassTableWQ
 from .Graph_WQ import GraphMeteo
-from ..Function import data_to_float, data_to_date
-
-from ...ui.custom_control import _qt_is_checked, get_qt_unchecked
 
 
 class ClassMeteoDialog(QDialog):
@@ -100,14 +99,14 @@ class ClassMeteoDialog(QDialog):
             self.graph_home.init_graph(None)
 
     def init_ui(self):
-        """initialisation gui"""
+        """Initialisation gui"""
         self.ui.meteo_pages.setCurrentIndex(0)
         self.graph_home = GraphMeteo(self.mgis, self.ui.lay_graph_home, self.dico_var)
         self.graph_edit = GraphMeteo(self.mgis, self.ui.lay_graph_edit, self.dico_var)
         self.fill_lst_conf()
 
     def fill_lst_conf(self, id=None):
-        """fill configuration list"""
+        """Fill configuration list"""
         model = QStandardItemModel()
         model.setColumnCount(2)
         self.ui.lst_sets.setModel(model)
@@ -147,7 +146,6 @@ class ClassMeteoDialog(QDialog):
         """
         Select configuration
         """
-        
         self.ui.lst_sets.model().blockSignals(True)
         for r in range(self.ui.lst_sets.model().rowCount()):
             if r != itm.row():
@@ -166,7 +164,7 @@ class ClassMeteoDialog(QDialog):
             )
 
     def check_date_ref(self, state):
-        """check reference date"""
+        """Check reference date"""
         if state == 0:
             self.ui.de_date.hide()
             self.ui.rb_date.hide()
@@ -177,11 +175,12 @@ class ClassMeteoDialog(QDialog):
             self.ui.rb_date.show()
 
     def change_date_ref(self):
-        """change reference date"""
-        date, time = self.ui.de_date.date().toString("dd-MM-yyyy"), self.ui.de_date.time().toString(
-            "HH:mm:ss"
+        """Change reference date"""
+        date, time = (
+            self.ui.de_date.date().toString("dd-MM-yyyy"),
+            self.ui.de_date.time().toString("HH:mm:ss"),
         )
-        date_str = "'{} {}'".format(date, time)
+        date_str = f"'{date} {time}'"
         self.date_ref = data_to_date(date_str)
         model = self.ui.tab_sets.model()
         if model:
@@ -196,7 +195,7 @@ class ClassMeteoDialog(QDialog):
                 self.update_courbe("all")
 
     def create_tab_model(self):
-        """create table"""
+        """Create table"""
         self.list_var = []
         model = QStandardItemModel()
         model.insertColumns(0, 11)
@@ -217,7 +216,7 @@ class ClassMeteoDialog(QDialog):
 
     def short_cut_row_del(self):
         """
-        cut row
+        Cut row
         """
         if self.ui.tab_sets.hasFocus():
             cols = []
@@ -231,7 +230,7 @@ class ClassMeteoDialog(QDialog):
             self.update_courbe(cols)
 
     def fill_tab_sets(self):
-        """fill table"""
+        """Fill table"""
         self.filling_tab = True
         self.ui.tab_sets.setModel(self.create_tab_model())
         model = self.ui.tab_sets.model()
@@ -280,7 +279,7 @@ class ClassMeteoDialog(QDialog):
             model = self.create_tab_model()
             r = 0
 
-            with open(listf[0], "r") as filein:
+            with open(listf[0]) as filein:
                 for num_ligne, ligne in enumerate(filein):
                     if ligne[0] != "#":
                         liste = ligne.replace("\n", "").replace("\t", " ").split(";")
@@ -295,9 +294,13 @@ class ClassMeteoDialog(QDialog):
                                         typ_time = "date"
                                         date_ref = val
                                         self.ui.cb_date.setChecked(True)
-                                        date_ref_str = datetime.strftime(date_ref, "%Y-%m-%d %H:%M:%S")
+                                        date_ref_str = datetime.strftime(
+                                            date_ref, "%Y-%m-%d %H:%M:%S"
+                                        )
                                         self.ui.de_date.setDateTime(
-                                            QDateTime().fromString(date_ref_str, "yyyy-MM-dd HH:mm:ss")
+                                            QDateTime().fromString(
+                                                date_ref_str, "yyyy-MM-dd HH:mm:ss"
+                                            )
                                         )
                                     else:
                                         # print('e1')
@@ -327,7 +330,7 @@ class ClassMeteoDialog(QDialog):
                 self.ui.tab_sets.setModel(model)
                 self.update_courbe("all")
             else:
-                self.mgis.add_info("Import failed ({})".format(listf[0]), dbg=True)
+                self.mgis.add_info(f"Import failed ({listf[0]})", dbg=True)
 
     def on_tab_data_change(self, itm):
         if itm.column() < 4:
@@ -488,11 +491,11 @@ class ClassMeteoDialog(QDialog):
                 QMessageBox.question(
                     self,
                     "Meteo Settings",
-                    "Delete {} ?".format(name_set),
+                    f"Delete {name_set} ?",
                     cancel_button | ok_button,
                 )
             ) == ok_button:
-                self.mgis.add_info("Deletion of {} Meteo Setting".format(name_set), dbg=True)
+                self.mgis.add_info(f"Deletion of {name_set} Meteo Setting", dbg=True)
                 self.mdb.delete("laws_meteo", where="id_config = %s", params=[int(id_set)])
                 self.mdb.delete("meteo_config", where="id = %s", params=[int(id_set)])
                 self.fill_lst_conf()
@@ -545,14 +548,15 @@ class ClassMeteoDialog(QDialog):
         # change de page
         name_set = str(self.ui.txt_name.text())
         if self.ui.cb_date.isChecked():
-            date, time = self.ui.de_date.date().toString(
-                "yyyy-MM-dd"
-            ), self.ui.de_date.time().toString("HH:mm:ss")
-            date_set = "'{} {}'".format(date, time)
+            date, time = (
+                self.ui.de_date.date().toString("yyyy-MM-dd"),
+                self.ui.de_date.time().toString("HH:mm:ss"),
+            )
+            date_set = f"'{date} {time}'"
         else:
             date_set = "Null"
         if self.cur_set == -1:
-            self.mgis.add_info("Addition of {} Meteo Setting".format(name_set), dbg=True)
+            self.mgis.add_info(f"Addition of {name_set} Meteo Setting", dbg=True)
             self.mdb.run_query(
                 "INSERT INTO {schema}.meteo_config (name, starttime, active) VALUES (%s, %s, %s)",
                 params=[
@@ -627,7 +631,7 @@ class ItemEditorFactory(QItemEditorFactory):
 
 class MySpinBox(QDoubleSpinBox):
     def __init__(self, parent=None):
-        super(MySpinBox, self).__init__(parent)
+        super().__init__(parent)
 
         # def textFromValue(self, value):
         #     print ("value : {}".format(value))

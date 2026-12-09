@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import json
 import os
 
@@ -29,7 +29,7 @@ except ImportError:
     from ClassMessage import ClassMessage
 
 
-class ClassParamFG(object):
+class ClassParamFG:
     """
     Class to manage floodgate link parameters for Mascaret.
     Handles import/export, validation, and database interaction.
@@ -80,7 +80,7 @@ class ClassParamFG(object):
         if os.path.isfile(name):
             # with open(name, 'rb') as file:
             # obj = pickle.load(file)
-            with open(name, "r") as file:
+            with open(name) as file:
                 obj = json.load(file)
             for key, val in obj.items():
                 if key == "list_poly_trav" or key == "list_poly_pil":
@@ -244,11 +244,11 @@ class ClassParamFG(object):
         return self.profil[id_config]
 
     def get_param_fg(self):
-        """get variable of the floodgate"""
+        """Get variable of the floodgate"""
         return self.param_fg, self.link_name_id
 
     def fg_actif(self, db=None):
-        """list of  active flood gate"""
+        """List of  active flood gate"""
         if db:
             rows = db.run_query(
                 "SELECT sc.id FROM {schema}.struct_config sc "
@@ -284,7 +284,6 @@ class ClassParamFG(object):
         :param id_config: index of hydraulic structure
         :return: dico
         """
-
         param_g = {}
         if list_recup == "all":
             sql = "SELECT DISTINCT var FROM {schema}.struct_param WHERE id_config = %s;"
@@ -321,7 +320,8 @@ class ClassParamFG(object):
         Get abacus
         :param list_recup: list of abacus
         :return: dico with abacus data
-        #"""
+        #
+        """
         name_abac = []
         dico_abc = {}
         table = "struct_abac"
@@ -346,7 +346,7 @@ class ClassParamFG(object):
                 dico_abc[nam_abc] = {}
                 for var in list_var:
                     dico_abc[nam_abc][var[0]] = []
-                    dico_abc[nam_abc]["order_{}".format(var[0])] = []
+                    dico_abc[nam_abc][f"order_{var[0]}"] = []
 
                 sql = (
                     "SELECT var, value, id_order FROM {schema}.struct_abac WHERE nam_method = %s "
@@ -402,7 +402,7 @@ class ClassParamFG(object):
         :param type_conf: 0: hole, 1:span
         :return:
         """
-        where = " id_config={} and type={} ".format(id_config, type_conf)
+        where = f" id_config={id_config} and type={type_conf} "
         order = "id_elem"
         return self.select_db_poly(db, "struct_elem", where, order)["polygon"]
 

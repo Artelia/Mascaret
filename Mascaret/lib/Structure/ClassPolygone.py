@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,11 +16,12 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import json
 import math as m
 
 import shapely.affinity
-from shapely.geometry import Polygon, Point, GeometryCollection, mapping
+from shapely.geometry import GeometryCollection, Point, Polygon, mapping
 
 
 class ClassPolygone:
@@ -78,7 +78,7 @@ class ClassPolygone:
 
     def poly_buse(self, param_elem):
         """
-        creation polygone for BU : buse
+        Creation polygone for BU : buse
         :param param_elem: dico of element parameters
         :return: polygon
         """
@@ -89,7 +89,7 @@ class ClassPolygone:
 
     def poly_arch(self, param_g, param_elem, x0=None, zmin=-99999):
         """
-        creation polygone for PA : arch bridge
+        Creation polygone for PA : arch bridge
         :param param_elem: dico of general parameter
         :param param_g: dico of general parameters
         :param x0: origin abscissa
@@ -115,7 +115,7 @@ class ClassPolygone:
             z_c = z
         else:
             poly_t = GeometryCollection()
-            msg = "Unkwnown arch : {}".format(type)
+            msg = f"Unkwnown arch : {type}"
             if self.debug:
                 self.add_info(msg)
 
@@ -147,7 +147,7 @@ class ClassPolygone:
 
     def poly_profil_del(self, profil, zmin=-99999):
         """
-        creation profile polygone
+        Creation profile polygone
         :param profil:  profil data
         :param zmin: z min
         :return: polygon
@@ -166,13 +166,12 @@ class ClassPolygone:
 
     def poly_pil(self, param_elem, x0, zmin=-99999):
         """
-        creation polygone for Frame bridge PC
+        Creation polygone for Frame bridge PC
         :param param_elem: dico of parameter for an element
         :param x0: origin abscissa
         :param zmin: zmin
         :return: polygon
         """
-
         x1 = x0 + param_elem["LARG"]
         z0 = param_elem["ZMAXELEM"]
         z1 = param_elem["ZMAXELEM_P1"]  # point haut
@@ -187,7 +186,7 @@ class ClassPolygone:
 
     def udpate_polygon_table(self, mdb, poly_final, id_config, id_elem):
         """
-        update polygone table
+        Update polygone table
         :param mdb: data base class
         :param poly_final: polygone
         :param id_config: config index
@@ -326,11 +325,10 @@ class ClassPolygone:
 
     def poly_profil(self, profil):
         """
-        creation profile polygone
+        Creation profile polygone
         :param profil: profile data
         :return: polygone of profile
         """
-
         zmax = max(profil["z"])
         zmax = zmax + self.epsi
         x0_p = profil["x"][0]
@@ -346,7 +344,7 @@ class ClassPolygone:
 
     def poly2_profile(self, profil):
         """
-        creation profile polygone
+        Creation profile polygone
         :param profil: profile data
         :return: polygone of profile
         """

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,34 +16,35 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import json
 import os
 from datetime import datetime
+
 from psycopg2 import sql
 
 
 def list_sql(liste):
     """
-    list to srting for sql script
+    List to srting for sql script
     :param liste:
     :return:
     """
     txt = "("
     for t_res in liste:
-        txt += "'{}',".format(t_res)
+        txt += f"'{t_res}',"
     txt = txt[:-1] + ")"
     return txt
 
 
 class ClassUpdate302:
-
     def __init__(self, check_tab):
         self.mdb = check_tab.mdb
         self.mgis = check_tab.mgis
         self.cht = check_tab
 
     def update302(self):
-        """add new table law and convert"""
+        """Add new table law and convert"""
         self.create_var_result()
         self.convert_all_result()
         self.fill_init_date_runs()
@@ -56,10 +56,9 @@ class ClassUpdate302:
 
     def convert_all_result(self):
         """
-        conversion between the previous results
+        Conversion between the previous results
         table format to the new for all results
         """
-
         try:
             rows = self.mdb.run_query(
                 "SELECT DISTINCT type_res FROM {schema}.results_var", fetch=True, schema=True
@@ -175,9 +174,7 @@ class ClassUpdate302:
                                         dico_zmax[pknum] = rows[0][0]
                                 list_value.append([id_runs, "opt", "zmax", json.dumps(dico_zmax)])
                             except Exception as e:
-                                print(
-                                    f"Could not compute zmax for id_runs={id_runs}: {e}"
-                                )
+                                print(f"Could not compute zmax for id_runs={id_runs}: {e}")
                     sql = (
                         "INSERT INTO "
                         "{schema}.runs_graph(id_runs, type_res,var,val) "
@@ -186,14 +183,14 @@ class ClassUpdate302:
 
                     self.mdb.run_query(sql, many=True, list_many=list_value, schema=True)
         except Exception as e:
-            self.mgis.add_info("Error convert_all_result : {}".format(str(e)))
+            self.mgis.add_info(f"Error convert_all_result : {str(e)}")
             return False
 
         return True
 
     def fill_init_date_runs(self):
         """
-        fill the initial date in runs tab
+        Fill the initial date in runs tab
         :return:
         """
         try:
@@ -206,24 +203,23 @@ class ClassUpdate302:
                     init_date = ltime[0].strip()
                     try:
                         date = datetime.strptime(init_date, "%Y-%m-%d %H:%M")
-                        init_date = "{:%Y-%m-%d %H:%M:00}".format(date)
+                        init_date = f"{date:%Y-%m-%d %H:%M:00}"
                         sql = "UPDATE {schema}.runs SET init_date = %s WHERE id = %s"
                         self.mdb.run_query(sql, schema=True, params=(init_date, id))
                     except ValueError:
                         pass
             return True
         except Exception as e:
-            self.mgis.add_info("Error fill_init_date_runs: {}".format(str(e)))
+            self.mgis.add_info(f"Error fill_init_date_runs: {str(e)}")
             return False
 
     def convert_result(self, id_run, typ_res):
         """
-        conversion between the previous results table format to the new
+        Conversion between the previous results table format to the new
         :param id_run: run index
         :param typ_res: result type
         :return:
         """
-
         if typ_res == "opt":
             tab_src = "resultats"
             col_pknum = "pk"
@@ -271,13 +267,13 @@ class ClassUpdate302:
         )
 
         rows = self.mdb.run_query(
-            "SELECT id, var FROM {schema}.results_var " "WHERE type_res = %s ORDER BY id",
+            "SELECT id, var FROM {schema}.results_var WHERE type_res = %s ORDER BY id",
             fetch=True,
             schema=True,
             params=(typ_res,),
         )
         if typ_res.split("_")[0] == "tracer":
-            lst_var = [[row[0], "c{}".format(r + 1)] for r, row in enumerate(rows)]
+            lst_var = [[row[0], f"c{r + 1}"] for r, row in enumerate(rows)]
         else:
             lst_var = rows
 
@@ -305,7 +301,7 @@ class ClassUpdate302:
 
     def fill_result_sect(self, id_run):
         """
-        fill results section table
+        Fill results section table
         :param id_run: run index
         :return:
         """

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,17 +16,17 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
-from qgis.PyQt.QtGui import QStandardItemModel, QStandardItem
+from qgis.PyQt.QtGui import QStandardItem, QStandardItemModel
 from qgis.PyQt.QtWidgets import QButtonGroup, QDialog
 from qgis.PyQt.uic import loadUi
 
+from ....ui.custom_control import _qt_is_checked, get_qt_checked
 from .MobilObjectMet1Widget import ClassMobilObjectMet1Widget
 from .MobilObjectMet2Widget import ClassMobilObjectMet2Widget
 from .MobilObjectMet3Widget import ClassMobilObjectMet3Widget
-
-from ....ui.custom_control import _qt_is_checked, get_qt_checked
 
 D_TYP_LINKS = {1: "Weir", 2: "Channel", 3: "Syphon", 4: "Culvert"}
 
@@ -43,7 +42,7 @@ class ClassMobilObjectDialog(QDialog):
         self.mgis = mgis
         self.mdb = self.mgis.mdb
         self.typ_obj = typ_obj
-        self.cur_obj = int()
+        self.cur_obj = 0
         self.updating_info = False
 
         self.ui = loadUi(
@@ -130,7 +129,6 @@ class ClassMobilObjectDialog(QDialog):
         :param def_id (int): Optional, ID of the object to select by default
         :return: None
         """
-
         qt_check = get_qt_checked()
         mdl = QStandardItemModel()
         mdl.setColumnCount(1)
@@ -153,7 +151,7 @@ class ClassMobilObjectDialog(QDialog):
         for r, row in enumerate(rows):
             obj_id, obj_name, obj_type, obj_act = row
             if self.typ_obj == "link":
-                obj_name = "{0} ({1})".format(obj_name, D_TYP_LINKS[obj_type])
+                obj_name = f"{obj_name} ({D_TYP_LINKS[obj_type]})"
             new_itm = QStandardItem(obj_name)
             new_itm.setData(obj_id, 32)
             new_itm.setEditable(False)
@@ -197,7 +195,7 @@ class ClassMobilObjectDialog(QDialog):
                     cur_met = 0
             self.bg_method.button(cur_met).click()
         else:
-            self.cur_obj = int()
+            self.cur_obj = 0
             self.bg_method.button(0).click()
             self.ui.gbox_method.setEnabled(False)
 

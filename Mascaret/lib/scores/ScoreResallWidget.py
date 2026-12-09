@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -23,9 +22,9 @@ import os
 from qgis.PyQt.QtCore import Qt, qVersion
 from qgis.PyQt.QtWidgets import (
     QFileDialog,
-    QTabWidget,
     QTableWidget,
     QTableWidgetItem,
+    QTabWidget,
     QWidget,
 )
 from qgis.PyQt.uic import loadUi
@@ -72,10 +71,9 @@ class ScoreResallWidget(QWidget):
 
     def add_dict(self, err_typ, err, name_line, code, tmp):
         """
-        add in dictionnary
+        Add in dictionnary
         :return:
         """
-
         if err_typ in self.tab_fill.keys():
             if err in self.tab_fill[err_typ].keys():
                 if name_line in self.tab_fill[err_typ][err].keys():
@@ -94,7 +92,7 @@ class ScoreResallWidget(QWidget):
         self.fill_table()
 
     def get_data(self):
-        """fill table"""
+        """Fill table"""
         err_typ_lst = [err for err in self.res.keys() if err != "quantil"]
         id_lst = []
         for err in err_typ_lst:
@@ -114,10 +112,10 @@ class ScoreResallWidget(QWidget):
                 for pk, dict_pk in dict_id.items():
                     for code, dict_code in dict_pk.items():
                         for varq, tmp_var in dict_code.items():
-                            name_line = "{} - {}\n" "{}".format(
+                            name_line = "{} - {}\n{}".format(
                                 self.dict_name[idrun]["run"], self.dict_name[idrun]["scenario"], pk
                             )
-                            name_col = "{} - {}".format(code, varq)
+                            name_col = f"{code} - {varq}"
                             for err, tmp in tmp_var.items():
                                 self.add_dict(err_typ, err, name_line, name_col, tmp)
 
@@ -136,7 +134,7 @@ class ScoreResallWidget(QWidget):
 
     def fill_table(self):
         """
-        fill table
+        Fill table
         :return:
         """
         if len(self.tab_fill.keys()) > 0:
@@ -168,11 +166,11 @@ class ScoreResallWidget(QWidget):
                             if val is None:
                                 val = ""
                             if isinstance(val, str):
-                                item = QTableWidgetItem("{}".format(val))
+                                item = QTableWidgetItem(f"{val}")
                             elif dist == "vol_err":
-                                item = QTableWidgetItem("{:e}".format(val))
+                                item = QTableWidgetItem(f"{val:e}")
                             else:
-                                item = QTableWidgetItem("{:.3f}".format(val))
+                                item = QTableWidgetItem(f"{val:.3f}")
                             item.setTextAlignment(qt_alig_hcentre | qt_alig_vcentre)
                             item.setFlags(qt_itm_ena)
                             col = columns.index(tmp)
@@ -180,7 +178,7 @@ class ScoreResallWidget(QWidget):
 
     #
     def clear_tab(self):
-        """clear table"""
+        """Clear table"""
         self.tabWidget.clear()
         self.child = {}
         self.parent = {}
@@ -195,7 +193,7 @@ class ScoreResallWidget(QWidget):
             self.windmain.mgis.repProject, txt.replace(" ", "_").replace(":", "-")
         )
         file_name_path, _ = QFileDialog.getSaveFileName(
-            self, "saveFile", "{0}.csv".format(default_name), filter="CSV (*.csv *.)"
+            self, "saveFile", f"{default_name}.csv", filter="CSV (*.csv *.)"
         )
         if file_name_path:
             self.windmain.mgis.up_rep_project(file_name_path)
@@ -209,8 +207,8 @@ class ScoreResallWidget(QWidget):
         :return:
         """
         txt = ""
-        first_line = "Errors {} ".format(sep)
-        second_line = "Runs\\ observations {} ".format(sep)
+        first_line = f"Errors {sep} "
+        second_line = f"Runs\\ observations {sep} "
 
         list_line = []
         list_col1 = []
@@ -228,18 +226,18 @@ class ScoreResallWidget(QWidget):
 
         first = True
         for line in list_line:
-            txt += "{} {} ".format(line, sep)
+            txt += f"{line} {sep} "
             for err_typ, err in list_col1:
                 for obs in list_col2:
                     if first:
-                        first_line += "{} {} ".format(self.data_write[err], sep)
-                        second_line += "{} {} ".format(obs, sep)
+                        first_line += f"{self.data_write[err]} {sep} "
+                        second_line += f"{obs} {sep} "
                     try:
                         val = self.tab_fill[err_typ][err][line][obs]
                     except KeyError:
                         val = ""
 
-                    txt += "{} {} ".format(val, sep)
+                    txt += f"{val} {sep} "
 
             if first:
                 second_line += "\n"
@@ -247,7 +245,7 @@ class ScoreResallWidget(QWidget):
                 first = False
             txt += "\n"
 
-        clipboard = "Scores Results {} \n".format(sep)
+        clipboard = f"Scores Results {sep} \n"
         clipboard += first_line
         clipboard += second_line
         clipboard += txt

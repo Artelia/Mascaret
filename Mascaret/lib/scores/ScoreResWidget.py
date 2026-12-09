@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -59,7 +58,7 @@ class ScoreResWidget(QWidget):
         self.bt_export_csv.setEnabled(False)
 
     def fill_tab(self):
-        """fill table"""
+        """Fill table"""
         self.clear_tab()
         if QT_VERSION > 5:
             qt_itm_ena = Qt.ItemFlag.ItemIsEnabled
@@ -89,16 +88,12 @@ class ScoreResWidget(QWidget):
                 for pk, dict_pk in dict_id.items():
                     for code, dict_code in dict_pk.items():
                         for varq, tmp_var in dict_code.items():
-                            name_col = (
-                                "{} - {}\n"
-                                "{}\n"
-                                "{} - {}".format(
-                                    self.dict_name[idrun]["run"],
-                                    self.dict_name[idrun]["scenario"],
-                                    pk,
-                                    code,
-                                    varq,
-                                )
+                            name_col = "{} - {}\n{}\n{} - {}".format(
+                                self.dict_name[idrun]["run"],
+                                self.dict_name[idrun]["scenario"],
+                                pk,
+                                code,
+                                varq,
                             )
                             lst_col.append(name_col)
                             for err, tmp in tmp_var.items():
@@ -122,11 +117,11 @@ class ScoreResWidget(QWidget):
                     if val is None:
                         val = ""
                     if isinstance(val, str):
-                        item = QTableWidgetItem("{}".format(val))
+                        item = QTableWidgetItem(f"{val}")
                     elif dist == "vol_err":
-                        item = QTableWidgetItem("{:e}".format(val))
+                        item = QTableWidgetItem(f"{val:e}")
                     else:
-                        item = QTableWidgetItem("{:.3f}".format(val))
+                        item = QTableWidgetItem(f"{val:.3f}")
                     item.setTextAlignment(qt_alig_hcentre | qt_alig_vcentre)
                     item.setFlags(qt_itm_ena)
                     col = columns.index(tmp)
@@ -135,20 +130,20 @@ class ScoreResWidget(QWidget):
             self.bt_export_csv.setEnabled(True)
 
     def clear_tab(self):
-        """clear table"""
+        """Clear table"""
         self.table_res.clear()
         self.bt_export_csv.setEnabled(False)
 
     def export_csv(self):
         """Export Table to .CSV file"""
         title = self.table_res.horizontalHeaderItem(0).text().split("\n")
-        txt = "Scores_{}".format(title[0])
+        txt = f"Scores_{title[0]}"
         # default_name = txt.replace(' ', '_').replace(':', '-')
         default_name = os.path.join(
             self.windmain.mgis.repProject, txt.replace(" ", "_").replace(":", "-")
         )
         file_name_path, _ = QFileDialog.getSaveFileName(
-            self, "saveFile", "{0}.csv".format(default_name), filter="CSV (*.csv *.)"
+            self, "saveFile", f"{default_name}.csv", filter="CSV (*.csv *.)"
         )
         if file_name_path:
             self.windmain.mgis.up_rep_project(file_name_path)
@@ -161,14 +156,14 @@ class ScoreResWidget(QWidget):
 
     def tw_to_txt(self, tw, range_r, range_c, sep):
         """
-        change table data to  text data
+        Change table data to  text data
         :param tw: table object
         :param range_r: range of row
         :param range_c:range of column
         :param sep: separator
         :return:
         """
-        clipboard = "{}".format(sep)
+        clipboard = f"{sep}"
         for c in range_c:
             if c != range_c[-1]:
                 clipboard = "{}{}{}".format(
@@ -180,7 +175,7 @@ class ScoreResWidget(QWidget):
                 )
 
         for r in range_r:
-            clipboard = "{}{}{}".format(clipboard, tw.verticalHeaderItem(r).text(), sep)
+            clipboard = f"{clipboard}{tw.verticalHeaderItem(r).text()}{sep}"
 
             for c in range_c:
                 if tw.item(r, c):
@@ -188,8 +183,8 @@ class ScoreResWidget(QWidget):
                 else:
                     val = ""
                 if c != range_c[-1]:
-                    clipboard = "{}{}{}".format(clipboard, val, sep)
+                    clipboard = f"{clipboard}{val}{sep}"
                 else:
-                    clipboard = "{}{}\n".format(clipboard, val)
+                    clipboard = f"{clipboard}{val}\n"
 
         return clipboard

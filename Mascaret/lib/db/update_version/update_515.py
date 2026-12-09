@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,13 +16,13 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
 from lib.db import MasObject as Maso
 
 
 class ClassUpdate515:
-
     def __init__(self, check_tab):
         self.mdb = check_tab.mdb
         self.mgis = check_tab.mgis
@@ -55,7 +54,7 @@ class ClassUpdate515:
             fichparam = os.path.join(self.mgis.dossier_sql, "parametres.csv")
 
             liste_value = []
-            with open(fichparam, "r") as file:
+            with open(fichparam) as file:
                 for ligne in file:
                     liste_value.append(ligne.replace("\n", "").split(";"))
             liste_col = self.mdb.list_columns("parametres")
@@ -68,14 +67,14 @@ class ClassUpdate515:
             self.mdb.run_query(qry, schema=True)
 
             lst_fct = [
-                "{{schema}}.update_{0}(regclass, regclass)".format(info)
+                f"{{schema}}.update_{info}(regclass, regclass)"
                 for info in ["abscisse_profil", "abscisse_point"]
             ]
             lst_fct.append("{schema}.up_abs_branch()")
 
             qry = ""
             for fct in lst_fct:
-                qry += "DROP FUNCTION IF EXISTS {};\n".format(fct)
+                qry += f"DROP FUNCTION IF EXISTS {fct};\n"
             self.mdb.run_query(qry, schema=True)
 
             cl = Maso.class_fct_psql()
@@ -90,7 +89,7 @@ class ClassUpdate515:
             qry += clb.pg_all_up_abs_branchs()
             self.mdb.run_query(qry, schema=True)
         except Exception as e:
-            self.mgis.add_info("Error update_fct_calc_abs: {}".format(str(e)))
+            self.mgis.add_info(f"Error update_fct_calc_abs: {str(e)}")
             return False
         # update executable
         if old_vers != "8.4":

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,20 +17,20 @@ email                :
  ***************************************************************************/
 
 """
-from time import sleep
+
 import traceback
+from time import sleep
 
-from qgis.PyQt.QtCore import qVersion
-from qgis.PyQt.QtWidgets import QInputDialog, QDialog
 from qgis.core import Qgis, QgsApplication, QgsMessageLog, QgsTask
+from qgis.PyQt.QtCore import qVersion
+from qgis.PyQt.QtWidgets import QDialog, QInputDialog
 
-from .ClassInitializeModel import ClassInitializeModel
-from .ClassDictRun import ClassDictRun
-from .ClassRunUIDialog import ClassRunUIDialog
-
-from .TaskMascaret import TaskMascaret
 from ..assim.TaskBLUE import TaskBLUE
 from ..assim.TaskCreatFAssim import TaskCreatFAssim
+from .ClassDictRun import ClassDictRun
+from .ClassInitializeModel import ClassInitializeModel
+from .ClassRunUIDialog import ClassRunUIDialog
+from .TaskMascaret import TaskMascaret
 
 QT_VERSION = [int(v) for v in qVersion().split(".")][0]
 
@@ -135,10 +134,8 @@ class ClassMascaret:
         :type type_: str
         """
         self.mgis.add_info(
-            (
-                f"[ RUN   ] Executing task: {type_} "
-                "*****************************************************"
-            )
+            f"[ RUN   ] Executing task: {type_} "
+            "*****************************************************"
         )
         task_params_ref = self.obj_model.get_list_type_instance(type_)
 
@@ -163,7 +160,6 @@ class ClassMascaret:
             self.mgis.add_info(f"[INFO] Results : {results}", dbg=True)
             self.process_next_task()
         else:
-
             # Connecter les signaux
             self.task_ref.taskCompleted.connect(lambda: self.on_task_completed(type_))
             self.task_ref.taskTerminated.connect(lambda: self.on_task_failed(type_))
@@ -589,7 +585,6 @@ class ClassMascaret:
         if dtxt.get("id_run", ""):
             self.mgis.add_info(f"[ DEBUG ] Success: {success}", dbg=True)
             self.mgis.add_info(
-                f'[ DEBUG ] Run ID: {dtxt.get("id_run", "")}  │'
-                f'  Path: {dtxt.get("path_run", "")}',
+                f"[ DEBUG ] Run ID: {dtxt.get('id_run', '')}  │  Path: {dtxt.get('path_run', '')}",
                 dbg=True,
             )

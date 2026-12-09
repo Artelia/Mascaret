@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,16 +16,18 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
+from qgis.core import QgsProject
 from qgis.PyQt.QtCore import Qt, qVersion
-from qgis.PyQt.QtGui import QStandardItemModel, QStandardItem, QColor, QBrush
+from qgis.PyQt.QtGui import QBrush, QColor, QStandardItem, QStandardItemModel
 from qgis.PyQt.QtWidgets import QDialog, QMessageBox
 from qgis.PyQt.uic import loadUi
-from qgis.core import QgsProject
 from shapely.geometry import LineString
-from shapely.ops import unary_union, linemerge, substring
+from shapely.ops import linemerge, substring, unary_union
 from shapely.wkt import loads as wkt_loads
+
 from ..ui.custom_control import _qt_is_checked
 
 D_TYP_BED = {0: "bed", 1: "stock"}
@@ -51,10 +52,10 @@ class Profile:
         self.x_end = max(self.lx)
         self.lz_txt = str(lst_z)
         self.lz = [float(z) for z in self.lz_txt.strip().split(" ")]
-        self.status = int()
-        self.mess = str()
-        self.status = str()
-        self.mess = str()
+        self.status = 0
+        self.mess = ""
+        self.status = ""
+        self.mess = ""
 
 
 class ClassUpdateBedDialog(QDialog):
@@ -92,14 +93,11 @@ class ClassUpdateBedDialog(QDialog):
     def find_db_layer(self):
         p_lay = None
         tree_root = QgsProject.instance().layerTreeRoot()
-        mas_group = tree_root.findGroup("Mas_{}".format(self.mdb.SCHEMA))
+        mas_group = tree_root.findGroup(f"Mas_{self.mdb.SCHEMA}")
         l_child = mas_group.children()
         for child in l_child:
-            if (
-                child.nodeType() == 1
-                and "dbname='{}'".format(self.mdb.dbname) in child.layer().source()
-            ):
-                if 'table="{}"."profiles"'.format(self.mdb.SCHEMA) in child.layer().source():
+            if child.nodeType() == 1 and f"dbname='{self.mdb.dbname}'" in child.layer().source():
+                if f'table="{self.mdb.SCHEMA}"."profiles"' in child.layer().source():
                     p_lay = child.layer()
 
         return p_lay
@@ -198,27 +196,27 @@ class ClassUpdateBedDialog(QDialog):
                     if p.bed_g[0]:
                         p.status, p.mess = verif_left_bed(p.bed_g[0], p.stock[0], p.lx)
                     else:
-                        p.status, p.mess = "n", str()
+                        p.status, p.mess = "n", ""
                 elif typ_bed == "rmrb":
                     if p.bed_g[1]:
                         p.status, p.mess = verif_right_bed(p.bed_g[1], p.stock[1], p.lx)
                     else:
-                        p.status, p.mess = "n", str()
+                        p.status, p.mess = "n", ""
                 elif typ_bed == "mrb":
                     if p.bed_g[0] and p.bed_g[1]:
                         p.status, p.mess = verif_both_bed(p.bed_g, p.stock, p.lx)
                     else:
-                        p.status, p.mess = "n", str()
+                        p.status, p.mess = "n", ""
                 elif typ_bed == "lsa":
                     if p.stock_g[0]:
                         p.status, p.mess = verif_left_stock(p.stock_g[0], p.bed, p.lx)
                     else:
-                        p.status, p.mess = "n", str()
+                        p.status, p.mess = "n", ""
                 elif typ_bed == "rsa":
                     if p.stock_g[1]:
                         p.status, p.mess = verif_right_stock(p.stock_g[1], p.bed, p.lx)
                     else:
-                        p.status, p.mess = "n", str()
+                        p.status, p.mess = "n", ""
 
                 self.d_profiles[row[0]] = p
 
@@ -226,14 +224,14 @@ class ClassUpdateBedDialog(QDialog):
             if prof.status == "e":
                 idx = self.itm_err.rowCount()
                 itm = QStandardItem()
-                itm.setData("{} : {}".format(prof.name, prof.mess), qt_disr)
+                itm.setData(f"{prof.name} : {prof.mess}", qt_disr)
                 itm.setData(prof.id, qt_usr)
                 itm.setFlags(qt_itm_ena | qt_itm_sel)
                 self.itm_err.setChild(idx, itm)
             elif prof.status == "w":
                 idx = self.itm_warn.rowCount()
                 itm = QStandardItem()
-                itm.setData("{} : {}".format(prof.name, prof.mess), qt_disr)
+                itm.setData(f"{prof.name} : {prof.mess}", qt_disr)
                 itm.setData(prof.id, qt_usr)
                 itm.setCheckState(qt_check.CheckState)
                 itm.setCheckable(True)
@@ -241,27 +239,27 @@ class ClassUpdateBedDialog(QDialog):
             elif prof.status == "v":
                 idx = self.itm_val.rowCount()
                 itm = QStandardItem()
-                itm.setData("{}".format(prof.name), qt_disr)
+                itm.setData(f"{prof.name}", qt_disr)
                 itm.setData(prof.id, qt_usr)
                 itm.setFlags(qt_itm_ena | qt_itm_sel)
                 self.itm_val.setChild(idx, itm)
             elif prof.status == "n":
                 idx = self.itm_no_val.rowCount()
                 itm = QStandardItem()
-                itm.setData("{}".format(prof.name), qt_disr)
+                itm.setData(f"{prof.name}", qt_disr)
                 itm.setData(prof.id, qt_usr)
                 itm.setFlags(qt_itm_ena | qt_itm_sel)
                 self.itm_no_val.setChild(idx, itm)
 
-        self.itm_err.setText("Error [{}]".format(self.itm_err.rowCount()))
+        self.itm_err.setText(f"Error [{self.itm_err.rowCount()}]")
         self.tv_analysis.setExpanded(self.tv_analysis.model().indexFromItem(self.itm_err), True)
-        self.itm_warn.setText("Warning [{}]".format(self.itm_warn.rowCount()))
+        self.itm_warn.setText(f"Warning [{self.itm_warn.rowCount()}]")
         self.tv_analysis.setExpanded(self.tv_analysis.model().indexFromItem(self.itm_warn), True)
-        self.itm_val.setText("Valid [{}]".format(self.itm_val.rowCount()))
+        self.itm_val.setText(f"Valid [{self.itm_val.rowCount()}]")
         if self.cc_null_value.isChecked():
-            self.itm_no_val.setText("NULL values (erased) [{}]".format(self.itm_no_val.rowCount()))
+            self.itm_no_val.setText(f"NULL values (erased) [{self.itm_no_val.rowCount()}]")
         else:
-            self.itm_no_val.setText("No data [{}]".format(self.itm_no_val.rowCount()))
+            self.itm_no_val.setText(f"No data [{self.itm_no_val.rowCount()}]")
 
         self.fra_save.show()
         self.fra_sel.setEnabled(False)
@@ -369,7 +367,7 @@ def verif_both_bed(l_new_x, stock, lx):
     if r_status == "w":
         return r_status, r_mess
 
-    return "v", str()
+    return "v", ""
 
 
 def verif_left_bed(new_x, lstock, lx):
@@ -385,7 +383,7 @@ def verif_left_bed(new_x, lstock, lx):
             )
             return "w", mess
 
-    return "v", str()
+    return "v", ""
 
 
 def verif_right_bed(new_x, rstock, lx):
@@ -401,7 +399,7 @@ def verif_right_bed(new_x, rstock, lx):
             )
             return "w", mess
 
-    return "v", str()
+    return "v", ""
 
 
 def verif_left_stock(new_x, bed, lx):
@@ -417,7 +415,7 @@ def verif_left_stock(new_x, bed, lx):
         mess = "Limit of the left Storage Area is located outside the final profile"
         return "e", mess
 
-    return "v", str()
+    return "v", ""
 
 
 def verif_right_stock(new_x, bed, lx):
@@ -433,19 +431,19 @@ def verif_right_stock(new_x, bed, lx):
         mess = "Limit of the right Storage Area is located outside the final profile"
         return "e", mess
 
-    return "v", str()
+    return "v", ""
 
 
 def refresh_minor_bed_layer(mdb, iface):
     mrb_lay, p_lay = None, None
     tree_root = QgsProject.instance().layerTreeRoot()
-    mas_group = tree_root.findGroup("Mas_{}".format(mdb.SCHEMA))
+    mas_group = tree_root.findGroup(f"Mas_{mdb.SCHEMA}")
     l_child = mas_group.children()
     for child in l_child:
-        if child.nodeType() == 1 and "dbname='{}'".format(mdb.dbname) in child.layer().source():
-            if 'table="{}"."visu_minor_river_bed"'.format(mdb.SCHEMA) in child.layer().source():
+        if child.nodeType() == 1 and f"dbname='{mdb.dbname}'" in child.layer().source():
+            if f'table="{mdb.SCHEMA}"."visu_minor_river_bed"' in child.layer().source():
                 mrb_lay = child.layer()
-            if 'table="{}"."profiles"'.format(mdb.SCHEMA) in child.layer().source():
+            if f'table="{mdb.SCHEMA}"."profiles"' in child.layer().source():
                 p_lay = child.layer()
     for lay in [mrb_lay, p_lay]:
         if lay:

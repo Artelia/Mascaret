@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,10 +16,11 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
-from qgis.PyQt.QtCore import QVariant, Qt, qVersion
-from qgis.PyQt.QtGui import QStandardItemModel, QStandardItem
+from qgis.PyQt.QtCore import Qt, QVariant, qVersion
+from qgis.PyQt.QtGui import QStandardItem, QStandardItemModel
 from qgis.PyQt.QtWidgets import (
     QDialog,
     QDoubleSpinBox,
@@ -29,8 +29,8 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.PyQt.uic import loadUi
 
-from .ClassTableWQ import ClassTableWQ
 from ..Function import data_to_float
+from .ClassTableWQ import ClassTableWQ
 
 QT_VERSION = [int(v) for v in qVersion().split(".")][0]
 
@@ -129,4 +129,4 @@ class ItemEditorFactory(QItemEditorFactory):
 
 class MySpinBox(QDoubleSpinBox):
     def __init__(self, parent=None):
-        super(MySpinBox, self).__init__(parent)
+        super().__init__(parent)

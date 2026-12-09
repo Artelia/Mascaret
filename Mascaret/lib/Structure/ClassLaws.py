@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,13 +16,14 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import math as m
 import os
 
 import numpy as np
 
-from .ClassPolygone import ClassPolygone
 from .ClassParamFG import ClassParamFG
+from .ClassPolygone import ClassPolygone
 
 
 class ClassLaws:
@@ -66,11 +66,10 @@ class ClassLaws:
 
     def init_method(self, id_config):
         """
-        intialisation variables
+        Intialisation variables
         :param id_config:  index of hydraulic structure
         :return:
         """
-
         profil = self.init_var.get_profil(id_config)
         if not profil:
             msg = "Profile copy isn't found"
@@ -117,7 +116,7 @@ class ClassLaws:
         self.list_zam = np.array(self.list_zav)
 
     def init_elem(self, id_config, method):
-        """get polygon of travers"""
+        """Get polygon of travers"""
         self.list_poly_trav = self.init_var.select_poly_elem(id_config, 0)
 
         if "Brad" not in method and self.mobil_struct:
@@ -146,8 +145,8 @@ class ClassLaws:
         else:
             list_inter_x = []
             list_inter_y = []
-            for idx, orderx in enumerate(dico_abc[name_abc]["order_{}".format(varx)]):
-                for jdx, ordery in enumerate(dico_abc[name_abc]["order_{}".format(vary)]):
+            for idx, orderx in enumerate(dico_abc[name_abc][f"order_{varx}"]):
+                for jdx, ordery in enumerate(dico_abc[name_abc][f"order_{vary}"]):
                     if orderx == ordery:
                         list_inter_x.append(dico_abc[name_abc][varx][idx])
                         list_inter_y.append(dico_abc[name_abc][vary][jdx])
@@ -235,7 +234,7 @@ class ClassLaws:
 
     def init_bradley(self, method, id_config):
         """
-        initialisation for bradley method
+        Initialisation for bradley method
         :param method: mehtod of compute
         :param id_config:  index of hydraulic structure
         :return:
@@ -313,7 +312,6 @@ class ClassLaws:
         :param list_e: e list in abacus
         :return  [flowrate, h downstream, h upstream]
         """
-
         area_pil = 0
         area_pil_proj = 0
 
@@ -885,7 +883,7 @@ class ClassLaws:
 
     def search_qmax(self, tmp):
         """
-        search the most little max
+        Search the most little max
         :param tmp: list of values
         :return: max
         """
@@ -911,7 +909,6 @@ class ClassLaws:
         :return: q_new: q list of law
 
         """
-
         tmp = np.array(list_final)
         if list_q is not None:
             q_new = list_q
@@ -1145,7 +1142,6 @@ class ClassLaws:
         :param ui: gui object
         :return: law list
         """
-
         self.init_method(id_config)
         self.init_elem(id_config, method)
         list_final = []
@@ -1258,7 +1254,7 @@ class ClassLaws:
         return poly_wet.area
 
     def update_poly_mobil_struct(self):
-        """modification  of polygone when ther is vanne"""
+        """Modification  of polygone when ther is vanne"""
         list_poly_trav_tmp = []
         for poly in self.list_poly_trav:
             # print('poly decoup',self.new_z,self.param_fg["DIRFG"])
@@ -1277,7 +1273,7 @@ class ClassLaws:
 
     def init_mobil_param(self, mobil_struct, param_fg, new_z):
         """
-        initialise parameter of moving structure
+        Initialise parameter of moving structure
         :param param_fg : parameters of the floodgate
         :param new_z : new position of floodgate
         :param mobil_struct :moving structure condition
@@ -1298,15 +1294,14 @@ class ClassLaws:
         :param masplug_path: path file
         :return:
         """
-
         with open(os.path.join(masplug_path, name), "w") as f:
             f.write("q ;zav ;zam \n")
             for val in list_final:
-                f.write("{}; {} ;{} \n".format(val[0], val[1], val[2]))
+                f.write(f"{val[0]}; {val[1]} ;{val[2]} \n")
 
     def sort_law(self, list_final):
         """
-        sort the law
+        Sort the law
         :param list_final: law data
         :return:
         """

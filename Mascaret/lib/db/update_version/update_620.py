@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import json
 
 from lib.db import MasObject as Maso
@@ -31,7 +31,6 @@ def is_number(s):
 
 
 class ClassUpdate620:
-
     def __init__(self, check_tab):
         self.mdb = check_tab.mdb
         self.mgis = check_tab.mgis
@@ -128,8 +127,8 @@ class ClassUpdate620:
                 "IF NOT EXISTS zbreak DOUBLE PRECISION DEFAULT 10000;",
                 "ALTER TABLE {schema}.struct_config ADD COLUMN "
                 "IF NOT EXISTS erase_flag boolean NOT NULL DEFAULT FALSE;",
-                "ALTER TABLE {schema}.links ADD COLUMN " "IF NOT EXISTS method_mob text;",
-                "ALTER TABLE {schema}.links ADD COLUMN " "IF NOT EXISTS active_mob BOOLEAN;",
+                "ALTER TABLE {schema}.links ADD COLUMN IF NOT EXISTS method_mob text;",
+                "ALTER TABLE {schema}.links ADD COLUMN IF NOT EXISTS active_mob BOOLEAN;",
                 "ALTER TABLE {schema}.weirs ADD COLUMN "
                 "IF NOT EXISTS erase_flag boolean NOT NULL DEFAULT FALSE;",
             ]
@@ -150,7 +149,7 @@ class ClassUpdate620:
                     "links",
                     where=f"""linknum in ({",".join([f"'{id}'" for id in var2])})""",
                     order="linknum ",
-                    list_var=["gid,linknum"]
+                    list_var=["gid,linknum"],
                 )
                 if links and vars:
                     conv_links = {
@@ -231,13 +230,13 @@ class ClassUpdate620:
                 if nvar in d_conv["var_conv"].keys():
                     for col in cols:
                         if col == "name_var":
-                            dtarget[col].append("'" + f'{d_conv["var_conv"][nvar]}' + "'")
+                            dtarget[col].append("'" + f"{d_conv['var_conv'][nvar]}" + "'")
                         else:
                             value = dsrc[col][idx]
                             if col == "value":
                                 if dsrc["name_var"][idx] in ["TYPE_TIME_VELO", "UNITVD", "UNITVH"]:
                                     if isinstance(dsrc[col][idx], float):
-                                        dtarget[col].append("{:.0f}".format(value))
+                                        dtarget[col].append(f"{value:.0f}")
                                     else:
                                         dtarget[col].append(value)
                                 else:

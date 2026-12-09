@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,13 +17,13 @@ email                :
  ***************************************************************************/
 """
 
-import os
 import json
-
+import os
 from datetime import datetime
-from .ClassCreatModelAssim import CreatModelAssim
-from ..model.ClassBCWriter import ClassBCWriter
+
 from ..Function import del_symbol
+from ..model.ClassBCWriter import ClassBCWriter
+from .ClassCreatModelAssim import CreatModelAssim
 
 
 class ClassAssimDB:
@@ -491,7 +490,7 @@ class ClassAssimDB:
             typ_crt = var_obs["type_obs"][num]
             for icode, code in enumerate(obs.get("code", [])):
                 # decal_z = data_obs.get("zero", [0])[icode]
-                dict_tmp = {"type": typ_crt, "formule": f'{code}[t] + {obs["zero"][icode]}'}
+                dict_tmp = {"type": typ_crt, "formule": f"{code}[t] + {obs['zero'][icode]}"}
                 dict_obs[code] = dict_tmp
 
         err_txt = cl_bc.obs_to_file(dict_obs, var_obs["starttime"], var_obs["endtime"])

@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -19,23 +17,26 @@ email                :
  ***************************************************************************/
  This module provides a dialog UI to configure and launch Mascaret runs.
 """
+
 import os
 
-from qgis.PyQt.QtWidgets import QLineEdit, QLabel
 from qgis.PyQt.QtCore import qVersion
 from qgis.PyQt.QtWidgets import (
+    QComboBox,
     QDialog,
     QFileDialog,
-    QComboBox,
-    QPushButton,
-    QWidget,
     QHBoxLayout,
-    QTableWidget,
     QHeaderView,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QTableWidget,
+    QWidget,
 )
 from qgis.PyQt.uic import loadUi
-from ..Function import del_accent, del_symbolv2
+
 from ...ui.custom_control import ClassWarningBox
+from ..Function import del_accent, del_symbolv2
 
 QT_VERSION = [int(v) for v in qVersion().split(".")][0]
 
@@ -223,7 +224,7 @@ class ClassRunUIDialog(QDialog):
         condition = "run LIKE %s"
         dico_scen = self.mdb.select_distinct("scenario", "runs", condition, params=[init_run])
         if dico_scen:
-            liste_scen = ["{}".format(v) for v in dico_scen["scenario"]]
+            liste_scen = [f"{v}" for v in dico_scen["scenario"]]
         else:
             liste_scen = []
         ctrl.addItems(liste_scen)
@@ -236,7 +237,7 @@ class ClassRunUIDialog(QDialog):
         """
         dico_run = self.mdb.select_distinct("run", "runs")
         if dico_run != {} and dico_run is not None:
-            liste_run = ["{}".format(v) for v in dico_run["run"]]
+            liste_run = [f"{v}" for v in dico_run["run"]]
         else:
             liste_run = []
         liste_run.append('".lig" File')
@@ -309,7 +310,7 @@ class ClassRunUIDialog(QDialog):
             return False
 
         ok = self.box.yes_no_q(
-            f"Do you want to remove the {nom_scen} results for a " "new simulation? "
+            f"Do you want to remove the {nom_scen} results for a new simulation? "
         )
 
         if not ok:
@@ -359,9 +360,7 @@ class ClassRunUIDialog(QDialog):
                     params=[list_var, "tracer_TRANSPORT_PUR"],
                 )
 
-        self.mgis.add_info(
-            "Deletion of {0} scenario for {1} is done".format(nom_scen, run), dbg=True
-        )
+        self.mgis.add_info(f"Deletion of {nom_scen} scenario for {run} is done", dbg=True)
         return False
 
     def hide_layout(self, layout):
@@ -457,7 +456,7 @@ class ClassRunUIDialog(QDialog):
 
             if self.check_scenar(name_run, name_scen):
                 self.box.info(
-                    f"Scenario {name_scen} is existing " f"for the {row + 1} row.", title="Warning"
+                    f"Scenario {name_scen} is existing for the {row + 1} row.", title="Warning"
                 )
                 return
             data.append(row_data)

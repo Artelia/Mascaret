@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -26,15 +25,21 @@ except ImportError:
     from matplotlib.backends.backend_qt5agg import FigureCanvasQT as FigureCanvas
 # ***************************
 try:
-    from matplotlib.backends.backend_qt5agg import NavigationToolbar2QTAgg as NavigationToolbar
+    from matplotlib.backends.backend_qt5agg import (
+        NavigationToolbar2QTAgg as NavigationToolbar,
+    )
 except ImportError:
-    from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT as NavigationToolbar
+    from matplotlib.backends.backend_qt5agg import (
+        NavigationToolbar2QT as NavigationToolbar,
+    )
 
-from matplotlib.figure import Figure
+from datetime import datetime
+
 import matplotlib.dates as mdates
 import matplotlib.ticker as ticker
+from matplotlib.figure import Figure
+
 from ..WaterQuality.ClassTableWQ import ClassTableWQ
-from datetime import datetime
 
 # **************************************************
 
@@ -76,7 +81,7 @@ class GraphCommon(QWidget):
         self.courbes = []
 
     def init_ui_prof(self, gid):
-        """variables in common for profile graphics"""
+        """Variables in common for profile graphics"""
         self.gid = gid
         self.coucheProfils = self.mgis.coucheProfils
         try:
@@ -130,7 +135,7 @@ class GraphCommon(QWidget):
 
     def maj_unit_x(self, unit):
         self.unit = unit
-        self.axes.set_xlabel("time ({})".format(unit))
+        self.axes.set_xlabel(f"time ({unit})")
         if self.unit != "date":
             self.axes.xaxis.set_major_formatter(ticker.ScalarFormatter())
         else:
@@ -374,7 +379,7 @@ class GraphCommonNew:
 
         ymin, ymax = self.main_axe.get_ylim()
         annot = self.annotation[0]
-        annot.set_text("{}".format(txt_x))
+        annot.set_text(f"{txt_x}")
         annot.xytext = (10, 20)
         annot.xy = (absc, ymin)
         annot.set_visible(True)
@@ -445,7 +450,7 @@ class GraphCommonNew:
 
     def maj_unit_x(self, unit):
         self.unit = unit
-        self.main_axe.set_xlabel("time ({})".format(unit))
+        self.main_axe.set_xlabel(f"time ({unit})")
         if self.unit == "date":
             self.unit_x = "date"
             self.main_axe.xaxis.set_major_formatter(mdates.DateFormatter("%d-%m-%Y"))

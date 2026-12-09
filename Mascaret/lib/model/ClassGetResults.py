@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -51,7 +50,6 @@ class ClassGetResults:
             wq: Water quality configuration object
             dbg: Debug mode flag
         """
-
         self.dbg = dbg
         self.mdb = mdb
         self.mess = ClassMessage()
@@ -83,7 +81,8 @@ class ClassGetResults:
             run: Run name
             scen: Scenario name
 
-        Returns:
+        Returns
+        -------
             ID of the created run
         """
         return self.mdb.insert_run(run, scen)
@@ -95,7 +94,8 @@ class ClassGetResults:
         Args:
             path: Directory path to check
 
-        Returns:
+        Returns
+        -------
             Tuple of (has_links, has_basins, has_tracer)
         """
         has_links = False
@@ -203,7 +203,7 @@ class ClassGetResults:
             init_col = []
         col = []
         var_to_delete = []
-        with open(file_path, "r") as source:
+        with open(file_path) as source:
             var = source.readline()
             if var.startswith("/*"):
                 # comment
@@ -280,7 +280,6 @@ class ClassGetResults:
             typ_res: Result type
             compute_max: Whether to compute maximum values
         """
-
         list_insert = []
 
         list_var = list(set([k for k in val.keys() if isinstance(k, int)]))
@@ -316,7 +315,6 @@ class ClassGetResults:
 
     def _load_opt_results(self, folder, id_run, base_namefile):
         """Load OPT result file."""
-
         file_path = os.path.join(folder, f"{base_namefile}.opt")
         if not os.path.isfile(file_path):
             self.mess.add_mess(
@@ -403,7 +401,7 @@ class ClassGetResults:
         if not os.path.isfile(file_path):
             txt = f"Simulation Error: there aren't results \n path :{file_path}"
             self.mess.add_mess("LoadOptFile", "critic", txt)
-            self.mdb.delete("runs", "id={}".format(id_run))
+            self.mdb.delete("runs", f"id={id_run}")
 
         self._update_run_metadata(id_run, date_debut, comments, tracer)
 
@@ -439,7 +437,7 @@ class ClassGetResults:
         # Import API structure results if available
         dico = {}
         if os.path.isfile(struct_file):
-            with open(struct_file, "r") as file_in:
+            with open(struct_file) as file_in:
                 dico = json.load(file_in)
         return dico
 

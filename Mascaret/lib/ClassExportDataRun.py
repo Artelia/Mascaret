@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -18,17 +17,23 @@ email                :
  ***************************************************************************/
 
 """
+
 import os
 from datetime import timedelta
 
 import numpy as np
-from qgis.PyQt.QtGui import QStandardItemModel, QStandardItem
+from qgis.PyQt.QtGui import QStandardItem, QStandardItemModel
 from qgis.PyQt.QtWidgets import QDialog, QFileDialog
 from qgis.PyQt.uic import loadUi
 
-
+from ..ui.custom_control import (
+    ClassWarningBox,
+    _qt_is_checked,
+    exec_dialog,
+    get_qt_checked,
+    get_qt_unchecked,
+)
 from .Function import del_accent
-from ..ui.custom_control import ClassWarningBox, _qt_is_checked, get_qt_checked, get_qt_unchecked, exec_dialog
 
 
 class ClassNameModel(QDialog):
@@ -40,11 +45,9 @@ class ClassNameModel(QDialog):
         QDialog.__init__(self)
         self.ui = loadUi(os.path.join(mgis.masplugPath, "ui/name_model.ui"), self)
         self.bt_valid_name.clicked.connect(self.valid)
-        self.new_name = "{}-{}".format(run, scen)
+        self.new_name = f"{run}-{scen}"
         self.le_model.setText(self.new_name)
-        self.lbl_cas.setText(
-            "Run: {}, Scenario: {}, Station: {}, code: {}".format(run, scen, station, code)
-        )
+        self.lbl_cas.setText(f"Run: {run}, Scenario: {scen}, Station: {station}, code: {code}")
 
     def valid(self):
         self.new_name = del_accent(self.le_model.text().strip())
@@ -69,9 +72,8 @@ class ClassExportDataRun(QDialog):
 
     def init_gui(self):
         """
-        initialisation GUI
+        Initialisation GUI
         """
-
         self.d_run2id = {}
         # for observation link between obs var and result var
         where = "var IN ('Z','Q')"
@@ -207,11 +209,11 @@ class ClassExportDataRun(QDialog):
                 "obs": True,
             }
             # Utilisation de QStandardItem pour représenter les cases à cocher
-            nname = "{} - obs - {}".format(var, name)
+            nname = f"{var} - obs - {name}"
             check_item = QStandardItem(nname)
             check_item.setCheckable(True)
             check_item.setCheckState(
-                 get_qt_unchecked()
+                get_qt_unchecked()
             )  # Vous pouvez également utiliser Qt.Checked pour cocher par défaut
             check_item.setSelectable(False)  # Pour rendre seulement la case à cocher cliquable
             # Ajout de l'élément de texte et de la case à cocher au modèle
@@ -243,10 +245,10 @@ class ClassExportDataRun(QDialog):
             id_var, name, var = row
             row_to_name_obs[id] = {"id": id_var, "name": name, "var": var, "obs": False}
             # Utilisation de QStandardItem pour représenter les cases à cocher
-            nname = "{} - {}".format(var, name)
+            nname = f"{var} - {name}"
             check_item = QStandardItem(nname)
             check_item.setCheckable(True)
-            check_item.setCheckState( get_qt_unchecked())
+            check_item.setCheckState(get_qt_unchecked())
             check_item.setSelectable(False)
             model_obs.appendRow(check_item)
 
@@ -280,10 +282,10 @@ class ClassExportDataRun(QDialog):
             id_var, name, var = row
             row_to_name_var[id] = {"id": id_var, "name": name, "var": var, "obs": False}
             # Utilisation de QStandardItem pour représenter les cases à cocher
-            nname = "{} - {}".format(var, name)
+            nname = f"{var} - {name}"
             check_item = QStandardItem(nname)
             check_item.setCheckable(True)
-            check_item.setCheckState( get_qt_unchecked())
+            check_item.setCheckState(get_qt_unchecked())
             check_item.setSelectable(False)
             # Ajout de l'élément de texte et de la case à cocher au modèle
             model_var.appendRow(check_item)
@@ -344,7 +346,7 @@ class ClassExportDataRun(QDialog):
 
     def ignore_init(self):
         """
-        ignore _init run
+        Ignore _init run
         :return : None
         """
         lst_row = self.get_treeview_rows()
@@ -474,7 +476,7 @@ class ClassExportDataRun(QDialog):
             for child_row in range(run_item.rowCount()):
                 scen_item = run_item.child(child_row)
                 if _qt_is_checked(scen_item, check_level="full"):
-                    scen_item.setCheckState( get_qt_unchecked())
+                    scen_item.setCheckState(get_qt_unchecked())
 
     def clear_check(self, model):
         """
@@ -495,7 +497,7 @@ class ClassExportDataRun(QDialog):
         for row in range(obj.rowCount()):
             check_item = obj.item(row)
             if _qt_is_checked(check_item, check_level="full"):
-                check_item.setCheckState( get_qt_unchecked())
+                check_item.setCheckState(get_qt_unchecked())
 
     def allselect(self, model):
         """
@@ -535,7 +537,7 @@ class ClassExportDataRun(QDialog):
         for row, run in enumerate(lst_runs):
             item = QStandardItem(run)
             item.setCheckable(True)
-            item.setCheckState( get_qt_unchecked())
+            item.setCheckState(get_qt_unchecked())
             dtmp = self.mdb.select(
                 "runs",
                 where="run = %s",
@@ -549,7 +551,7 @@ class ClassExportDataRun(QDialog):
                 self.d_run2id[(run, scen)] = dtmp["id"][id]
                 run_item = QStandardItem(scen)
                 run_item.setCheckable(True)
-                run_item.setCheckState( get_qt_unchecked())
+                run_item.setCheckState(get_qt_unchecked())
                 item.appendRow(run_item)
                 id_to_run[(row, cmpt)] = {"id": dtmp["id"][id]}
                 cmpt += 1
@@ -585,11 +587,11 @@ class ClassExportDataRun(QDialog):
             gid, name, pk = row
             id_to_name_prof[id] = {"abscissa": pk, "gid": gid, "name": name}
             # Utilisation de QStandardItem pour représenter les cases à cocher
-            nname = "{} - {}".format(name, pk)
+            nname = f"{name} - {pk}"
             check_item = QStandardItem(nname)
             check_item.setCheckable(True)
             check_item.setCheckState(
-                 get_qt_unchecked()
+                get_qt_unchecked()
             )  # Vous pouvez également utiliser Qt.Checked pour cocher par défaut
             check_item.setSelectable(False)  # Pour rendre seulement la case à cocher cliquable
             # Ajout de l'élément de texte et de la case à cocher au modèle
@@ -600,7 +602,8 @@ class ClassExportDataRun(QDialog):
         """Creation of a QStandardItemModel for the outputs
         :param lst_runs :(list) runs list
         :return : (QStandardItemMode) model list  ,
-                  (dict) dict[row]={"abscissa": pk, "gid": index geometry, "name": name}"""
+                  (dict) dict[row]={"abscissa": pk, "gid": index geometry, "name": name}
+        """
         if len(lst_runs) > 0:
             sql = (
                 "SELECT o.gid, o.name, o.abscissa "
@@ -623,10 +626,10 @@ class ClassExportDataRun(QDialog):
             gid, name, pk = row
             id_to_name_out[id] = {"abscissa": pk, "gid": gid, "name": name}
             # Utilisation de QStandardItem pour représenter les cases à cocher
-            nname = "{} - {}".format(name, pk)
+            nname = f"{name} - {pk}"
             check_item = QStandardItem(nname)
             check_item.setCheckable(True)
-            check_item.setCheckState( get_qt_unchecked())
+            check_item.setCheckState(get_qt_unchecked())
             check_item.setSelectable(False)
             # Ajout de l'élément de texte et de la case à cocher au modèle
             model_out.appendRow(check_item)
@@ -639,7 +642,6 @@ class ClassExportDataRun(QDialog):
                   (dict) dict[row]={"abscissa": pk, "gid": index geometry,
                   "name": name, 'code': 'code station'}
         """
-
         if len(lst_runs) > 0:
             sql = (
                 "SELECT o.gid, o.name, o.abscissa, o.code, o.zero "
@@ -670,10 +672,10 @@ class ClassExportDataRun(QDialog):
                 "zero": zero,
             }
             # Utilisation de QStandardItem pour représenter les cases à cocher
-            nname = "{} - {}".format(name, pk)
+            nname = f"{name} - {pk}"
             check_item = QStandardItem(nname)
             check_item.setCheckable(True)
-            check_item.setCheckState( get_qt_unchecked())
+            check_item.setCheckState(get_qt_unchecked())
             check_item.setSelectable(False)
             # Ajout de l'élément de texte et de la case à cocher au modèle
             model_sta.appendRow(check_item)
@@ -932,8 +934,8 @@ class ClassExportDataRun(QDialog):
 
                     with open(os.path.join(folder_name_path, name_file), "w") as filein:
                         filein.write("Stations;{}\n".format(dico_mod[stat]["code"]))
-                        filein.write("Grandeurs;{}\n".format(var))
-                        filein.write("Modeles;{}\n".format(nmodel))
+                        filein.write(f"Grandeurs;{var}\n")
+                        filein.write(f"Modeles;{nmodel}\n")
                         filein.write("# JJ-MM-AAAA HH:MM;OBS;PREV\n")
                         for date_w, val_obs, val_mod in zip(
                             obs_val["date"], obs_val["valeur"], interp_val
@@ -953,8 +955,7 @@ class ClassExportDataRun(QDialog):
                                     )
                                 )
                     self.mgis.add_info(
-                        "{} : Model: {}-{}, Code: {}, "
-                        "Type: {}, Output: {}".format(
+                        "{} : Model: {}-{}, Code: {}, Type: {}, Output: {}".format(
                             name_file,
                             run,
                             scen,
@@ -971,7 +972,7 @@ class ClassExportDataRun(QDialog):
         for idx in lst_pr:
             nam_pk = dico_mod[idx]["name"]
             abs = dico_mod[idx]["abscissa"]
-            name_file = "{}-{}.csv".format(nam_pk, abs)
+            name_file = f"{nam_pk}-{abs}.csv"
 
             with open(os.path.join(folder_name_path, name_file), "w") as filein:
                 for id_run in lst_run:

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -31,7 +30,9 @@ import traceback
 import matplotlib.image as mpimg
 import numpy as np
 from matplotlib import patches
-from matplotlib.widgets import RectangleSelector, SpanSelector, Cursor
+from matplotlib.widgets import Cursor, RectangleSelector, SpanSelector
+from qgis.core import Qgis, QgsExpression, QgsFeatureRequest, QgsMessageLog
+from qgis.gui import QgsMapToolIdentify
 from qgis.PyQt.QtCore import Qt, qVersion
 from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
@@ -45,32 +46,30 @@ from qgis.PyQt.QtWidgets import (
     QTableWidgetSelectionRange,
 )
 from qgis.PyQt.uic import loadUi
-from qgis.core import Qgis, QgsExpression, QgsFeatureRequest, QgsMessageLog
-from qgis.gui import QgsMapToolIdentify
 
+from ..ClassUpdateBedDialog import (
+    interpolate_x_val,
+    refresh_minor_bed_layer,
+    update_all_bed_geometry,
+    verif_left_bed,
+    verif_left_stock,
+    verif_right_bed,
+    verif_right_stock,
+)
+from ..Function import filter_dist_perpendiculaire, filter_pr_fct, tw_to_txt
+from ..Structure.ClassPolygone import ClassPolygone
+from ..Structure.gui.StructureCreateDialog import ClassStructureCreateDialog
 from .ClassMassGraph import MassGraph
 from .ClassProfInterpDialog import ClassProfInterpDialog
 from .FilterDialog import ClassFilterDialog
 from .GraphBCDialog import GraphBCDialog
-from .GraphCommon import GraphCommon, DraggableLegend
+from .GraphCommon import DraggableLegend, GraphCommon
 from .GraphProfilResultDialog import GraphProfilResultDialog
 from .GraphResultDialog import GraphResultDialog
-from ..ClassUpdateBedDialog import (
-    verif_left_stock,
-    verif_left_bed,
-    verif_right_bed,
-    verif_right_stock,
-    update_all_bed_geometry,
-    interpolate_x_val,
-    refresh_minor_bed_layer,
-)
-from ..Function import tw_to_txt, filter_pr_fct, filter_dist_perpendiculaire
-from ..Structure.ClassPolygone import ClassPolygone
-from ..Structure.gui.StructureCreateDialog import ClassStructureCreateDialog
 
 try:
-    from packaging.version import parse
     import matplotlib
+    from packaging.version import parse
 
     MPLT_NEW = parse(matplotlib.__version__) >= parse("3.6.3")
 except ImportError:
@@ -517,7 +516,7 @@ class GraphProfil(GraphCommon):
             self.courbeSelection.set_visible(False)
 
     def zone_selector_toggled(self):
-        """zone selection function"""
+        """Zone selection function"""
         if self.bt_select_z.isChecked():
             self.span.set_visible(True)
             self.span.set_active(True)
@@ -546,7 +545,7 @@ class GraphProfil(GraphCommon):
             self.bt_translah.setChecked(False)
 
     def create_struct(self):
-        """creation of hydraulic structure"""
+        """Creation of hydraulic structure"""
         dlg = ClassStructureCreateDialog(self.mgis, self.gid)
         if QT_VERSION > 5:
             dlg.exec()  # PyQt6
@@ -554,7 +553,7 @@ class GraphProfil(GraphCommon):
             dlg.exec_()  # PyQt5
 
     def avance(self, val):
-        """next or back profiles"""
+        """Next or back profiles"""
         if self.image:
             self.image.set_visible(False)
         self.rectSelection.set_visible(False)
@@ -587,7 +586,7 @@ class GraphProfil(GraphCommon):
     def extrait_mnt(self):
         self.mnt = {"x": [], "z": []}
 
-        condition = "idprofil={0}".format(self.gid)
+        condition = f"idprofil={self.gid}"
         requete = self.mdb.select("mnt", condition)
         if "x" in requete.keys() and "z" in requete.keys():
             self.mnt["x"] = [self.fct1(var, arrondi=3) for var in requete["x"][0].split()]
@@ -631,7 +630,7 @@ class GraphProfil(GraphCommon):
     def extrait_topo(self):
         self.topo = {}
 
-        condition = "profile='{0}'".format(self.nom)
+        condition = f"profile='{self.nom}'"
         ordre = "name, order_,x,gid"
         requete = self.mdb.select("topo", condition, ordre)
         if not requete:
@@ -763,10 +762,10 @@ class GraphProfil(GraphCommon):
         :param srid_col: SRID of the target geometry column
         :return: SQL expression of the point
         """
-        pt = "ST_SetSRID(ST_MakePoint({0}, {1}), {2})".format(x, y, srid_lyr)
+        pt = f"ST_SetSRID(ST_MakePoint({x}, {y}), {srid_lyr})"
         if srid_lyr == srid_col:
             return pt
-        return "ST_Transform({0}, {1})".format(pt, srid_col)
+        return f"ST_Transform({pt}, {srid_col})"
 
     def sauve_topo(self):
         """Save the topo changes due to the profile translation."""
@@ -802,9 +801,7 @@ class GraphProfil(GraphCommon):
                 elif p is None:
                     ins_null.append([nom, self.nom, ordre, x, z])
                 else:
-                    ins_geom.append(
-                        [nom, self.nom, ordre, x, z, p.x(), p.y(), srid_lyr, srid_col]
-                    )
+                    ins_geom.append([nom, self.nom, ordre, x, z, p.x(), p.y(), srid_lyr, srid_col])
 
         queries = [
             ("UPDATE {schema}.topo SET x=%s, geom=NULL, order_=%s WHERE gid=%s", upd_null),
@@ -851,11 +848,11 @@ class GraphProfil(GraphCommon):
         self.maj_graph()
 
     def del_topo(self):
-        """delete topo"""
+        """Delete topo"""
         liste = self.topo.keys()
         name_topo, ok = QInputDialog.getItem(None, "Topo Choice", "Topo", liste)
         if ok:
-            condition = "name='{0}' AND profile='{1}'".format(name_topo, self.nom)
+            condition = f"name='{name_topo}' AND profile='{self.nom}'"
             self.mdb.delete("topo", condition)
 
         self.extrait_topo()
@@ -877,23 +874,22 @@ class GraphProfil(GraphCommon):
             self.maj_limites()
             self.maj_legende()
         else:
-            self.mgis.add_info('File "{}" cannot open.'.format(fichiers))
+            self.mgis.add_info(f'File "{fichiers}" cannot open.')
 
     def charger_bathy(self, liste, couche_profil, profil=None):
-        """charge la bathymetrie"""
-
+        """Charge la bathymetrie"""
         for fichier in liste:
             basename = os.path.basename(fichier)
             if not profil:
                 profil = basename.split(".")[0]
             for f in couche_profil.getFeatures():
                 if f["name"] == profil:
-                    condition = "name='{}' AND profile='{}'".format(basename, profil)
+                    condition = f"name='{basename}' AND profile='{profil}'"
 
                     self.mdb.delete("topo", condition)
 
                     tab = {"name": [], "profile": [], "order_": [], "x": [], "z": [], "geom": []}
-                    with open(fichier, "r") as fich:
+                    with open(fichier) as fich:
                         entete = fich.readline()
                         if len(entete.split()) > 1:
                             sep = None
@@ -947,7 +943,7 @@ class GraphProfil(GraphCommon):
                         QMessageBox.warning(
                             self,
                             "Error",
-                            "Import failed ({})\n" "Check the profile lenght".format(fichier),
+                            f"Import failed ({fichier})\nCheck the profile lenght",
                             ok_bt,
                         )
                     else:
@@ -960,7 +956,7 @@ class GraphProfil(GraphCommon):
         self.mgis.up_rep_project(fichier)
 
         try:
-            with open(fichier + "w", "r") as fich:
+            with open(fichier + "w") as fich:
                 x0 = float(fich.readline())
                 z0 = float(fich.readline())
                 lon = float(fich.readline())
@@ -970,7 +966,7 @@ class GraphProfil(GraphCommon):
         try:
             img = mpimg.imread(fichier)
         except Exception:
-            self.mgis.add_info('File "{}" cannot open.'.format(fichier))
+            self.mgis.add_info(f'File "{fichier}" cannot open.')
         else:
             self.image = self.axes.imshow(
                 img, extent=[x0, x0 + lon, z0 - h, z0], zorder=1, aspect="auto"
@@ -1109,7 +1105,7 @@ class GraphProfil(GraphCommon):
         self.fig.canvas.draw()
 
     def onselect_zone(self, xmin, xmax):
-        """selectionne zone"""
+        """Selectionne zone"""
         n = len(self.tab["x"])
         if n > 0:
             mini = min(self.tab["x"], key=lambda x: abs(x - xmin))
@@ -1127,7 +1123,7 @@ class GraphProfil(GraphCommon):
             self.rectSelection.set_visible(True)
             self.canvas.draw()
         else:
-            self.mgis.add_info("The table has {0} elements, please add ".format(n), dbg=True)
+            self.mgis.add_info(f"The table has {n} elements, please add ", dbg=True)
 
     def onrelease(self, event):
         if self.bt_translah.isChecked():
@@ -1183,11 +1179,11 @@ class GraphProfil(GraphCommon):
 
     @staticmethod
     def fct2(x, xdata, x0):
-        """function"""
+        """Function"""
         return x + round(float(xdata), 2) - x0
 
     def onpress(self, event):
-        """event"""
+        """Event"""
         if self.bt_translah.isChecked() and self.x0:
             f = self.courbeSelected.get_label()
             try:
@@ -1373,12 +1369,12 @@ class GraphProfil(GraphCommon):
 
     @staticmethod
     def fct1(x, arrondi=2):
-        """around"""
+        """Around"""
         return round(float(x), arrondi)
 
     def del_line(self):
         """
-        delete line
+        Delete line
         :return:
         """
         if self.tableau.selectedIndexes():
@@ -1400,7 +1396,7 @@ class GraphProfil(GraphCommon):
 
     def add_line(self):
         """
-        add line
+        Add line
         :return:
         """
         if self.tableau.selectedIndexes():
@@ -1427,7 +1423,7 @@ class GraphProfil(GraphCommon):
             self.maj_graph()
 
     def ajout_points(self):
-        """add points"""
+        """Add points"""
         if self.selected:
             self.courbeSelection.set_visible(False)
 
@@ -1528,7 +1524,7 @@ class GraphProfil(GraphCommon):
         else:
             newx, newz = [], []
         if err != "":
-            self.mgis.add_info("{}".format(err))
+            self.mgis.add_info(f"{err}")
         self.tab["x"] = newx
         self.tab["z"] = newz
         self.maj_graph()
@@ -1580,7 +1576,7 @@ class GraphProfil(GraphCommon):
             # self.liste[self.position] = (self.feature["abscisse"], self.feature)
             self.maj_graph()
         else:
-            self.mgis.add_info("The table has {0} elements, please add ".format(n), dbg=True)
+            self.mgis.add_info(f"The table has {n} elements, please add ", dbg=True)
 
     def select_changed(self):
         # mini_x, maxi_x = self.tableau.selection()
@@ -1614,7 +1610,7 @@ class GraphProfil(GraphCommon):
                 return
 
             if status_left == "w" or status_right == "w":
-                mess_both = str()
+                mess_both = ""
                 if status_right == "w":
                     clear_right_stock = True
                     mess_both = mess_right
@@ -1771,12 +1767,8 @@ class GraphProfil(GraphCommon):
             scale_factor = 1
             # print event.button
         # set new limits
-        self.axes.set_xlim(
-            [xdata - cur_xrange * scale_factor, xdata + cur_xrange * scale_factor]
-        )
-        self.axes.set_ylim(
-            [ydata - cur_yrange * scale_factor, ydata + cur_yrange * scale_factor]
-        )
+        self.axes.set_xlim([xdata - cur_xrange * scale_factor, xdata + cur_xrange * scale_factor])
+        self.axes.set_ylim([ydata - cur_yrange * scale_factor, ydata + cur_yrange * scale_factor])
         self.fig.canvas.draw()  # force re-draw
 
     def reverse_prof(self):
@@ -1843,7 +1835,7 @@ class GraphProfil(GraphCommon):
 
     def del_amont_aval(self):
         """
-        delet curve the down/upstream courbe
+        Delet curve the down/upstream courbe
         :return:
         """
         self.up_vis = False
@@ -1854,7 +1846,7 @@ class GraphProfil(GraphCommon):
 
     def del_amont_aval_old(self):
         """
-        delet in top tab the down/upstream courbe
+        Delet in top tab the down/upstream courbe
         :return:
         """
         reply = QMessageBox.question(
@@ -1879,7 +1871,7 @@ class GraphProfil(GraphCommon):
 
     def topo_amont_aval(self):
         """
-        add curve tab the down/upstream courbe
+        Add curve tab the down/upstream courbe
         :return:
         """
         id = self.liste["name"].index(self.nom)
@@ -1913,10 +1905,9 @@ class GraphProfil(GraphCommon):
 
     def topo_amont_aval_old(self):
         """
-        add in top tab the down/upstream courbe
+        Add in top tab the down/upstream courbe
         :return:
         """
-
         id = self.liste["name"].index(self.nom)
         idam = id - 1
         idav = id + 1
@@ -2123,9 +2114,9 @@ class GraphProfil(GraphCommon):
                 if val is None:
                     val = "None"
                 if isinstance(val, str):
-                    item = QTableWidgetItem("{}".format(val))
+                    item = QTableWidgetItem(f"{val}")
                 else:
-                    item = QTableWidgetItem("{:.3f}".format(val))
+                    item = QTableWidgetItem(f"{val:.3f}")
                 item.setFlags(qt_itm_ena | qt_itm_sel)
                 item.setTextAlignment(qt_alig_hcentre | qt_alig_vcentre)
                 self.ui.table_check_interp.setItem(idl, idc, item)
@@ -2170,9 +2161,9 @@ class GraphProfil(GraphCommon):
                 if val is None:
                     val = "None"
                 if isinstance(val, str):
-                    item = QTableWidgetItem("{}".format(val))
+                    item = QTableWidgetItem(f"{val}")
                 else:
-                    item = QTableWidgetItem("{:.3f}".format(val))
+                    item = QTableWidgetItem(f"{val:.3f}")
                 item.setFlags(qt_itm_ena | qt_itm_sel)
                 item.setTextAlignment(qt_alig_hcentre | qt_alig_vcentre)
                 self.ui.table_check.setItem(idl, idc, item)
@@ -2263,7 +2254,7 @@ class GraphProfil(GraphCommon):
 
     def get_nplan(self, idam, idav, plani):
         """
-        get nplan:
+        Get nplan:
             The higher number of planes between the minor bed of the upstream
             profile and that of the downstream profile
         :param idam: upstream profile index
@@ -2286,11 +2277,10 @@ class GraphProfil(GraphCommon):
 
     def get_pr(self, id):
         """
-        get profil id
+        Get profil id
         :param id:
         :return:
         """
-
         x_pr = [float(val) for val in self.liste["x"][id].split()]
         z_pr = [float(val) for val in self.liste["z"][id].split()]
         lmin = self.liste["leftminbed"][id]
@@ -2437,7 +2427,7 @@ class CopySelectedCellsAction(QAction):
                      a QTableWidget. A {0} was given."""
             raise ValueError(chaine.format(type(table_widget)))
 
-        super(CopySelectedCellsAction, self).__init__("Copy", table_widget)
+        super().__init__("Copy", table_widget)
         self.setShortcut("Ctrl+C")
         self.triggered.connect(self.copy_cells_to_clipboard)
         self.table_widget = table_widget

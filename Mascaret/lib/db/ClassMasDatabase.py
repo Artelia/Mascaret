@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import ast
 import io
 import json
@@ -28,17 +28,16 @@ import numpy as np
 import psycopg2
 import psycopg2.extras
 from psycopg2 import sql as pgsql
-from qgis.core import Qgis, QgsDataSourceUri
-from qgis.core import QgsVectorLayer, QgsProject
+from qgis.core import Qgis, QgsDataSourceUri, QgsProject, QgsVectorLayer
 
-from . import MasObject as Maso
-from .Check_tab import CheckTab
+from ...ui.custom_control import ClassWarningBox
 from ..Function import read_version
 from ..WaterQuality import ClassTableWQ
-from ...ui.custom_control import ClassWarningBox
+from . import MasObject as Maso
+from .Check_tab import CheckTab
 
 
-class ClassMasDatabase(object):
+class ClassMasDatabase:
     """
     Class for PostgreSQL database and hydrodynamic models handling.
     """
@@ -90,7 +89,8 @@ class ClassMasDatabase(object):
         Method for setting up PostgreSQL connection object as MasDatabase class instance attribute.
         Connection parameters are passed using the dsn.
 
-        Returns:
+        Returns
+        -------
             str: String message.
         """
         msg = "None"
@@ -110,7 +110,7 @@ class ClassMasDatabase(object):
                 level=Qgis.Critical,
                 duration=10,
             )
-            msg = 'Error: Can\'t connect to PostGIS database "{}".'.format(self.dbname)
+            msg = f'Error: Can\'t connect to PostGIS database "{self.dbname}".'
 
         self.mgis.add_info(msg)
         return msg
@@ -177,10 +177,10 @@ class ClassMasDatabase(object):
             :param params: (list or tuple) query parameters
             :param schema: (str) Schema where tables will be created or processed.
 
-        Returns:
+        Returns
+        -------
             list/generator/None: Returned value depends on the 'fetch' and 'arraysize' parameters.
         """
-
         if list_many is None:
             list_many = []
         result = None
@@ -188,7 +188,6 @@ class ClassMasDatabase(object):
         err = False
         try:
             if self.con:
-
                 if schema is True:
                     schema = self.schema_id
                 elif schema is False:
@@ -224,7 +223,7 @@ class ClassMasDatabase(object):
             if self.con and not self.con.closed:
                 self.con.rollback()
             if be_quiet is False:
-                txt = "{}".format(repr(e))
+                txt = f"{repr(e)}"
                 self.mgis.add_info(txt)
             else:
                 pass
@@ -243,7 +242,8 @@ class ClassMasDatabase(object):
             :param table: (str) Table name.
             :param col: (str) Geometry column name.
 
-        Returns:
+        Returns
+        -------
             int: SRID of the column, self.SRID if not found.
         """
         res = self.run_query(
@@ -265,7 +265,8 @@ class ClassMasDatabase(object):
             :param cursor : (psycopg2 cursor object) Cursor with query.
             :param arraysize : (int) Number of items returned from query.
 
-        Yields:
+        Yields
+        ------
             list: Items returned from query which length <= arraysize.
         """
         while True:
@@ -316,10 +317,10 @@ class ClassMasDatabase(object):
             :param srid: (int) A Spatial Reference System Identifier.
             :param kwargs: (dict) Additional keyword arguments passed to pg_method.
 
-        Returns:
+        Returns
+        -------
             :return obj: Instance of Mascaret class object
         """
-
         overwrite = getattr(masobject, "overwrite", None)
         if overwrite is None:
             overwrite = getattr(masobject, "OVERWRITE", None)
@@ -350,7 +351,7 @@ class ClassMasDatabase(object):
         if key not in self.register:
             self.register[key] = obj
         else:
-            self.mgis.add_info("{0} already exists inside MasPlug registry.".format(key), dbg=True)
+            self.mgis.add_info(f"{key} already exists inside MasPlug registry.", dbg=True)
             #
 
     def register_existing(self, hydro_module, schema=None, srid=None):
@@ -371,7 +372,7 @@ class ClassMasDatabase(object):
                     obj = hydro_object()
                     self.register_object(obj)
 
-                    self.mgis.add_info("{0} registered".format(obj.name), dbg=True)
+                    self.mgis.add_info(f"{obj.name} registered", dbg=True)
                 else:
                     pass
                     #
@@ -383,7 +384,8 @@ class ClassMasDatabase(object):
         Args:
            :param  schema: (str) Schema where tables will be created or processed.
 
-        Returns:
+        Returns
+        -------
             :return list: List of table names in schema.
         """
         if schema is None:
@@ -413,7 +415,8 @@ class ClassMasDatabase(object):
         Args:
             :param  obj: Instance of a hydrodynamic model object class.
 
-        Returns:
+        Returns
+        -------
             :return QgsVectorLayer: QGIS Vector Layer object.
         """
         vl_schema, vl_name = obj.schema, obj.name
@@ -436,9 +439,7 @@ class ClassMasDatabase(object):
             :param  vlayer :  (QgsVectorLayer) QgsVectorLayer object.
         """
         try:
-            style_file = os.path.join(
-                self.mgis.masplugPath, "styles_qgis3", "{0}.qml".format(vlayer.name())
-            )
+            style_file = os.path.join(self.mgis.masplugPath, "styles_qgis3", f"{vlayer.name()}.qml")
             if self.group:
                 QgsProject.instance().addMapLayer(vlayer, False)
                 self.group.addLayer(vlayer)
@@ -480,15 +481,14 @@ class ClassMasDatabase(object):
         :param dossier: (str) Path to plugin data directory containing initialization files.
         :return:
         """
-
         self.register.clear()
         if self.last_schema:
-            self.remove_group_layer("Mas_{}".format(self.last_schema))
+            self.remove_group_layer(f"Mas_{self.last_schema}")
         self.mgis.add_info("<br><b>Running Create Layers and Tables...</b>")
 
         try:
             if self.check_extension():
-                self.mgis.add_info(" Shema is {}".format(self.SCHEMA))
+                self.mgis.add_info(f" Shema is {self.SCHEMA}")
                 self.add_ext_postgis()
             else:
                 pass
@@ -506,7 +506,7 @@ class ClassMasDatabase(object):
             if self.run_query(chaine) is None:
                 return
             else:
-                self.mgis.add_info('<br>Model "{0}" created.'.format(self.SCHEMA))
+                self.mgis.add_info(f'<br>Model "{self.SCHEMA}" created.')
             # new for fct
             self.schema_fct_sql()
             # table
@@ -580,7 +580,7 @@ class ClassMasDatabase(object):
             for masobj_class in tables:
                 # try:
                 obj = self.process_masobject(masobj_class, "pg_create_table")
-                self.mgis.add_info("  {0} OK".format(obj.name), dbg=True)
+                self.mgis.add_info(f"  {obj.name} OK", dbg=True)
                 # except:
                 #     self.mgis.add_info('failure!<br>{0}'.format(masobj_class))
                 # ajout variable fichier parameter
@@ -589,7 +589,7 @@ class ClassMasDatabase(object):
             fichparam = os.path.join(dossier, "parametres.csv")
             # self.run_query(req.format(self.SCHEMA, fichparam))
             liste_value = []
-            with open(fichparam, "r") as file:
+            with open(fichparam) as file:
                 for ligne in file:
                     liste_value.append(ligne.replace("\n", "").split(";"))
             liste_col = self.list_columns("parametres")
@@ -623,7 +623,7 @@ class ClassMasDatabase(object):
             )
             sql = sql.format(schema=self.schema_id)
             self.run_query(sql)
-            self.mgis.add_info('Model "{0}" completed'.format(self.SCHEMA))
+            self.mgis.add_info(f'Model "{self.SCHEMA}" completed')
 
         except Exception as e:
             self.mgis.add_info("Echec of creation model")
@@ -649,18 +649,17 @@ class ClassMasDatabase(object):
             for fct in listefct:
                 try:
                     self.process_masobject(Maso.class_fct_psql, fct)
-                    self.mgis.add_info("  {0} OK".format(fct), dbg=True)
+                    self.mgis.add_info(f"  {fct} OK", dbg=True)
 
                 except Exception:
                     # self.mgis.add_info('{0}\n'.format(fct))
-                    self.mgis.add_info("failure!{0}".format(fct), dbg=True)
+                    self.mgis.add_info(f"failure!{fct}", dbg=True)
 
     def schema_fct_sql(self):
         """
-        add function in schema
+        Add function in schema
         :return: error: return true if one function failed
         """
-
         listefct = [
             ("pg_create_calcul_abscisse", self.SCHEMA),
             ("pg_create_calcul_abscisse_outputs", self.SCHEMA),
@@ -682,9 +681,9 @@ class ClassMasDatabase(object):
         for fct, var in listefct:
             try:
                 self.process_masobject(Maso.class_fct_psql, fct, local=var)
-                self.mgis.add_info("  {0} OK".format(fct), dbg=True)
+                self.mgis.add_info(f"  {fct} OK", dbg=True)
             except Exception as err:
-                self.mgis.add_info("failure!{0} : {1}".format(fct, str(err)), dbg=True)
+                self.mgis.add_info(f"failure!{fct} : {str(err)}", dbg=True)
                 error = True
         return error
 
@@ -706,7 +705,7 @@ class ClassMasDatabase(object):
 
     def check_fct(self, fct_name):
         """
-        check if functions exist
+        Check if functions exist
         :param fct_name: (list or str)name function
         :return:
         """
@@ -841,7 +840,7 @@ class ClassMasDatabase(object):
             ]
             for row in rows:
                 if row[0] not in exclusion and row[0][:3] != "pg_":
-                    liste.append("{}".format(row[0]))
+                    liste.append(f"{row[0]}")
 
         except Exception as e:
             self.mgis.add_info("Problem : to show model list")
@@ -877,9 +876,9 @@ class ClassMasDatabase(object):
             return False
         else:
             if verbose:
-                self.mgis.add_info('<br>Model "{0}" deleted.'.format(model_name))
+                self.mgis.add_info(f'<br>Model "{model_name}" deleted.')
 
-            self.remove_group_layer("Mas_{}".format(model_name))
+            self.remove_group_layer(f"Mas_{model_name}")
             return True
 
     def drop_table(self, table_name, cascade=False, verbose=False):
@@ -898,18 +897,18 @@ class ClassMasDatabase(object):
         if self.run_query(qry) is None:
             return False
         else:
-            self.mgis.add_info('Table "{0}" deleted.'.format(table_name), dbg=True)
+            self.mgis.add_info(f'Table "{table_name}" deleted.', dbg=True)
             return True
 
     def load_gis_layer(self):
-        """layer visualization in qgis"""
+        """Layer visualization in qgis"""
         # visualisation
 
         root = QgsProject.instance().layerTreeRoot()
 
-        self.group = root.findGroup("Mas_{}".format(self.SCHEMA))
+        self.group = root.findGroup(f"Mas_{self.SCHEMA}")
         if not self.group:
-            self.group = root.addGroup("Mas_{}".format(self.SCHEMA))
+            self.group = root.addGroup(f"Mas_{self.SCHEMA}")
         # lst_only_visu = []
         # dict_only_visu = {}
         tables = list(self.register.items())
@@ -924,11 +923,11 @@ class ClassMasDatabase(object):
                     #     dict_only_visu[name] = obj
                     # else:
                     self.add_to_view(obj)
-                    self.mgis.add_info(" View {0} : OK".format(obj.name), dbg=True)
+                    self.mgis.add_info(f" View {obj.name} : OK", dbg=True)
                 else:
                     pass
             except Exception:
-                self.mgis.add_info("View failure!<br>{0}".format(obj))
+                self.mgis.add_info(f"View failure!<br>{obj}")
                 self.mgis.add_info("Error : ")
 
         # add visualistation layer
@@ -984,8 +983,8 @@ $BODY$
         """Load model"""
         self.register.clear()
         if self.last_schema:
-            self.remove_group_layer("Mas_{}".format(self.last_schema))
-        self.mgis.add_info("Current DB schema is: {0}".format(self.SCHEMA))
+            self.remove_group_layer(f"Mas_{self.last_schema}")
+        self.mgis.add_info(f"Current DB schema is: {self.SCHEMA}")
         # crée index spatial si non existant
         self.create_spatial_index()
         self.register_existing(Maso)
@@ -1018,7 +1017,7 @@ $BODY$
             root.removeChildNode(group1)
 
     def projection(self, nom, liste_x, liste_g):
-        """fonction de projection de la bathymétrie le long du profil"""
+        """Fonction de projection de la bathymétrie le long du profil"""
         qry = pgsql.SQL(
             "SELECT t.gid, "
             "ST_Length(p.geom)*ST_LineLocatePoint(ST_LineMerge(p.geom), t.geom) as x "
@@ -1111,7 +1110,6 @@ $BODY$
         :param verbose: (bool) print SQL query
         :return: (dict or None)
         """
-
         if where:
             where = " WHERE " + where + " "
         if order:
@@ -1270,7 +1268,7 @@ $BODY$
         :return:
         """
         if where:
-            where = "WHERE {0}".format(where)
+            where = f"WHERE {where}"
         else:
             where = ""
 
@@ -1353,11 +1351,8 @@ $BODY$
         int
             Id of the inserted run.
         """
-        date = "{:%Y-%m-%d %H:%M}".format(datetime.now())
-        qry = (
-            "INSERT INTO {schema}.runs (run, scenario, date) "
-            "VALUES (%s, %s, %s) RETURNING id;"
-        )
+        date = f"{datetime.now():%Y-%m-%d %H:%M}"
+        qry = "INSERT INTO {schema}.runs (run, scenario, date) VALUES (%s, %s, %s) RETURNING id;"
         rows = self.run_query(qry, fetch=True, params=[run, scen, date], schema=True)
         if not rows:
             raise RuntimeError(f"Unable to create run {run} / {scen}")
@@ -1440,9 +1435,9 @@ $BODY$
         for x in liste:
             for i in range(leng):
                 if i == 0:
-                    txt += "{}".format(x[i])
+                    txt += f"{x[i]}"
                 else:
-                    txt += "\t{}".format(x[i])
+                    txt += f"\t{x[i]}"
             txt += "\n"
 
         f = io.StringIO(txt)
@@ -1478,7 +1473,7 @@ $BODY$
 
     def update(self, table, tab, var="nom"):
         """
-        update info
+        Update info
         :param table: (str) table name
         :param tab:
         :param var: (str) variable name
@@ -1489,11 +1484,11 @@ $BODY$
             params = []
             for k, v in tab[nom].items():
                 if not v and not isinstance(v, float) and not isinstance(v, int):
-                    tab_var.append("{0}=NULL".format(k))
+                    tab_var.append(f"{k}=NULL")
                     continue
                 if isinstance(v, list):
                     v = " ".join(map(str, v))
-                tab_var.append("{0}=%s".format(k))
+                tab_var.append(f"{k}=%s")
                 params.append(self._to_db_value(v))
 
             qry = pgsql.SQL("UPDATE {schema}.{table} SET {setters} WHERE {var}=%s;").format(
@@ -1506,7 +1501,7 @@ $BODY$
 
     def update_scalar(self, table, col, var_where, val, where_val):
         """
-        update info
+        Update info
         :param table: (str) table name
         :param col: (str) column name
         :param val: value to update
@@ -1645,7 +1640,7 @@ $BODY$
                 return False
 
         except Exception as e:
-            self.mgis.add_info("ERROR export_schema: {}".format(str(e)))
+            self.mgis.add_info(f"ERROR export_schema: {str(e)}")
             return False
 
     def import_schema(self, file, old=False):
@@ -1706,7 +1701,7 @@ $BODY$
                     text=True,
                     startupinfo=startupinfo,
                 )
-                self.mgis.add_info("Import File :{0}".format(file), dbg=True)
+                self.mgis.add_info(f"Import File :{file}", dbg=True)
                 if p.returncode != 0:
                     self.mgis.add_info(p.stderr.strip())
                     return False
@@ -1718,12 +1713,12 @@ $BODY$
                 )
                 return False
         except Exception as e:
-            self.mgis.add_info("ERROR : {}".format(str(e)))
+            self.mgis.add_info(f"ERROR : {str(e)}")
             return False
 
     def list_schema(self):
         """
-        get list schema
+        Get list schema
         :return: list schema
         """
         sql = pgsql.SQL("SELECT nspname from pg_catalog.pg_namespace;")
@@ -1736,7 +1731,7 @@ $BODY$
 
     def insert_abacus_table(self, dossier):
         """
-        insert abacus in abacus table
+        Insert abacus in abacus table
         :param dossier: name represitory
         :return:
         """
@@ -1744,7 +1739,7 @@ $BODY$
         for fich in list_fich:
             fichabac = os.path.join(dossier, fich)
             liste_value = []
-            with open(fichabac, "r") as file:
+            with open(fichabac) as file:
                 for ligne in file:
                     liste_value.append(ligne.replace("\n", "").split(";"))
             mehtod = liste_value[0][1]
@@ -1774,7 +1769,7 @@ $BODY$
 
     def checkabac(self, method, abc):
         """
-        check if abacus doesn't exist
+        Check if abacus doesn't exist
         :param method:  method
         :param abc: abacus name
         :return:
@@ -1791,7 +1786,7 @@ $BODY$
 
     def check_id_var(self, dico):
         """
-        return varibale id  and  add variable if not exist
+        Return varibale id  and  add variable if not exist
         :param dico: example : {'var': 'ZSTR',
                     'type_res': 'weirs',
                     'name': 'Valve movement',
@@ -1834,14 +1829,14 @@ $BODY$
 
     def insert_var_to_result_var(self, dossier):
         """
-        insrt variable in result_var table
+        Insrt variable in result_var table
         :param dossier: represitory of "var.csv"
         :return:
         """
         try:
             fichparam = os.path.join(dossier, "var.csv")
             liste_value = []
-            with open(fichparam, "r") as file:
+            with open(fichparam) as file:
                 cpt = 0
                 for ligne in file:
                     if cpt > 0:
@@ -1877,11 +1872,11 @@ $BODY$
                 self.check_id_var(dico)
             return True
         except Exception as e:
-            self.mgis.add_info("Error create_var_result: {}".format(str(e)))
+            self.mgis.add_info(f"Error create_var_result: {str(e)}")
             return False
 
     def version_postgres(self):
-        """get version postgres"""
+        """Get version postgres"""
         if not self.con:
             self.mgis.add_info("Warning, there is not the database connection")
             self.box.info("Check the connection of the database", title="Warning Database")
@@ -1897,7 +1892,7 @@ $BODY$
 
     def export_model(self, selection, file, plug_ver):
         """
-        exportation model
+        Exportation model
         :param selection: dict() key : run item: scenario list
         :param file: file name
         :param plug_ver: plugin version
@@ -1915,12 +1910,12 @@ $BODY$
         js_dict["date"] = date.isoformat()
 
         date = date.strftime("%Y%m%d%H%M")
-        dest = src + "_ext{}".format(date)
+        dest = src + f"_ext{date}"
         # check  clone name is ok
         cpt = 0
         while dest in self.list_schema() and cpt < 5:
             cpt += 1
-            dest = src + "_ext{}_{}".format(date, cpt)
+            dest = src + f"_ext{date}_{cpt}"
         js_dict["export_name"] = dest
         self.ignor_schema += [dest]
         list_tab_res = ["runs", "results_sect", "runs_graph", "runs_plani", "results_by_pk"]
@@ -1929,7 +1924,7 @@ $BODY$
             pgsql.Literal(src), pgsql.Literal(dest), pgsql.Literal(",".join(list_tab_res))
         )
         self.run_query(qry)
-        self.mgis.add_info("Creation of the temporary table :{} ".format(dest), dbg=True)
+        self.mgis.add_info(f"Creation of the temporary table :{dest} ", dbg=True)
 
         # add selection
         lst_run = self.get_id_run(selection)
@@ -1967,7 +1962,7 @@ $BODY$
 
         cond = self.drop_model(dest, cascade=True, verbose=False)
         if cond:
-            self.mgis.add_info('<br>Model "{0}" deleted.'.format(dest), dbg=True)
+            self.mgis.add_info(f'<br>Model "{dest}" deleted.', dbg=True)
 
         self.ignor_schema = list()
 
@@ -1980,10 +1975,10 @@ $BODY$
         namesh = metadict["schema_name"]
         actname = metadict["export_name"]
         new_file = metadict["psqlfile"]
-        self.ignor_schema += [namesh, actname, "{0}_tmp".format(actname)]
+        self.ignor_schema += [namesh, actname, f"{actname}_tmp"]
         # add fct if not exist
         if self.check_extension():
-            self.mgis.add_info(" Schema is {0}".format(self.SCHEMA))
+            self.mgis.add_info(f" Schema is {self.SCHEMA}")
             self.add_ext_postgis()
 
         if not self.check_fct_public("clone_schema"):
@@ -2001,11 +1996,11 @@ $BODY$
                 for fct in listefct:
                     try:
                         self.process_masobject(Maso.class_fct_psql, fct)
-                        self.mgis.add_info("  {0} OK".format(fct), dbg=True)
+                        self.mgis.add_info(f"  {fct} OK", dbg=True)
 
                     except Exception:
                         # self.mgis.add_info('{0}\n'.format(fct), dbg=True)
-                        self.mgis.add_info("failure!{0}".format(fct), dbg=True)
+                        self.mgis.add_info(f"failure!{fct}", dbg=True)
 
         if actname in self.list_schema():
             sql = pgsql.SQL("ALTER SCHEMA {schem} RENAME TO {schem_tmp};").format(
@@ -2044,7 +2039,7 @@ $BODY$
 
     def get_id_run(self, selection):
         """
-        get list index run
+        Get list index run
         :param selection: dict() key : run item: scenario list
         :return: list index
         """
@@ -2063,7 +2058,7 @@ $BODY$
 
     def get_scen_name(self, lst_id):
         """
-        get name scenario and name run
+        Get name scenario and name run
         :param lst_id: id run list
         :return: dict()
         """
@@ -2142,12 +2137,12 @@ $BODY$
 
     def checkschema_import(self, file):
         """
-        check the schema name in file .psl (ASCII)
+        Check the schema name in file .psl (ASCII)
         :param file: file name
         :return:
         """
         namesh = None
-        with open(file, "r") as infile:
+        with open(file) as infile:
             for line in infile:
                 if line.find("CREATE SCHEMA") > -1:
                     line = line.replace(";", "").replace("\n", "")
@@ -2367,7 +2362,7 @@ FROM
                                abscissa FROM  {schema}.profiles WHERE active ORDER BY abscissa) t7 
              WHERE  nombre2 = num2) as absmin ,  
             (SELECT  abscissa FROM (SELECT  ROW_NUMBER() OVER(ORDER BY abscissa) AS nombre2, 
-                                 abscissa FROM  {schema}.profiles WHERE active ORDER BY abscissa) t8 
+                                abscissa FROM  {schema}.profiles WHERE active ORDER BY abscissa) t8 
              WHERE  nombre2 = num) as absmax,
             num2, 
             num
@@ -2446,7 +2441,8 @@ WHERE (num2 != numm1 OR numm1 is NULL)
         """
         Check profiles that intersect multiple branches or produce MultiPoint intersections.
 
-        Returns:
+        Returns
+        -------
             list[int]: Profile IDs considered invalid.
         """
         sql = """SELECT pid, count(*) FROM (SELECT p.gid as pid ,b.gid as bid 
@@ -2480,7 +2476,8 @@ WHERE (num2 != numm1 OR numm1 is NULL)
             table (str): Table name.
             schema (str | None): Schema name (defaults to current schema).
 
-        Returns:
+        Returns
+        -------
             list[str]: Trigger names.
         """
         if schema is None:

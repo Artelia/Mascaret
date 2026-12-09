@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -23,7 +22,6 @@ import numpy as np
 import pandas as pd
 from shapely.geometry import LineString, Polygon
 
-
 # import time
 
 
@@ -32,7 +30,7 @@ class ClassProfInterp:
 
     def __init__(self, data, pk_int, nplan=100, plani=None, debug=False):
         """
-        initialize class
+        Initialize class
         :param data: dict containing the interpolation data
           data = { 'up': upsteam
                 {
@@ -122,7 +120,7 @@ class ClassProfInterp:
                 return "break"
             else:
                 if self.debug:
-                    self.msg += "{}  doesn't existe\n".format(cas_prt[id_pr])
+                    self.msg += f"{cas_prt[id_pr]}  doesn't existe\n"
                 if id_pr not in self.prf_loc.keys():
                     self.prf_loc[id_pr] = {"prof": []}
                 self.prf_loc[id_pr]["prof"].append(None)
@@ -139,7 +137,7 @@ class ClassProfInterp:
     def interpol_fct_lg(self, pr_am, pr_av):
         """
 
-        interpolation of a profile
+        Interpolation of a profile
         :param pr_am: upstream profile
         :param pr_av: downstream profile
         :return:
@@ -292,7 +290,7 @@ class ClassProfInterp:
 
     def discret_pr_lg(self, pr, x_fond, zmin, pas=0.1, id_g=0, id_d=-1, cond_pas_z=True):
         """
-         vertical descritization
+         Vertical descritization
         :param pr : (numpy.array) profil
          :param x_fond : bottom x value
          :param pas : dz in m or nb of plan
@@ -302,7 +300,6 @@ class ClassProfInterp:
          :param zmin : bottom point of the profile
 
         """
-
         zmax = max(pr[id_g, 1], pr[id_d, 1])
 
         if id_g == id_d:
@@ -346,7 +343,7 @@ class ClassProfInterp:
             line = LineString(line)
             geom = line.intersection(poly)
             if geom.is_empty:
-                self.msg += "Pas d intersection : {}  {} \n".format(line, poly)
+                self.msg += f"Pas d intersection : {line}  {poly} \n"
                 # print('Pas d intersection :', line, poly)
             elif geom.geom_type == "MultiLineString" or geom.geom_type == "GeometryCollection":
                 if id_d == -1:
@@ -370,7 +367,7 @@ class ClassProfInterp:
                 lst_line_disc.append(geom)
             else:
                 # print('Geometry type no treatment :', geom.geom_type)
-                self.msg += "Geometry type no treatment : {} \n".format(geom.geom_type)
+                self.msg += f"Geometry type no treatment : {geom.geom_type} \n"
         return lst_line_disc
 
     def decoup_pr(self, pr, lminor_x, lmaj_x):
@@ -430,10 +427,9 @@ class ClassProfInterp:
 
     def __call__(self):
         """
-        run interpolation
+        Run interpolation
         :return:
         """
-
         pr_am_m, pr_am_g, pr_am_d, pr_am_st_g, pr_am_st_d = self.decoup_pr(
             self.data["up"]["prof"], self.data["up"]["minor"], self.data["up"]["major"]
         )
@@ -451,16 +447,18 @@ class ClassProfInterp:
         if zmax_am == zmin_am:
             # print('Upstream profile is plate')
             self.msg += "Upstream profile is flat\n"
-            self.msg += "   x1,z1 : ({},{}) , " "xn, zn : ({},{})\n".format(
-                np_pr_am[0, 0], np_pr_am[0, 1], np_pr_am[-1, 0], np_pr_am[-1, 1]
+            self.msg += (
+                f"   x1,z1 : ({np_pr_am[0, 0]},{np_pr_am[0, 1]}) , "
+                f"xn, zn : ({np_pr_am[-1, 0]},{np_pr_am[-1, 1]})\n"
             )
             self.err = False
             return
         if zmax_av == zmin_av:
             # print('Downstream profile is plate')
             self.msg += "Downstream profile is flat\n"
-            self.msg += "   x1,z1 : ({},{}) , " "xn, zn : ({},{})\n".format(
-                np_pr_av[0, 0], np_pr_av[0, 1], np_pr_av[-1, 0], np_pr_av[-1, 1]
+            self.msg += (
+                f"   x1,z1 : ({np_pr_av[0, 0]},{np_pr_av[0, 1]}) , "
+                f"xn, zn : ({np_pr_av[-1, 0]},{np_pr_av[-1, 1]})\n"
             )
             self.err = False
             return

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 :  Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import datetime
 import os
 
@@ -84,7 +84,7 @@ class ClassImportRes(QDialog):
             self.mDateTimeEdit.setEnabled(False)
 
     def accept_dialog(self):
-        """validation dialog function"""
+        """Validation dialog function"""
         if bool(self.checkBox.isChecked()):
             date_time_str = self.mDateTimeEdit.dateTime().toString("yyyy-MM-dd HH:mm:ss.zz")
             self.date = datetime.datetime.strptime(date_time_str, "%Y-%m-%d %H:%M:%S.%f")
@@ -102,15 +102,14 @@ class ClassImportRes(QDialog):
                 QDialog.accept(self)
 
     def path_search(self):
-        """search path windows"""
-
+        """Search path windows"""
         path = QFileDialog.getExistingDirectory(self, "Choose a folder", self.path_model)
         if path:
             self.path_model = path
             self.txt_path.setText(path)
 
     def path_change(self, text):
-        """change path"""
+        """Change path"""
         if os.path.isdir(text):
             self.path_model = text
             self.txt_path.setText(text)
@@ -144,7 +143,7 @@ class ClassImportRes(QDialog):
 
     def insert_id_run(self, mdb, run_, scen):
         """
-        creation run line in runs table
+        Creation run line in runs table
         :param run_: run name
         :param scen: scenario name
         :return (id_run): run id

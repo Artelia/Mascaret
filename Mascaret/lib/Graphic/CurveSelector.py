@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -37,9 +36,9 @@ def list_sql(liste, typ="str"):
     txt = "("
     for t_res in liste:
         if typ == "str":
-            txt += "'{}',".format(t_res)
+            txt += f"'{t_res}',"
         elif typ == "int" or typ == "float":
-            txt += "{},".format(t_res)
+            txt += f"{t_res},"
     txt = txt[:-1] + ")"
     return txt
 
@@ -70,7 +69,7 @@ class CurveSelectorWidget(QWidget):
         self.cur_run, self.cur_scen, self.cur_graph = None, None, None
 
         self.ui = loadUi(
-            os.path.join(self.mgis.masplugPath, "ui/ui_curve_selector_{}.ui".format(mode)), self
+            os.path.join(self.mgis.masplugPath, f"ui/ui_curve_selector_{mode}.ui"), self
         )
 
         self.cb_run.currentIndexChanged.connect(self.run_changed)
@@ -82,7 +81,7 @@ class CurveSelectorWidget(QWidget):
             self.cb_det.currentIndexChanged.connect(lambda: self.detail_changed(up_lim=True))
 
     def init_run(self, param_init=None, param_date=None):
-        """initialize GUI"""
+        """Initialize GUI"""
         ini_run, ini_scen, ini_graph, ini_det = None, None, None, None
         if param_init:
             self.cb_axe.blockSignals(True)
@@ -109,7 +108,7 @@ class CurveSelectorWidget(QWidget):
 
     def init_cb_run(self, ini_run=None):
         """
-         initialize cb_run object
+         Initialize cb_run object
         :param ini_run: run name to default
         :return:
         """
@@ -121,7 +120,7 @@ class CurveSelectorWidget(QWidget):
 
     def run_changed(self, v, ini_scen=None, ini_graph=None, ini_det=None):
         """
-         action when change run
+         Action when change run
         :param v:
         :param ini_scen: scenario name to default
         :param ini_graph: graphic name to default
@@ -136,7 +135,7 @@ class CurveSelectorWidget(QWidget):
 
     def init_cb_scen(self, ini_scen=None):
         """
-        initialize cb_scen object
+        Initialize cb_scen object
         :param ini_scen:  scenario name to default
         :return:
         """
@@ -149,7 +148,7 @@ class CurveSelectorWidget(QWidget):
 
     def scen_changed(self, v, ini_graph=None, ini_det=None):
         """
-         action when change scenario
+         Action when change scenario
         :param v:
         :param ini_graph: graphic name to default
         :param ini_det: cb_det name to default
@@ -172,7 +171,7 @@ class CurveSelectorWidget(QWidget):
 
     def init_cb_graph(self, ini_graph=None):
         """
-        initialize cb_graph
+        Initialize cb_graph
         :param ini_graph:
         :return:
         """
@@ -272,7 +271,7 @@ class CurveSelectorWidget(QWidget):
 
     def graph_changed(self, v=None, update=True):
         """
-         action when change graphic
+         Action when change graphic
         :param v:
         :param update:
         :return:
@@ -285,7 +284,7 @@ class CurveSelectorWidget(QWidget):
 
     def init_cb_det(self, ini_det=None):
         """
-        initialize  cb_det object
+        Initialize  cb_det object
         :param ini_det:
         :return:
         """
@@ -339,13 +338,13 @@ class CurveSelectorWidget(QWidget):
             for time_ in self.info_graph[self.typ_res]["time"]:
                 if self.init_date:
                     aff = self.init_date + timedelta(seconds=time_)
-                    aff = "{:%d/%m/%Y %H:%M:%S}.{:02.0f}".format(aff, aff.microsecond / 10000.0)
+                    aff = f"{aff:%d/%m/%Y %H:%M:%S}.{aff.microsecond / 10000.0:02.0f}"
                 else:
                     aff = str(time_)
                 self.cb_det.addItem(aff, time_)
 
         elif self.typ_graph in ["hydro_basin", "hydro_link"]:
-            table = "{}s".format(self.typ_res)
+            table = f"{self.typ_res}s"
             if self.typ_res in self.info_graph.keys():
                 ids = self.info_graph[self.typ_res]["pknum"]
                 if self.typ_res == "basin":
@@ -372,7 +371,7 @@ class CurveSelectorWidget(QWidget):
 
     def detail_changed(self, up_lim=True):
         """
-        action when change cb_det
+        Action when change cb_det
         :param up_lim:
         :return:
         """
@@ -391,7 +390,7 @@ class CurveSelectorWidget(QWidget):
 
     def update_param_graph(self):
         """
-        update graphic parameter
+        Update graphic parameter
         :return:
         """
         self.param_graph.clear()
@@ -437,10 +436,10 @@ class CurveSelectorWidget(QWidget):
 
     def update_graph_infos(self):
         """
-        update info graphic
+        Update info graphic
         :return:
         """
-        sql = "SELECT type_res, var, val FROM {schema}.runs_graph " "WHERE id_runs = %s ORDER BY id"
+        sql = "SELECT type_res, var, val FROM {schema}.runs_graph WHERE id_runs = %s ORDER BY id"
         rows = self.mdb.run_query(sql, fetch=True, params=[self.cur_scen], schema=True)
         self.info_graph.clear()
         for i, row in enumerate(rows):
@@ -451,7 +450,7 @@ class CurveSelectorWidget(QWidget):
 
     def get_lst_graph_opt(self):
         """
-        get variable of graphic
+        Get variable of graphic
         :return:
         """
         list_typ_res = [
@@ -494,7 +493,6 @@ class CurveSelectorWidget(QWidget):
         }
         list_vars = []
         if self.cur_scen:
-
             for typ_res in list_typ_res:
                 if typ_res in self.info_graph.keys():
                     list_vars.extend(self.info_graph[typ_res]["var"])
@@ -557,7 +555,7 @@ class CurveSelectorWidget(QWidget):
 
     def correct_units(self):
         """
-        unit correction
+        Unit correction
         :return:
         """
         for graph in self.lst_graph:
@@ -593,7 +591,7 @@ class SlideCurveSelectorWidget(CurveSelectorWidget):
         self.display_comment()
 
     def display_comment(self):
-        txt = self.mdb.select_distinct("comments", "runs", where="id={}".format(self.cur_scen))
+        txt = self.mdb.select_distinct("comments", "runs", where=f"id={self.cur_scen}")
         if txt:
             txt = txt["comments"][0]
             if not isinstance(txt, str):
@@ -638,7 +636,7 @@ class CompareCurveSelectorWidget(CurveSelectorWidget):
 
         self.cb_axe.clear()
         for a in [1, 2]:
-            self.cb_axe.addItem("Axe {}".format(a), a)
+            self.cb_axe.addItem(f"Axe {a}", a)
 
         self.lbl_date_init.hide()
         self.ctrl_date_init.hide()

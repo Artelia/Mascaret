@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,12 +16,12 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
-from Mascaret.lib.ClassUpdateBedDialog import update_all_bed_geometry
+
 from lib.db import MasObject as Maso
+from Mascaret.lib.ClassUpdateBedDialog import update_all_bed_geometry
 
 
 class ClassUpdate517:
-
     def __init__(self, check_tab):
         self.mdb = check_tab.mdb
         self.mgis = check_tab.mgis

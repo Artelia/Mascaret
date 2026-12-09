@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -22,25 +21,26 @@ This module implements a QgsTask that submits multiple model runs to a thread po
 collects results and emits signals in the original submission order.
 
 """
+
 import concurrent.futures
 import json
 import os
-import sys
-import subprocess
-import time
-from pathlib import Path
 import shutil
+import subprocess
+import sys
 import threading
+import time
 import traceback
+from pathlib import Path
 
 from qgis.core import Qgis, QgsMessageLog, QgsTask
-from qgis.PyQt.QtCore import pyqtSignal, QObject
+from qgis.PyQt.QtCore import QObject, pyqtSignal
 
-from .ClassGetResults import ClassGetResults
-from .ClassBCWriter import ClassBCWriter
 from ..assim.ClassStorageDB import ClassStorageDB
-from ..python_exec import resolve_python_executable
 from ..process_utils import run_cancellable
+from ..python_exec import resolve_python_executable
+from .ClassBCWriter import ClassBCWriter
+from .ClassGetResults import ClassGetResults
 
 MESSAGE_CATEGORY = "TaskMascaret"
 
@@ -52,7 +52,6 @@ class TaskSignals(QObject):
 
 
 class TaskMascaret(QgsTask):
-
     def __init__(self, description, task_params, max_workers=None, database=None, cond_api=True):
         """Initialize TaskMascaret.
 
@@ -60,7 +59,6 @@ class TaskMascaret(QgsTask):
         :param task_params: List of dictionaries with model parameters.
         :param max_workers: Maximum number of concurrent worker threads (optional).
         """
-
         super().__init__(description, QgsTask.CanCancel)
         self.signal = TaskSignals()
 
@@ -230,7 +228,6 @@ class TaskMascaret(QgsTask):
                     # Submit the next model if available
                     self._submit_next_model()
 
-
             # Ensure all results are processed
             self._process_completed_results()
 
@@ -328,7 +325,6 @@ class TaskMascaret(QgsTask):
             - type_ctrl
         :return: tuple (stock_assim, scen_name, file_name, run_name)
         """
-
         name_run = params.get("run_name")
         name_scen = params.get("scen_name")
         file_name = params.get("BASE_NAME")
@@ -377,7 +373,6 @@ class TaskMascaret(QgsTask):
             results["execution_time"] = time.time() - results["start_time"]
             return results
         try:
-
             # Change to the script directory
             script_dir = os.path.dirname(__file__)
             param_file = self.create_json_param(
@@ -385,9 +380,9 @@ class TaskMascaret(QgsTask):
             )
             _, name_scen, _, name_run, _ = self.build_run_metadata(params)
             results["output"] += f"\n==== Launching Run: {name_run} | Scenario: {name_scen} ====\n"
-            results[
-                "output"
-            ] += f"Folder: {self.get_folder_display_basic(params.get('RUN_REP'), name_scen)}\n"
+            results["output"] += (
+                f"Folder: {self.get_folder_display_basic(params.get('RUN_REP'), name_scen)}\n"
+            )
 
             if self.cond_api:
                 api_dir = os.path.join(script_dir, "..", "api")
@@ -408,7 +403,7 @@ class TaskMascaret(QgsTask):
                     soft = "mascaret.exe"
                     source_file = os.path.join(path_exe, soft)
                 else:
-                    txt = "{0} platform  doesn't allow to run simulation.".format(test)
+                    txt = f"{test} platform  doesn't allow to run simulation."
                     results["error"] = txt
                     results["execution_time"] = time.time() - results["start_time"]
                     return results
@@ -647,7 +642,6 @@ class TaskMascaret(QgsTask):
         dict
             Dictionary of keyword arguments ready to be passed to subprocess.run.
         """
-
         run_kwargs = {
             "cwd": script_dir,  # Working directory for the subprocess
             "text": True,  # Return stdout/stderr as strings instead of bytes

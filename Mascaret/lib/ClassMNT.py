@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -20,10 +19,10 @@ email                :
 
 # from shapely.wkb import loads
 import numpy as np
-from qgis.PyQt.QtCore import QObject
 from qgis.core import QgsRaster
+from qgis.PyQt.QtCore import QObject
 
-from .ClassUpdateBedDialog import update_all_bed_geometry, refresh_minor_bed_layer
+from .ClassUpdateBedDialog import refresh_minor_bed_layer, update_all_bed_geometry
 
 
 class ClassMNT(QObject):
@@ -41,7 +40,7 @@ class ClassMNT(QObject):
 
     @staticmethod
     def fct1(x, arrondi=2):
-        """around"""
+        """Around"""
         return round(float(x), arrondi)
 
     def run(self):

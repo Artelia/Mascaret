@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,38 +16,45 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import csv
 import datetime
 import io
 import os
 import traceback
 
-import pandas as pd
 import numpy as np
+import pandas as pd
 from matplotlib.dates import date2num
-from qgis.PyQt.QtCore import Qt, QDateTime, QVariant, qVersion
-from qgis.PyQt.QtGui import QStandardItemModel, QStandardItem, QKeySequence, QColor, QPalette
-from qgis.PyQt.QtWidgets import (
-    QApplication,
-    QDialog,
-    QFileDialog,
-    QMessageBox,
-    QComboBox,
-    QLineEdit,
-    QLabel,
-    QDialogButtonBox,
-    QShortcut,
-    QAbstractItemView,
-    QItemEditorFactory,
-    QFormLayout,
-    QDoubleSpinBox,
-    QStyledItemDelegate,
-    QStyle,
+from qgis.PyQt.QtCore import QDateTime, Qt, QVariant, qVersion
+from qgis.PyQt.QtGui import (
+    QColor,
+    QKeySequence,
+    QPalette,
+    QStandardItem,
+    QStandardItemModel,
 )
-
+from qgis.PyQt.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QDoubleSpinBox,
+    QFileDialog,
+    QFormLayout,
+    QItemEditorFactory,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QShortcut,
+    QStyle,
+    QStyledItemDelegate,
+)
 from qgis.PyQt.uic import loadUi
-from .Graphic.GraphCommon import GraphCommon
+
 from ..ui.custom_control import ClassWarningBox
+from .Graphic.GraphCommon import GraphCommon
 
 QT_VERSION = [int(v) for v in qVersion().split(".")][0]
 
@@ -99,7 +105,7 @@ class ClassEventObsDialog(QDialog):
         self.init_ui()
 
     def init_ui(self):
-        """initializes GUI"""
+        """Initializes GUI"""
         self.ui.Obs_pages.setCurrentIndex(0)
         self.graph_home = GraphObservation(self.mgis, self.ui.lay_graph_home)
         self.graph_edit = GraphObservation(self.mgis, self.ui.lay_graph_edit)
@@ -168,7 +174,7 @@ class ClassEventObsDialog(QDialog):
 
     def station_changed(self):
         """
-        graphic change  when the station change
+        Graphic change  when the station change
         :return:
         """
         cur_var = self.ui.cb_var.currentText()
@@ -191,11 +197,11 @@ class ClassEventObsDialog(QDialog):
         self.var_changed()
 
     def var_changed(self):
-        """graphic change  when the variable changes"""
+        """Graphic change  when the variable changes"""
         self.cur_var = self.ui.cb_var.currentText()
         if self.cur_var:
-            self.ui.b_edit.setText("Edit {} Values".format(self.cur_var))
-            self.ui.b_deleteV.setText("Delete {} Values".format(self.cur_var))
+            self.ui.b_edit.setText(f"Edit {self.cur_var} Values")
+            self.ui.b_deleteV.setText(f"Delete {self.cur_var} Values")
             if self.cur_station:
                 self.graph_home.init_graph([self.cur_station, self.cur_var])
             else:
@@ -206,7 +212,7 @@ class ClassEventObsDialog(QDialog):
             self.graph_home.init_graph(None)
 
     def create_tab_model(self, cur_var):
-        """create model table"""
+        """Create model table"""
         model = QStandardItemModel()
         model.insertColumns(0, 3)
         if QT_VERSION > 5:
@@ -279,7 +285,7 @@ class ClassEventObsDialog(QDialog):
         self.filling_tab = False
 
     def import_csv(self):
-        """import CSV file"""
+        """Import CSV file"""
         dlg = ClassObsImportDialog(self.mgis)
         if QT_VERSION > 5:
             dlg.exec()  # PyQt6
@@ -307,7 +313,7 @@ class ClassEventObsDialog(QDialog):
             duplic = recs[recs.duplicated(subset=["code", "type", "date"])]
             if len(duplic):
                 txt_lst = [
-                    "{} - date  : {}".format(fil, dat)
+                    f"{fil} - date  : {dat}"
                     for j, (fil, dat) in enumerate(
                         zip(duplic["fichier"].tolist(), duplic["date"].tolist())
                     )
@@ -483,7 +489,7 @@ class ClassEventObsDialog(QDialog):
             for file in data_file:
                 if not os.path.isfile(file):
                     continue
-                with open(file, "r") as fichier:
+                with open(file) as fichier:
                     codes = fichier.readline().strip().split(";")[1:]
                     types = fichier.readline().strip().split(";")[1:]
                     nom_stat = fichier.readline().strip().split(";")[1:]
@@ -571,7 +577,7 @@ class ClassEventObsDialog(QDialog):
 
     @staticmethod
     def fmt_col(col):
-        return "'{}'".format(col)
+        return f"'{col}'"
 
     def on_tab_data_change(self, itm):
         if not self.filling_tab:
@@ -612,9 +618,7 @@ class ClassEventObsDialog(QDialog):
                     QMessageBox.critical(
                         self,
                         "Error",
-                        "{} data set already exists for the {} station".format(
-                            new_var, new_station
-                        ),
+                        f"{new_var} data set already exists for the {new_station} station",
                         ok_button,
                     )
                 else:
@@ -644,12 +648,10 @@ class ClassEventObsDialog(QDialog):
 
                 if self.box.ok_cancel_q(
                     self,
-                    "Delete {} observations ?".format(str(station).strip()),
+                    f"Delete {str(station).strip()} observations ?",
                     "Observations of Events",
                 ):
-                    self.mgis.add_info(
-                        "Deletion of {} Observations of Events".format(station), dbg=True
-                    )
+                    self.mgis.add_info(f"Deletion of {station} Observations of Events", dbg=True)
                     self.mdb.run_query(
                         "DELETE FROM {schema}.observations WHERE code = %s",
                         schema=True,
@@ -664,13 +666,11 @@ class ClassEventObsDialog(QDialog):
         if self.cur_station:
             if self.box.ok_cancel_q(
                 self,
-                "Delete {0} values for {1} station ?".format(
-                    self.cur_var, self.cur_station.strip()
-                ),
+                f"Delete {self.cur_var} values for {self.cur_station.strip()} station ?",
                 "Observations of Events",
             ):
                 self.mgis.add_info(
-                    "Deletion of {} Observations of Events".format(self.cur_station), dbg=True
+                    f"Deletion of {self.cur_station} Observations of Events", dbg=True
                 )
                 self.mdb.run_query(
                     "DELETE FROM {schema}.observations WHERE code = %s AND type = %s",
@@ -680,7 +680,7 @@ class ClassEventObsDialog(QDialog):
                 self.fill_lst_stations(self.cur_station)
 
     def new_time(self):
-        """add line"""
+        """Add line"""
         self.filling_tab = True
         model = self.ui.tab_values.model()
         r = model.rowCount()
@@ -712,7 +712,7 @@ class ClassEventObsDialog(QDialog):
         self.update_courbe()
 
     def delete_time(self):
-        """delete line"""
+        """Delete line"""
         if self.ui.tab_values.selectedIndexes():
             rows = [idx.row() for idx in self.ui.tab_values.selectedIndexes()]
             rows = list(set(rows))
@@ -730,13 +730,9 @@ class ClassEventObsDialog(QDialog):
             name_stat = str(self.ui.txt_cur_station.text())
             name_var = str(self.ui.txt_cur_var.text())
             if self.cur_station == "":
-                self.mgis.add_info(
-                    "Addition of {0} Observations for {1}".format(name_var, name_stat), dbg=True
-                )
+                self.mgis.add_info(f"Addition of {name_var} Observations for {name_stat}", dbg=True)
             else:
-                self.mgis.add_info(
-                    "Editing of {0} Observations for {1}".format(name_var, name_stat), dbg=True
-                )
+                self.mgis.add_info(f"Editing of {name_var} Observations for {name_stat}", dbg=True)
                 self.mdb.run_query(
                     "DELETE FROM {schema}.observations WHERE code = %s AND type = %s",
                     schema=True,
@@ -784,16 +780,15 @@ class ClassEventObsDialog(QDialog):
 
     def reject_page2(self):
         """
-        cancel button
+        Cancel button
         :return:
         """
-
         self.mgis.add_info("Cancel of Observations of Events", dbg=True)
         self.ui.Obs_pages.setCurrentIndex(0)
         self.graph_edit.init_graph(None)
 
     def copier(self):
-        """copier la zone sélectionnée dans le clipboard"""
+        """Copier la zone sélectionnée dans le clipboard"""
         selection = self.ui.tab_values.selectedIndexes()
         if selection:
             rows = sorted(index.row() for index in selection)
@@ -888,7 +883,7 @@ class NewStationDialog(QDialog):
     """window for New station button"""
 
     def __init__(self, flds=None, parent=None):
-        super(NewStationDialog, self).__init__(parent)
+        super().__init__(parent)
 
         layout = QFormLayout()
 
@@ -928,7 +923,7 @@ class GraphObservation(GraphCommon):
         self.init_ui()
 
     def init_ui(self):
-        """initializes  GUI"""
+        """Initializes  GUI"""
         self.axes = self.fig.add_subplot(111)
         self.axes.tick_params(axis="both", labelsize=7.0)
         self.axes.grid(True)
@@ -980,7 +975,7 @@ class GraphObservation(GraphCommon):
         return resampled_x, resampled_y
 
     def init_graph(self, config):
-        """initializes  Graphic"""
+        """Initializes  Graphic"""
         self.maj_unit_x("date")
         leglines = self.leg.get_lines()
 

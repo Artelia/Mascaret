@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -19,9 +18,9 @@ email                :
 """
 
 import os
-import numpy as np
 from datetime import datetime, timedelta
 
+import numpy as np
 from qgis.PyQt.QtCore import QDateTime
 from qgis.PyQt.QtWidgets import (
     QDateTimeEdit,
@@ -33,29 +32,26 @@ from qgis.PyQt.QtWidgets import (
 from qgis.PyQt.uic import loadUi
 from scipy import interpolate
 
-
+from ...ui.custom_control import ScientificDoubleSpinBox, datetime2QDateTime
+from ..Function import datum_to_float
 from .FunctionScores import (
-    mean_err,
-    mean_abs_err,
-    mean_r_err,
     biais,
+    dist_abs_err,
+    dist_err,
+    eqm,
+    err_point,
+    err_temps_point,
+    generate_deltat,
+    mean_abs_err,
+    mean_err,
+    mean_r_err,
     mean_rabs_err,
+    nash_crit,
+    persistence,
     precision,
     std,
-    eqm,
-    nash_crit,
     vol_err,
-    dist_err,
-    dist_abs_err,
-    err_temps_point,
-    err_point,
-    persistence,
-    generate_deltat,
-     
-    )
-from ..Function import datum_to_float
-from ...ui.custom_control import ScientificDoubleSpinBox
-from ...ui.custom_control import datetime2QDateTime
+)
 
 
 class ScoreParamWidget(QWidget):
@@ -126,21 +122,19 @@ class ScoreParamWidget(QWidget):
         self.bt_default.clicked.connect(self.bt_default_fct)
 
     def ch_lst_run(self, list_run):
-        """change list_run"""
-
+        """Change list_run"""
         self.lst_runs_old = self.lst_runs
         self.lst_runs = list_run
-        print("change list run : {}".format(self.lst_runs))
+        print(f"change list run : {self.lst_runs}")
 
     def ch_dict_pk(self, pks):
         self.dict_pk = pks
 
     def clean_control(self):
         """
-        clean control
+        Clean control
         :return:
         """
-
         self.ch_limit.disconnect()
         self.ch_simple_err.disconnect()
         self.ch_quantil_err.disconnect()
@@ -160,7 +154,7 @@ class ScoreParamWidget(QWidget):
 
     def clean_widget_d(self):
         """
-        clean dict widget
+        Clean dict widget
         :return:
         """
         del self.widget_d
@@ -180,10 +174,9 @@ class ScoreParamWidget(QWidget):
 
     def init_gui(self):
         """
-        initialize GUI
+        Initialize GUI
         :return:
         """
-
         if self.exe:
             self.clean_control()
             self.clean_widget_d()
@@ -392,7 +385,7 @@ class ScoreParamWidget(QWidget):
 
     def clean_type_res(self):
         """
-        clean type_res
+        Clean type_res
         :return:
         """
         self.type_res = {
@@ -406,7 +399,7 @@ class ScoreParamWidget(QWidget):
 
     def bt_calcul_fct(self):
         """
-        action when click on button
+        Action when click on button
         :return:
         """
         ch_err = [
@@ -438,7 +431,7 @@ class ScoreParamWidget(QWidget):
 
     def cpt_score(self):
         """
-        run the scores compute
+        Run the scores compute
         intepolation model linear with observation time
         :return:
         """
@@ -452,17 +445,17 @@ class ScoreParamWidget(QWidget):
 
             for id_run in self.no_obs:
                 name_run = "{} - {}".format(dict_name[id_run]["run"], dict_name[id_run]["scenario"])
-                add_txt += "- No observation for the Run : {}\n".format(name_run)
+                add_txt += f"- No observation for the Run : {name_run}\n"
 
             for id_run in self.model.keys():
                 name_run = "{} - {}".format(dict_name[id_run]["run"], dict_name[id_run]["scenario"])
                 if self.ch_simple_err.isChecked():
                     if not self.cpt_simple_err(id_run):
-                        add_txt += "- Simple scores (Run : {})\n".format(name_run)
+                        add_txt += f"- Simple scores (Run : {name_run})\n"
 
                 if self.ch_ns_err.isChecked():
                     if not self.cpt_ns_err(id_run):
-                        add_txt += "- Nash - Sutcliffe criterion " "(Run : {})\n".format(name_run)
+                        add_txt += f"- Nash - Sutcliffe criterion (Run : {name_run})\n"
                     else:
                         for pk, tmp1 in self.res["nash_crit"][id_run].items():
                             for code, tmp in tmp1.items():
@@ -470,26 +463,26 @@ class ScoreParamWidget(QWidget):
                                     if tmp["Q"]["ns_err"] is None:
                                         other_txt += (
                                             "- Nash - Sutcliffe criterion"
-                                            " (Run : {}, variable: Q, obs : {}):\n "
+                                            f" (Run : {name_run}, variable: Q, obs : {code}):\n "
                                             "    The Sum in denominator is null."
-                                            "\n".format(name_run, code)
+                                            "\n"
                                         )
                                 if "H" in tmp.keys():
                                     if tmp["H"]["ns_err"] is None:
                                         other_txt += (
                                             "- Nash - Sutcliffe criterion"
-                                            " (Run : {}, variable: H, obs : {}):\n "
+                                            f" (Run : {name_run}, variable: H, obs : {code}):\n "
                                             "    The Sum in denominator is null."
-                                            "\n".format(name_run, code)
+                                            "\n"
                                         )
 
                 if self.ch_vol_err.isChecked():
                     if not self.cpt_vol_err(id_run):
-                        add_txt += "- Volume error (Run : {})\n".format(name_run)
+                        add_txt += f"- Volume error (Run : {name_run})\n"
 
                 if self.ch_quantil_err.isChecked():
                     if not self.cpt_quantil_err(id_run):
-                        add_txt += "- Quantil error (Run : {})\n".format(name_run)
+                        add_txt += f"- Quantil error (Run : {name_run})\n"
 
                 if self.ch_persistence.isChecked():
                     # check pas de temps régulier
@@ -502,15 +495,15 @@ class ScoreParamWidget(QWidget):
                     if (init_mod < last <= lst_mod) and (lst_mod > fst >= init_mod):
                         test, lst_test = self.cpt_persistence(id_run)
                         if not test:
-                            add_txt += "- Persistance error (Run : {})\n".format(name_run)
+                            add_txt += f"- Persistance error (Run : {name_run})\n"
                         else:
                             if len(lst_test) > 0:
                                 add_txt += (
-                                    "- Persistance error (Run : {}), Time step"
-                                    " no constant : \n".format(name_run)
+                                    f"- Persistance error (Run : {name_run}), Time step"
+                                    " no constant : \n"
                                 )
                                 for code in lst_test:
-                                    "    - {} observation)\n".format(code)
+                                    f"    - {code} observation)\n"
 
                     if "persistence" in self.res.keys():
                         for pk, tmp1 in self.res["persistence"][id_run].items():
@@ -519,25 +512,18 @@ class ScoreParamWidget(QWidget):
                                     if tmp["Q"]["per_err"] is None:
                                         other_txt += (
                                             "- Persistance error "
-                                            "(Run : {}, variable: Q , obs : {}):\n "
-                                            "    The Sum in denominator is null. \n".format(
-                                                name_run, code
-                                            )
+                                            f"(Run : {name_run}, variable: Q , obs : {code}):\n "
+                                            "    The Sum in denominator is null. \n"
                                         )
                                 if "H" in tmp.keys():
                                     if tmp["H"]["per_err"] is None:
                                         other_txt += (
                                             "- Persistance error "
-                                            "(Run : {}, variable: H, obs : {}): \n"
-                                            "    The Sum in denominator is null. \n".format(
-                                                name_run, code
-                                            )
+                                            f"(Run : {name_run}, variable: H, obs : {code}): \n"
+                                            "    The Sum in denominator is null. \n"
                                         )
                     else:
-                        add_txt += (
-                            "- Persistance error, No data in time rang"
-                            " (Run : {})\n".format(name_run)
-                        )
+                        add_txt += f"- Persistance error, No data in time rang (Run : {name_run})\n"
 
                 if self.ch_pointe_err.isChecked():
                     init_mod = self.model[id_run]["init_time"]
@@ -546,21 +532,19 @@ class ScoreParamWidget(QWidget):
                     fst = self.param[id_run]["per_start_t"]
                     if (init_mod < last <= lst_mod) and (lst_mod > fst >= init_mod):
                         if not self.cpt_pointe_err(id_run):
-                            add_txt += "- Tips error (Run : {})\n".format(name_run)
+                            add_txt += f"- Tips error (Run : {name_run})\n"
                     else:
-                        add_txt += "- Tips error, No data in time rang" " (Run : {})\n".format(
-                            name_run
-                        )
+                        add_txt += f"- Tips error, No data in time rang (Run : {name_run})\n"
 
         txt = ""
         if self.txt_err_get != "":
             txt += self.txt_err_get
             txt += "-----------\n"
         if add_txt != "":
-            txt += "No data, to compute : \n {}".format(add_txt)
+            txt += f"No data, to compute : \n {add_txt}"
             txt += "-----------\n"
         if other_txt != "":
-            txt += "Other errors: \n {}".format(other_txt)
+            txt += f"Other errors: \n {other_txt}"
             txt += "-----------\n"
         if txt != "":
             QMessageBox.warning(None, "Warning", txt)
@@ -587,7 +571,7 @@ class ScoreParamWidget(QWidget):
 
     def add_res_dict(self, err, id_run, pk, code):
         """
-        add element dict
+        Add element dict
         :param err : error type
         :param id_run : run index
         :param pk : abscissa
@@ -611,7 +595,7 @@ class ScoreParamWidget(QWidget):
 
     def cpt_simple_err(self, id_run):
         """
-        compute simple scores :
+        Compute simple scores :
 
         mean_err :mean_err
         mean absolute error :mean_abs_err
@@ -653,7 +637,7 @@ class ScoreParamWidget(QWidget):
 
     def cpt_ns_err(self, id_run):
         """
-        compute Nash-Sutcliffe criterion
+        Compute Nash-Sutcliffe criterion
         :param id_run:  run index
         :return: out : True if the compute is Ok
         """
@@ -684,7 +668,7 @@ class ScoreParamWidget(QWidget):
 
     def cpt_vol_err(self, id_run):
         """
-        compute Error on volumes
+        Compute Error on volumes
         :param id_run:  run index
         :return:out : True if the compute is Ok
         """
@@ -710,7 +694,7 @@ class ScoreParamWidget(QWidget):
 
     def cpt_quantil_err(self, id_run):
         """
-        compute  quantiles:
+        Compute  quantiles:
             error quantiles : dist_err
             absolute error quantiles :  dist_abs_err
         :param id_run:  run index
@@ -746,7 +730,7 @@ class ScoreParamWidget(QWidget):
 
     def check_cst_deltat(self, obs_times, pred_times):
         """
-        check if detla time is constant
+        Check if detla time is constant
         :param obs_times: observation time
         :param pred_times: model time
         :return:
@@ -762,12 +746,11 @@ class ScoreParamWidget(QWidget):
 
     def cpt_persistence(self, id_run):
         """
-        compute persistence
+        Compute persistence
         Warning the model is interpoled on observation time
         :param id_run : run index
         :return: out : True if persistance is calculated
         """
-
         out = False
         lst_no_cst = []
         frst_date = self.param[id_run]["per_start_t"]
@@ -840,7 +823,7 @@ class ScoreParamWidget(QWidget):
 
     def filter_time(self, first, last, data, times):
         """
-        filter time
+        Filter time
         :param first: first date
         :param last: last date
         :param data : data to filter
@@ -857,7 +840,7 @@ class ScoreParamWidget(QWidget):
 
     def cpt_pointe_err(self, id_run):
         """
-        compute Errors on the tips (L’erreur sur les pointes sur H et Q)
+        Compute Errors on the tips (L’erreur sur les pointes sur H et Q)
             Errors on the tips
             Time shift on the tip
         :param id_run : run index
@@ -977,7 +960,7 @@ class ScoreParamWidget(QWidget):
 
     def pk2obs(self, id_run, pk):
         """
-        get observation from pk
+        Get observation from pk
         :param id_run: run index
         :param pk : abscissa
         :return:
@@ -1008,7 +991,7 @@ class ScoreParamWidget(QWidget):
 
     def get_model(self, id_run, pk, code):
         """
-        get model data
+        Get model data
         :param id_run : run index
         :param pk : abscissa
         :param code : observation code
@@ -1114,7 +1097,7 @@ class ScoreParamWidget(QWidget):
 
     def get_obs(self, id_run, pk, code):
         """
-        get observation data
+        Get observation data
         :param id_run : run index
         :param pk : abscissa
         :param code : observation code
@@ -1184,7 +1167,6 @@ class ScoreParamWidget(QWidget):
         And get information observation
         :return:
         """
-
         self.model = {}
         self.data = {}
         for id_run in self.lst_runs:
@@ -1217,7 +1199,7 @@ class ScoreParamWidget(QWidget):
             data_rg = {var: info["val"][i] for i, var in enumerate(info["var"])}
         else:
             dict_name = self.mdb.get_scen_name([id_run])
-            txt = "No data model for {} - {}\n " "".format(
+            txt = "No data model for {} - {}\n ".format(
                 dict_name[id_run]["run"], dict_name[id_run]["scenario"]
             )
             self.txt_err_get += txt
@@ -1227,7 +1209,7 @@ class ScoreParamWidget(QWidget):
 
         info_var = self.mdb.select(
             "results_var",
-            where="type_res = 'opt' " "AND var IN('Y', 'ZREF', 'Z', " "'Q', 'QMIN', 'QMAJ')",
+            where="type_res = 'opt' AND var IN('Y', 'ZREF', 'Z', 'Q', 'QMIN', 'QMAJ')",
             list_var=["id", "var"],
         )
         var_dict = {
@@ -1299,7 +1281,7 @@ class ScoreParamWidget(QWidget):
 
     def get_data(self):
         """
-        get all data (model and observation)
+        Get all data (model and observation)
         :return:
         """
         # if not all len(lst_run) == 1
@@ -1342,7 +1324,7 @@ class ScoreParamWidget(QWidget):
                             else:
                                 self.data[id_run][pk] = {code: {}}
             if len(lst_obs) == 0:
-                txt_nodata += "- {} - {}\n " "".format(
+                txt_nodata += "- {} - {}\n ".format(
                     dict_name[id_run]["run"], dict_name[id_run]["scenario"]
                 )
 
@@ -1359,9 +1341,7 @@ class ScoreParamWidget(QWidget):
                 self.check_comput_hq(id_run, pk)
 
             if not self.cmpt_var[id_run][pk]["H"] and not self.cmpt_var[id_run][pk]["Q"]:
-                txt = "- {} - {}\n " "".format(
-                    dict_name[id_run]["run"], dict_name[id_run]["scenario"]
-                )
+                txt = "- {} - {}\n ".format(dict_name[id_run]["run"], dict_name[id_run]["scenario"])
                 self.txt_err_get += txt
 
         if txt_nodata != "":
@@ -1424,19 +1404,19 @@ class ScoreParamWidget(QWidget):
                     self.cmpt_var[id_run][pk]["Q"] = True
 
     def ch_date_ref(self):
-        """change color and change  parameter limite"""
+        """Change color and change  parameter limite"""
         ctrl = self.sender()  # get widget which invok signal
         ctrl.setStyleSheet("color: Black")
         self.check_lim()
 
     def ch_date_limit(self, newDate):
-        """check limit"""
+        """Check limit"""
         # date_comp = newDate.toPyDateTime()
         # ctrl = self.sender()
         self.check_lim()
 
     def get_parameter(self):
-        """get parameter runs"""
+        """Get parameter runs"""
         for col, id_run in enumerate(self.lst_runs):
             for ctrl_ in self.widget_d[id_run].keys():
                 self.param[id_run][ctrl_] = ctrl_get_value(self.widget_d[id_run][ctrl_])
@@ -1479,7 +1459,7 @@ class ScoreParamWidget(QWidget):
                 self.widget_d[id_run][row].blockSignals(False)
 
     def clean_param(self):
-        """clean paramater"""
+        """Clean paramater"""
         self.clean_type_res()
         self.obs = {}
         self.model = {}

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,18 +16,19 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import json
 import os
 
 try:
     from ..ClassMessage import ClassMessage
-    from ..Function import str2bool, data_to_float, data_to_int
+    from ..Function import data_to_float, data_to_int, str2bool
 except ImportError:
     from ClassMessage import ClassMessage
-    from Function import str2bool, data_to_float, data_to_int
+    from Function import data_to_float, data_to_int, str2bool
 
 
-class ClassLinkFGParam(object):
+class ClassLinkFGParam:
     """
     Class to manage floodgate link parameters for Mascaret.
     Handles import/export, validation, and database interaction.
@@ -613,7 +613,7 @@ class ClassLinkFGParam(object):
         :return: True if the file is successfully loaded, otherwise False.
         """
         if os.path.isfile(name):
-            with open(name, "r") as file:
+            with open(name) as file:
                 obj = json.load(file)
 
             for key, val in obj.items():

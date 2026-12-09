@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -22,16 +21,15 @@ email                :
 import datetime
 import os
 import re
-import numpy as np
 
+import numpy as np
 from qgis.PyQt.QtCore import qVersion
 from qgis.PyQt.QtWidgets import QButtonGroup, QDialog, QWidget
 from qgis.PyQt.uic import loadUi
 
 from ..Function import filter_xy_by_time_ensur, safe_eval_numeric
-from .GraphHydro import GraphHydroLaw
 from ..HydroLawsDialog import dico_typ_law
-
+from .GraphHydro import GraphHydroLaw
 
 QT_VERSION = [int(v) for v in qVersion().split(".")][0]
 
@@ -48,10 +46,9 @@ class GraphBCDialog(QDialog):
 
     def init_gui(self):
         """
-        initialize GUI
+        Initialize GUI
         :return:
         """
-
         self.wdgt_obs = GraphBCObs(self.mgis, self.param)
         id_obs = self.tabWidget.addTab(self.wdgt_obs, "Observations")
 
@@ -204,7 +201,7 @@ class GraphBCLaw(QWidget):
 
     def event_changed(self):
         """
-        change event combobox
+        Change event combobox
         :return:
         """
         self.cur_event = self.cb_event.currentData()
@@ -212,7 +209,7 @@ class GraphBCLaw(QWidget):
 
     def law_changed(self):
         """
-        change law in combobox
+        Change law in combobox
         :return:
         """
         self.cur_law = self.cb_law.currentData()
@@ -220,7 +217,7 @@ class GraphBCLaw(QWidget):
 
     def update_data(self):
         """
-        display graph
+        Display graph
         :return:
         """
         if self.cur_law is not None and self.cur_law in self.laws.keys():
@@ -321,7 +318,7 @@ class GraphBCObs(QWidget):
 
     def event_changed(self):
         """
-        change event combobox
+        Change event combobox
         :return:
         """
         self.cur_event = self.cb_event.currentData()
@@ -329,10 +326,9 @@ class GraphBCObs(QWidget):
 
     def update_data(self):
         """
-        update data
+        Update data
         :return:
         """
-
         # pattern = re.compile('([A-Z][0-9]{7})\\[t([+-][0-9]+)?\\]')
         # pattern = re.compile(r"(\w+)\\[t([+-][0-9]+)?\\]")
         pattern = re.compile(r"(\w+)\[t([+-]?\d+)?\]")
@@ -379,9 +375,7 @@ class GraphBCObs(QWidget):
                         "ORDER BY code, date;"
                     )
                     params = [cd_hydro, type]
-                obs[cd_hydro] = self.mdb.query_todico(
-                    sql_query, params=params, schema=True
-                )
+                obs[cd_hydro] = self.mdb.query_todico(sql_query, params=params, schema=True)
 
                 if not liste_date:
                     liste_date = [x - dt for x in obs[cd_hydro]["date"]]
@@ -556,7 +550,7 @@ class GraphBCAssim(QWidget):
 
     def run_changed(self):
         """
-        change event combobox
+        Change event combobox
         :return:
         """
         self.cur_run = self.cb_run.currentData()
@@ -564,7 +558,7 @@ class GraphBCAssim(QWidget):
 
     def event_changed(self):
         """
-        change event combobox
+        Change event combobox
         :return:
         """
         self.cur_event = self.cb_event.currentData()
@@ -576,10 +570,9 @@ class GraphBCAssim(QWidget):
     #
     def update_data_obs(self):
         """
-        update data
+        Update data
         :return:
         """
-
         # pattern = re.compile('([A-Z][0-9]{7})\\[t([+-][0-9]+)?\\]')
         # pattern = re.compile(r"(\w+)\\[t([+-][0-9]+)?\\]")
         pattern = re.compile(r"(\w+)\[t([+-]?\d+)?\]")
@@ -626,9 +619,7 @@ class GraphBCAssim(QWidget):
                         "ORDER BY code, date;"
                     )
                     params = [cd_hydro, type]
-                obs[cd_hydro] = self.mdb.query_todico(
-                    sql_query, params=params, schema=True
-                )
+                obs[cd_hydro] = self.mdb.query_todico(sql_query, params=params, schema=True)
 
                 if not liste_date:
                     liste_date = [x - dt for x in obs[cd_hydro]["date"]]
@@ -677,7 +668,7 @@ class GraphBCAssim(QWidget):
 
     def update_data_law(self):
         """
-        update data
+        Update data
         :return:
         """
         if self.param["type"] == 1:

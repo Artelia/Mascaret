@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import importlib
 import json
 import os
@@ -26,9 +26,9 @@ from copy import deepcopy
 
 from qgis.core import Qgis, QgsMessageLog
 
-from . import MasObject as Maso
-from ..Function import read_version, fill_zminbed
 from ...ui.custom_control import ClassWarningBox
+from ..Function import fill_zminbed, read_version
+from . import MasObject as Maso
 
 
 class CheckTab:
@@ -132,7 +132,7 @@ class CheckTab:
                 "alt_tab": [
                     {
                         "tab": "runs",
-                        "sql": ["ALTER TABLE {0}.runs ADD COLUMN IF NOT " "EXISTS comments text;"],
+                        "sql": ["ALTER TABLE {0}.runs ADD COLUMN IF NOT EXISTS comments text;"],
                     }
                 ],
             },
@@ -148,7 +148,7 @@ class CheckTab:
                         "sql": [
                             "ALTER TABLE {0}.weirs ADD COLUMN IF NOT "
                             "EXISTS active_mob boolean DEFAULT FALSE;",
-                            "ALTER TABLE {0}.weirs ADD COLUMN IF NOT " "EXISTS method_mob text;",
+                            "ALTER TABLE {0}.weirs ADD COLUMN IF NOT EXISTS method_mob text;",
                         ],
                     }
                 ],
@@ -198,17 +198,16 @@ class CheckTab:
                     {
                         "tab": "observations",
                         "sql": [
-                            "ALTER TABLE {0}.observations ADD COLUMN IF "
-                            "NOT EXISTS comment text;",
+                            "ALTER TABLE {0}.observations ADD COLUMN IF NOT EXISTS comment text;",
                         ],
                     },
                     {
                         "tab": "branchs",
                         "sql": [
-                            "UPDATE {0}.branchs SET branch = 1 " "WHERE branch IS NULL ;",
-                            "UPDATE {0}.branchs SET zonenum = 1 " "WHERE zonenum IS NULL;",
-                            "ALTER TABLE {0}.branchs ALTER COLUMN branch " "SET NOT NULL;",
-                            "ALTER TABLE {0}.branchs ALTER COLUMN zonenum " "SET NOT NULL;",
+                            "UPDATE {0}.branchs SET branch = 1 WHERE branch IS NULL ;",
+                            "UPDATE {0}.branchs SET zonenum = 1 WHERE zonenum IS NULL;",
+                            "ALTER TABLE {0}.branchs ALTER COLUMN branch SET NOT NULL;",
+                            "ALTER TABLE {0}.branchs ALTER COLUMN zonenum SET NOT NULL;",
                         ],
                     },
                     {
@@ -258,8 +257,7 @@ class CheckTab:
                     {
                         "tab": "profiles",
                         "sql": [
-                            "ALTER TABLE {0}.profiles ADD COLUMN IF NOT "
-                            "EXISTS  zleftminbed FLOAT;",
+                            "ALTER TABLE {0}.profiles ADD COLUMN IF NOT EXISTS  zleftminbed FLOAT;",
                             "ALTER TABLE {0}.profiles ADD COLUMN IF NOT "
                             "EXISTS  zrightminbed FLOAT;",
                         ],
@@ -328,14 +326,17 @@ class CheckTab:
             "7.0.5": {},
             "7.0.6": {},
             "7.0.7": {},
-            "7.0.8":{ "alt_tab": [
-                    {"tab": "struct_config",
+            "7.0.8": {
+                "alt_tab": [
+                    {
+                        "tab": "struct_config",
                         "sql": [
                             "ALTER TABLE {0}.struct_config ADD COLUMN IF "
                             "NOT EXISTS zbreak double precision DEFAULT 10000;",
                         ],
                     },
-                ]},
+                ]
+            },
             "7.0.9": {"fct": [lambda: self.update_version("709")]},
             # '3.0.x': { },
         }
@@ -354,10 +355,10 @@ class CheckTab:
                 Maso.admin_tab.overwrite = True
                 obj = self.mdb.process_masobject(Maso.admin_tab, "pg_create_table")
 
-                self.mgis.add_info("  {0} OK".format(obj.name), dbg=True)
+                self.mgis.add_info(f"  {obj.name} OK", dbg=True)
                 tabs.append("admin_tab")
             except Exception:
-                self.mgis.add_info("failure!<br>{0}".format(Maso.admin_tab))
+                self.mgis.add_info(f"failure!<br>{Maso.admin_tab}")
                 return
             for name_tab in tabs:
                 sql = "INSERT INTO {schema}.admin_tab (table_, version_) VALUES (%s, %s)"
@@ -367,7 +368,7 @@ class CheckTab:
         try:
             pos = self.list_hist_version.index(curent_v_tab)
         except ValueError as errval:
-            self.mgis.add_info("Error: The version {}".format(errval))
+            self.mgis.add_info(f"Error: The version {errval}")
             raise ValueError()
 
         pos_fin = self.list_hist_version.index(version)
@@ -375,17 +376,17 @@ class CheckTab:
         if len(self.list_hist_version[pos + 1 : pos_fin + 1]) > 0:
             ok = self.box.yes_no_q(
                 "WARNING:\n "
-                "Do you want update tables for {} schema ?\n"
+                f"Do you want update tables for {self.mdb.SCHEMA} schema ?\n"
                 "There is a risk of table corruption.\n "
                 "Remember to make backup copies if it's "
-                "important model.".format(self.mdb.SCHEMA)
+                "important model."
             )
             if ok:
                 list_test_ver = []
                 for ver in self.list_hist_version[pos + 1 : pos_fin + 1]:
                     list_test = []
                     if ver in self.dico_modif.keys():
-                        self.mgis.add_info("version : {}".format(ver))
+                        self.mgis.add_info(f"version : {ver}")
                         modif = self.dico_modif[ver]
                         if len(modif) > 0:
                             for proc in ["add_tab", "alt_tab", "fct", "del_tab"]:
@@ -429,7 +430,7 @@ class CheckTab:
                     else:
                         list_test_ver.append(False)
                         self.mgis.add_info("ERROR: Update table ************")
-                        self.mgis.add_info("ERROR :{}".format(tab_name))
+                        self.mgis.add_info(f"ERROR :{tab_name}")
                 if False not in list_test_ver:
                     tabs = self.mdb.list_tables(self.mdb.SCHEMA)
                     self.all_version(tabs, ver)
@@ -438,11 +439,9 @@ class CheckTab:
                 self.mgis.add_info("********* Cancel of update table ***********")
 
     def get_version(self, table=None):
-        """get version"""
+        """Get version"""
         if table:
-            info = self.mdb.select(
-                "admin_tab", where="table_ = {}".format(table), list_var=["version_"]
-            )
+            info = self.mdb.select("admin_tab", where=f"table_ = {table}", list_var=["version_"])
             curent_v_tab = info["version_"][0]
 
         else:
@@ -464,10 +463,9 @@ class CheckTab:
 
     def updat_num_v(self, name_tab, version):
         """
-        updat version number
+        Updat version number
         :return:
         """
-
         sql = "SELECT * FROM {schema}.admin_tab WHERE table_ = %s"
         row = self.mdb.run_query(sql, fetch=True, params=[name_tab], schema=True)
         if len(row) > 0:
@@ -479,11 +477,10 @@ class CheckTab:
 
     def del_num_v(self, name_tab):
         """
-        delete table in admin_tab
+        Delete table in admin_tab
         :param name_tab: table name
         :return:
         """
-
         sql = "SELECT * FROM {schema}.admin_tab WHERE table_ = %s"
         row = self.mdb.run_query(sql, fetch=True, params=[name_tab], schema=True)
         if len(row) > 0:
@@ -496,16 +493,15 @@ class CheckTab:
         :param tab: list of tables
         :param overwrite : overwrite table
         """
-
         valid = True
         try:
             tab.overwrite = overwrite
             obj = self.mdb.process_masobject(tab, "pg_create_table")
-            self.mgis.add_info("  {0} OK".format(obj.name), dbg=True)
+            self.mgis.add_info(f"  {obj.name} OK", dbg=True)
             return valid, obj.name
         except Exception:
             valid = False
-            self.mgis.add_info("failure!<br>Add table {0}".format(tab))
+            self.mgis.add_info(f"failure!<br>Add table {tab}")
 
             return valid, None
 
@@ -526,16 +522,16 @@ class CheckTab:
                 res = self.mdb.run_query(txt_sql)
                 if res is None:
                     valid = False
-                    self.mgis.add_info("failure!<br>Alt table {0}".format(tab))
+                    self.mgis.add_info(f"failure!<br>Alt table {tab}")
         except Exception:
             valid = False
-            self.mgis.add_info("failure!<br>Alt table {0}".format(tab))
+            self.mgis.add_info(f"failure!<br>Alt table {tab}")
 
         return valid
 
     def del_tab(self, tab):
         """
-        delete table
+        Delete table
         :param tab:  table name
         :return:
         """
@@ -543,7 +539,7 @@ class CheckTab:
             valid = self.mdb.drop_table(tab)
         except Exception:
             valid = False
-            self.mgis.add_info("failure!<br>Del table {0}".format(tab))
+            self.mgis.add_info(f"failure!<br>Del table {tab}")
 
         return valid
 
@@ -554,7 +550,7 @@ class CheckTab:
         """
         file_path = os.path.join(self.mgis.masplugPath, "bin", "conf.json")
         if os.path.isfile(file_path):
-            with open(file_path, "r") as f:
+            with open(file_path) as f:
                 jso = json.loads(f.read())
             data = jso["masc_version"]
         else:
@@ -600,7 +596,7 @@ class CheckTab:
 
     def update_setting_json(self):
         """
-        update setting in json
+        Update setting in json
         :return:
         """
         name_file = os.path.join(self.mgis.masplugPath, "settings.json")
@@ -621,7 +617,7 @@ class CheckTab:
 
     def fill_struct(self):
         """
-        add and fill struct column in profiles tab
+        Add and fill struct column in profiles tab
         :return:
         """
         try:
@@ -629,12 +625,12 @@ class CheckTab:
             list_col = self.mdb.list_columns("profiles")
             sql = ""
             if "struct" in list_col:
-                sql = "ALTER TABLE {0}.profiles DROP COLUMN " "IF EXISTS  struct;\n"
-            sql += "ALTER TABLE {0}.profiles ADD COLUMN struct integer " "DEFAULT 0;"
+                sql = "ALTER TABLE {0}.profiles DROP COLUMN IF EXISTS  struct;\n"
+            sql += "ALTER TABLE {0}.profiles ADD COLUMN struct integer DEFAULT 0;"
             self.mdb.run_query(sql.format(self.mdb.SCHEMA))
             return True
         except Exception as e:
-            self.mgis.add_info("Error fill_struct: {}".format(str(e)))
+            self.mgis.add_info(f"Error fill_struct: {str(e)}")
             return False
 
     def debug_update_vers_meta(self, version=None):
@@ -645,7 +641,7 @@ class CheckTab:
 
     def clean_tab_admin(self):
         """
-        clean tab in admin
+        Clean tab in admin
         :return:
         """
         sql = (
@@ -656,7 +652,7 @@ class CheckTab:
         self.mdb.run_query(sql, params=[self.mdb.SCHEMA], schema=True)
 
     def update_400(self):
-        """update 4.0.0 version"""
+        """Update 4.0.0 version"""
         try:
             self.clean_tab_admin()
             cl = Maso.class_fct_psql()
@@ -668,39 +664,36 @@ class CheckTab:
             self.mdb.run_query(qry)
             ltabs = self.mdb.list_tables(self.mdb.SCHEMA)
             if "results_old" in ltabs:
-                sql = """CREATE INDEX IF NOT EXISTS results_old_id_runs_pknum
-                         ON {0}.results_old(id_runs, pknum);
+                sql = f"""CREATE INDEX IF NOT EXISTS results_old_id_runs_pknum
+                         ON {self.mdb.SCHEMA}.results_old(id_runs, pknum);
                         CREATE INDEX IF NOT EXISTS results_old_id_runs_time
-                         ON {0}.results_old(id_runs, time);""".format(
-                    self.mdb.SCHEMA
-                )
+                         ON {self.mdb.SCHEMA}.results_old(id_runs, time);"""
             self.mdb.run_query(qry)
 
             return True
         except Exception as e:
-            self.mgis.add_info("Error  update_400: {}".format(str(e)))
+            self.mgis.add_info(f"Error  update_400: {str(e)}")
             return False
 
     def change_branchs_chstate_active(self):
         sql = (
             "DROP TRIGGER IF EXISTS branchs_chstate_active "
-            "ON {0}.branchs; "
+            f"ON {self.mdb.SCHEMA}.branchs; "
             "CREATE TRIGGER branchs_chstate_active "
-            "AFTER UPDATE OF active ON {0}.branchs "
-            "FOR EACH ROW EXECUTE PROCEDURE public.chstate_branch();".format(self.mdb.SCHEMA)
+            f"AFTER UPDATE OF active ON {self.mdb.SCHEMA}.branchs "
+            "FOR EACH ROW EXECUTE PROCEDURE public.chstate_branch();"
         )
         self.mdb.run_query(sql)
 
     def change_clone_shema_trigger(self):
-        """update 5.0.2 version"""
-
+        """Update 5.0.2 version"""
         self.change_branchs_chstate_active()
         valid = self.update_clone()
         if not valid:
             self.mgis.add_info("Error  update_502")
 
     def update_clone(self):
-        """update clone function"""
+        """Update clone function"""
         try:
             cl = Maso.class_fct_psql()
             lfct = [cl.pg_clone_schema()]
@@ -711,11 +704,11 @@ class CheckTab:
             self.mdb.run_query(qry)
             return True
         except Exception as e:
-            self.mgis.add_info("Error update clone function : {}".format(str(e)))
+            self.mgis.add_info(f"Error update clone function : {str(e)}")
             return False
 
     def update_505(self):
-        """update 5.0.5 version"""
+        """Update 5.0.5 version"""
         valid = True
         if valid:
             lst_tab = self.mdb.list_tables(schema=self.mdb.SCHEMA)
@@ -729,7 +722,7 @@ class CheckTab:
                 fichparam = os.path.join(self.mgis.dossier_sql, "parametres.csv")
                 # self.run_query(req.format(self.SCHEMA, fichparam))
                 liste_value = []
-                with open(fichparam, "r") as file:
+                with open(fichparam) as file:
                     for ligne in file:
                         liste_value.append(ligne.replace("\n", "").split(";"))
                 liste_col = self.mdb.list_columns("parametres")

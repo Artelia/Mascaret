@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
 import numpy as np
@@ -27,7 +27,11 @@ from qgis.PyQt.uic import loadUi
 from shapely.geometry import Point
 
 from ...Function import safe_eval_numeric
-from .FctDialog import ctrl_set_value, ctrl_get_value, fill_qcombobox
+from ..ClassLaws import ClassLaws
+from ..ClassMethod import ClassMethod
+from ..ClassParamFG import ClassParamFG
+from ..ClassTableStructure import ClassTableStructure, update_etat_struct
+from .FctDialog import ctrl_get_value, ctrl_set_value, fill_qcombobox
 
 # Widgets Buse
 from .MetBordaBuWidget import MetBordaBuWidget
@@ -48,10 +52,6 @@ from .MetOrificePcWidget import MetOrificePcWidget
 
 # FloodGate
 from .StructureFgDialog import StructureFgDialog
-from ..ClassLaws import ClassLaws
-from ..ClassMethod import ClassMethod
-from ..ClassParamFG import ClassParamFG
-from ..ClassTableStructure import ClassTableStructure, update_etat_struct
 
 
 class ClassStructureEditDialog(QDialog):
@@ -147,10 +147,10 @@ class ClassStructureEditDialog(QDialog):
 
     def update_profil(self):
         """
-        update zx of profil
+        Update zx of profil
         """
         tab = {"x": [], "z": []}
-        where = "gid = '{0}' ".format(self.id_prof_ori)
+        where = f"gid = '{self.id_prof_ori}' "
         feature = self.mdb.select(
             "profiles", where=where, list_var=["x", "z", "abscissa", "branchnum"]
         )
@@ -167,7 +167,7 @@ class ClassStructureEditDialog(QDialog):
         for order, (x, z) in enumerate(xz):
             values.append([self.id_struct, order, x, z])
 
-        self.mdb.delete("profil_struct", where="id_config = {}".format(self.id_struct))
+        self.mdb.delete("profil_struct", where=f"id_config = {self.id_struct}")
         self.mdb.insert_res("profil_struct", values, colonnes)
         absc = feature["abscissa"][0]
         tab = {self.id_struct: {"abscissa": absc}}
@@ -381,7 +381,7 @@ class ClassStructureEditDialog(QDialog):
         else:
             msg_txt = "Erreurs lor de la construction de la structure :"
             for m in msg:
-                msg_txt += "\n- {}".format(m)
+                msg_txt += f"\n- {m}"
             QMessageBox.warning(self, "Error", msg_txt)
             return False
 
@@ -565,8 +565,8 @@ class ClassStructureEditDialog(QDialog):
         if len(arche_err) > 0:
             txt_arche = ""
             for arche in arche_err:
-                txt_arche += "{}, ".format(arche)
-            return False, "Arche(s) {} : Z haut <= Z bas".format(txt_arche[:-2])
+                txt_arche += f"{arche}, "
+            return False, f"Arche(s) {txt_arche[:-2]} : Z haut <= Z bas"
         else:
             return True, None
 
@@ -587,8 +587,8 @@ class ClassStructureEditDialog(QDialog):
         if len(arche_err) > 0:
             txt_arche = ""
             for arche in arche_err:
-                txt_arche += "{}, ".format(arche)
-            return False, "Arche(s) {} : Z haut >= Cote du haut du tablier".format(txt_arche[:-2])
+                txt_arche += f"{arche}, "
+            return False, f"Arche(s) {txt_arche[:-2]} : Z haut >= Cote du haut du tablier"
         else:
             return True, None
 
@@ -642,8 +642,8 @@ class ClassStructureEditDialog(QDialog):
         if len(arche_err) > 0:
             txt_arche = ""
             for arche in arche_err:
-                txt_arche += "{}, ".format(arche)
-            return False, "Arche(s) {} : Z haut <= Cote max du profil".format(txt_arche[:-2])
+                txt_arche += f"{arche}, "
+            return False, f"Arche(s) {txt_arche[:-2]} : Z haut <= Cote max du profil"
         else:
             return True, None
 
@@ -660,8 +660,8 @@ class ClassStructureEditDialog(QDialog):
         if len(rad_err) > 0:
             txt_rad = ""
             for rad in rad_err:
-                txt_rad += "{}, ".format(rad)
-            return False, "Dalot(s) {} : Z haut >= Cote du haut du tablier".format(txt_rad[:-2])
+                txt_rad += f"{rad}, "
+            return False, f"Dalot(s) {txt_rad[:-2]} : Z haut >= Cote du haut du tablier"
         else:
             return True, None
 
@@ -678,8 +678,8 @@ class ClassStructureEditDialog(QDialog):
         if len(buse_err) > 0:
             txt_buse = ""
             for buse in buse_err:
-                txt_buse += "{}, ".format(buse)
-            return False, "Buse(s) {} : Z haut >= Cote du haut du tablier".format(txt_buse[:-2])
+                txt_buse += f"{buse}, "
+            return False, f"Buse(s) {txt_buse[:-2]} : Z haut >= Cote du haut du tablier"
         else:
             return True, None
 
@@ -701,15 +701,14 @@ class ClassStructureEditDialog(QDialog):
         if len(buse_err) > 0:
             txt_buse = ""
             for buse in buse_err:
-                txt_buse += "{}, ".format(buse)
-            return False, "Intersection(s) detectee(s) : {}".format(txt_buse[:-2])
+                txt_buse += f"{buse}, "
+            return False, f"Intersection(s) detectee(s) : {txt_buse[:-2]}"
         else:
             return True, None
 
     # floodgate
     def init_gui_fg(self):
-        """initialisation GUI for floodGate"""
-
+        """Initialisation GUI for floodGate"""
         sql = "SELECT active FROM {schema}.struct_fg WHERE id_config = %s"
 
         rows = self.mdb.run_query(sql, fetch=True, params=[self.id_struct], schema=True)
@@ -752,7 +751,7 @@ class ClassStructureEditDialog(QDialog):
             self.b_fg.show()
 
     def check_exit_fg(self):
-        """check if id_config is struct_fg table"""
+        """Check if id_config is struct_fg table"""
         if self.id_struct:
             sql = "SELECT * FROM {schema}.struct_fg WHERE id_config = %s"
             row = self.mdb.run_query(sql, fetch=True, params=[self.id_struct], schema=True)
@@ -810,7 +809,7 @@ class ClassStructureEditDialog(QDialog):
             self.mgis.add_info(
                 "No values for the law because the coefficients leave "
                 "application domain of the method.\n"
-                "The <<{}>> hydraulic structur is deactivated".format(name)
+                f"The <<{name}>> hydraulic structur is deactivated"
             )
         else:
             self.save_law_st(method, id_config, list_final)
@@ -824,7 +823,7 @@ class ClassStructureEditDialog(QDialog):
         :return:
         """
         """ stock law in database"""
-        self.mdb.delete("struct_laws", where="id_config = '{}'".format(id_config))
+        self.mdb.delete("struct_laws", where=f"id_config = '{id_config}'")
         liste_col = self.mdb.list_columns("struct_laws")
         list_insert = []
         list_val = np.array(list_val)

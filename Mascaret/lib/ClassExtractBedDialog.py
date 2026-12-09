@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,12 +16,10 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
-from qgis.PyQt.QtCore import Qt, qVersion
-from qgis.PyQt.QtGui import QStandardItemModel, QStandardItem, QColor, QBrush
-from qgis.PyQt.QtWidgets import QButtonGroup, QDialog, QMessageBox
-from qgis.PyQt.uic import loadUi
+from qgis.core import NULL as qgis_null
 from qgis.core import (
     QgsGeometry,
     QgsMapLayerProxyModel,
@@ -30,7 +27,11 @@ from qgis.core import (
     QgsProject,
     QgsWkbTypes,
 )
-from qgis.core import NULL as qgis_null
+from qgis.PyQt.QtCore import Qt, qVersion
+from qgis.PyQt.QtGui import QBrush, QColor, QStandardItem, QStandardItemModel
+from qgis.PyQt.QtWidgets import QButtonGroup, QDialog, QMessageBox
+from qgis.PyQt.uic import loadUi
+
 from ..ui.custom_control import _qt_is_checked
 
 D_TYP_BED = {0: "bed", 1: "stock"}
@@ -80,16 +81,13 @@ class ClassExtractBedDialog(QDialog):
     def find_db_layer(self):
         b_lay, p_lay = None, None
         tree_root = QgsProject.instance().layerTreeRoot()
-        mas_group = tree_root.findGroup("Mas_{}".format(self.mdb.SCHEMA))
+        mas_group = tree_root.findGroup(f"Mas_{self.mdb.SCHEMA}")
         l_child = mas_group.children()
         for child in l_child:
-            if (
-                child.nodeType() == 1
-                and "dbname='{}'".format(self.mdb.dbname) in child.layer().source()
-            ):
-                if 'table="{}"."branchs"'.format(self.mdb.SCHEMA) in child.layer().source():
+            if child.nodeType() == 1 and f"dbname='{self.mdb.dbname}'" in child.layer().source():
+                if f'table="{self.mdb.SCHEMA}"."branchs"' in child.layer().source():
                     b_lay = child.layer()
-                if 'table="{}"."profiles"'.format(self.mdb.SCHEMA) in child.layer().source():
+                if f'table="{self.mdb.SCHEMA}"."profiles"' in child.layer().source():
                     p_lay = child.layer()
 
         return b_lay, p_lay
@@ -106,7 +104,7 @@ class ClassExtractBedDialog(QDialog):
             self.cc_profil_sel.setChecked(True)
 
     def init_cb_lay_model(self):
-        excluded_str = ['table="{}"'.format(self.mdb.SCHEMA), "dbname='{}'".format(self.mdb.dbname)]
+        excluded_str = [f'table="{self.mdb.SCHEMA}"', f"dbname='{self.mdb.dbname}'"]
 
         l_excl_lay = []
         for lay_id in QgsProject.instance().mapLayers():
@@ -156,7 +154,7 @@ class ClassExtractBedDialog(QDialog):
                 self,
                 "Error",
                 "The projection of the layer for "
-                "river beds must be {}".format(self.lay_profile.crs().authid()),
+                f"river beds must be {self.lay_profile.crs().authid()}",
                 ok_button,
             )
             return
@@ -190,9 +188,7 @@ class ClassExtractBedDialog(QDialog):
                 l_branch_geom.append(ft.geometry())
 
         if not l_branch_geom:
-            QMessageBox.critical(
-                self, "Error", "No geometry found for branch {}".format(branch), ok_button
-            )
+            QMessageBox.critical(self, "Error", f"No geometry found for branch {branch}", ok_button)
             return
 
         # Sélection des profils
@@ -214,9 +210,7 @@ class ClassExtractBedDialog(QDialog):
                 self.d_profiles[ft.id()] = p
 
         if not self.d_profiles:
-            QMessageBox.critical(
-                self, "Error", "No profiles found for branch {}".format(branch), ok_button
-            )
+            QMessageBox.critical(self, "Error", f"No profiles found for branch {branch}", ok_button)
             return
 
         # Sélection des polylignes (beds)
@@ -243,14 +237,14 @@ class ClassExtractBedDialog(QDialog):
         if profil.status == -1:
             idx = self.itm_err.rowCount()
             itm = QStandardItem()
-            itm.setData("{} : {}".format(profil.name, profil.mess), qt_disr)
+            itm.setData(f"{profil.name} : {profil.mess}", qt_disr)
             itm.setData(profil.id, qt_usr)
             itm.setFlags(qt_itm_ena | qt_itm_sel)
             self.itm_err.setChild(idx, itm)
         elif profil.status == 1:
             idx = self.itm_warn.rowCount()
             itm = QStandardItem()
-            itm.setData("{} : {}".format(profil.name, profil.mess), qt_disr)
+            itm.setData(f"{profil.name} : {profil.mess}", qt_disr)
             itm.setData(profil.id, qt_usr)
             itm.setCheckState(qt_check.Checked)
             itm.setCheckable(True)
@@ -258,17 +252,17 @@ class ClassExtractBedDialog(QDialog):
         elif profil.status == 2:
             idx = self.itm_val.rowCount()
             itm = QStandardItem()
-            itm.setData("{}".format(profil.name), qt_disr)
+            itm.setData(f"{profil.name}", qt_disr)
             itm.setData(profil.id, qt_usr)
             itm.setFlags(qt_itm_ena | qt_itm_sel)
 
             self.itm_val.setChild(idx, itm)
 
-        self.itm_err.setText("Error [{}]".format(self.itm_err.rowCount()))
+        self.itm_err.setText(f"Error [{self.itm_err.rowCount()}]")
         self.tv_analysis.setExpanded(self.tv_analysis.model().indexFromItem(self.itm_err), True)
-        self.itm_warn.setText("Warning [{}]".format(self.itm_warn.rowCount()))
+        self.itm_warn.setText(f"Warning [{self.itm_warn.rowCount()}]")
         self.tv_analysis.setExpanded(self.tv_analysis.model().indexFromItem(self.itm_warn), True)
-        self.itm_val.setText("Valid [{}]".format(self.itm_val.rowCount()))
+        self.itm_val.setText(f"Valid [{self.itm_val.rowCount()}]")
 
         self.fra_save.show()
         self.fra_sel.setEnabled(False)
@@ -302,16 +296,10 @@ class ClassExtractBedDialog(QDialog):
         fld = D_FLD_BED[self.bg_type.checkedId()]
         if fld == "minbed":
             sql = (
-                "UPDATE {schema}.profiles "
-                "SET leftminbed_g = %s, rightminbed_g = %s "
-                "WHERE gid = %s"
+                "UPDATE {schema}.profiles SET leftminbed_g = %s, rightminbed_g = %s WHERE gid = %s"
             )
         else:
-            sql = (
-                "UPDATE {schema}.profiles "
-                "SET leftstock_g = %s, rightstock_g = %s "
-                "WHERE gid = %s"
-            )
+            sql = "UPDATE {schema}.profiles SET leftstock_g = %s, rightstock_g = %s WHERE gid = %s"
         self.mdb.run_query(sql, schema=True, many=True, list_many=recs)
 
         self.lay_profile.reload()
@@ -331,10 +319,10 @@ class Profile:
         self.x_start = min(self.lx)
         self.x_end = max(self.lx)
         self.lz = [float(z) for z in str(ft["z"]).strip().split(" ")]
-        self.x_branch = float()
+        self.x_branch = 0.0
         self.intersections = list()
-        self.status = int()
-        self.mess = str()
+        self.status = 0
+        self.mess = ""
         self.init_var()
 
     def init_var(self):

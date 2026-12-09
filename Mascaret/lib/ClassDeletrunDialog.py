@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 from datetime import datetime
 
@@ -52,7 +52,7 @@ class ClassDeletrunDialog(QDialog):
 
     def init_gui(self):
         """
-        initialisation GUI
+        Initialisation GUI
         """
         if QT_VERSION > 5:
             qt_tris = Qt.ItemFlag.ItemIsAutoTristate
@@ -110,7 +110,7 @@ class ClassDeletrunDialog(QDialog):
                         item_flag.setFlags(item_flag.flags() | qt_item_check)
                         item_flag.setCheckState(0, qt_ucheck)
                         self.child[run][scen].setText(0, scen)
-                        lbl = QLabel("{:%d/%m/%Y %H:%M}".format(date))
+                        lbl = QLabel(f"{date:%d/%m/%Y %H:%M}")
                         self.tree.setItemWidget(self.child[run][scen], 1, lbl)
 
                         maxi = max(maxi, date)
@@ -125,12 +125,12 @@ class ClassDeletrunDialog(QDialog):
 
                         self.child[run][scen].setText(0, scen)
 
-                        lbl = QLabel("{:%d/%m/%Y %H:%M}".format(date))
+                        lbl = QLabel(f"{date:%d/%m/%Y %H:%M}")
                         self.tree.setItemWidget(self.child[run][scen], 1, lbl)
 
                         maxi = max(maxi, date)
 
-                lbl = QLabel("{:%d/%m/%Y %H:%M}".format(maxi))
+                lbl = QLabel(f"{maxi:%d/%m/%Y %H:%M}")
                 self.tree.setItemWidget(self.parent[run], 1, lbl)
         else:
             self.ui.b_delete.setDisabled(True)
@@ -199,41 +199,31 @@ class ClassDeletrunDialog(QDialog):
         self.mdb.run_query(sql, schema=True, params=["tracer_TRANSPORT_PUR"])
 
         sql = (
-            "DELETE FROM {schema}.results_by_pk "
-            "WHERE id_runs NOT IN (SELECT id FROM {schema}.runs)"
+            "DELETE FROM {schema}.results_by_pk WHERE id_runs NOT IN (SELECT id FROM {schema}.runs)"
         )
         self.mdb.run_query(sql, schema=True)
 
         sql = (
-            "DELETE FROM {schema}.results_sect "
-            "WHERE id_runs NOT IN (SELECT id FROM {schema}.runs)"
+            "DELETE FROM {schema}.results_sect WHERE id_runs NOT IN (SELECT id FROM {schema}.runs)"
+        )
+        self.mdb.run_query(sql, schema=True)
+
+        sql = "DELETE FROM {schema}.runs_graph WHERE id_runs NOT IN (SELECT id FROM {schema}.runs)"
+        self.mdb.run_query(sql, schema=True)
+
+        sql = "DELETE FROM {schema}.runs_plani WHERE id_runs NOT IN (SELECT id FROM {schema}.runs)"
+        self.mdb.run_query(sql, schema=True)
+
+        sql = "DELETE FROM {schema}.assim_res WHERE id_runs NOT IN (SELECT id FROM {schema}.runs)"
+        self.mdb.run_query(sql, schema=True)
+
+        sql = (
+            "DELETE FROM {schema}.assim_res_ks WHERE id_runs NOT IN (SELECT id FROM {schema}.runs)"
         )
         self.mdb.run_query(sql, schema=True)
 
         sql = (
-            "DELETE FROM {schema}.runs_graph " "WHERE id_runs NOT IN (SELECT id FROM {schema}.runs)"
-        )
-        self.mdb.run_query(sql, schema=True)
-
-        sql = (
-            "DELETE FROM {schema}.runs_plani " "WHERE id_runs NOT IN (SELECT id FROM {schema}.runs)"
-        )
-        self.mdb.run_query(sql, schema=True)
-
-        sql = (
-            "DELETE FROM {schema}.assim_res " "WHERE id_runs NOT IN (SELECT id FROM {schema}.runs)"
-        )
-        self.mdb.run_query(sql, schema=True)
-
-        sql = (
-            "DELETE FROM {schema}.assim_res_ks "
-            "WHERE id_runs NOT IN (SELECT id FROM {schema}.runs)"
-        )
-        self.mdb.run_query(sql, schema=True)
-
-        sql = (
-            "DELETE FROM {schema}.assim_res_law "
-            "WHERE id_runs NOT IN (SELECT id FROM {schema}.runs)"
+            "DELETE FROM {schema}.assim_res_law WHERE id_runs NOT IN (SELECT id FROM {schema}.runs)"
         )
         self.mdb.run_query(sql, schema=True)
 

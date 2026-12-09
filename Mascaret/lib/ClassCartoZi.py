@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,12 +16,10 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 from datetime import timedelta
 
-from qgis.PyQt.QtCore import QVariant
-from qgis.PyQt.QtWidgets import QButtonGroup, QDialog, QFileDialog, QMessageBox
-from qgis.PyQt.uic import loadUi
 from qgis.core import (
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
@@ -37,6 +34,9 @@ from qgis.core import (
     QgsVectorLayer,
     QgsWkbTypes,
 )
+from qgis.PyQt.QtCore import QVariant
+from qgis.PyQt.QtWidgets import QButtonGroup, QDialog, QFileDialog, QMessageBox
+from qgis.PyQt.uic import loadUi
 from scipy import interpolate
 
 from ..ui.custom_control import ClassWarningBox
@@ -107,7 +107,7 @@ class ClassCartoZI(QDialog):
             self.cb_param.addItem(val_param["txt"], key_param)
 
     def init_cb_lay_model(self):
-        excluded_str = ['table="{}"'.format(self.mdb.SCHEMA), "dbname='{}'".format(self.mdb.dbname)]
+        excluded_str = [f'table="{self.mdb.SCHEMA}"', f"dbname='{self.mdb.dbname}'"]
 
         l_excl_lay = []
         for lay_id in QgsProject.instance().mapLayers():
@@ -152,7 +152,7 @@ class ClassCartoZI(QDialog):
             for _time in l_times:
                 if init_date:
                     aff = init_date + timedelta(seconds=_time[0])
-                    aff = "{:%d/%m/%Y %H:%M:%S}.{:02.0f}".format(aff, aff.microsecond / 10000.0)
+                    aff = f"{aff:%d/%m/%Y %H:%M:%S}.{aff.microsecond / 10000.0:02.0f}"
                 else:
                     aff = str(_time[0])
                 self.cb_time.addItem(aff, _time[0])
@@ -179,7 +179,7 @@ class ClassCartoZI(QDialog):
                     else:
                         enable_profil = False
                         self.cc_profil.setText(
-                            "Profiles (No results found for the scenario " "and parameter selected)"
+                            "Profiles (No results found for the scenario and parameter selected)"
                         )
                 else:
                     enable_profil = False
@@ -206,7 +206,7 @@ class ClassCartoZI(QDialog):
                     else:
                         enable_basin = False
                         self.cc_basin.setText(
-                            "Basins (No results found for the scenario " "and parameter selected)"
+                            "Basins (No results found for the scenario and parameter selected)"
                         )
                 else:
                     enable_basin = False
@@ -287,7 +287,7 @@ class ClassCartoZI(QDialog):
                         os.path.normpath(basin_file),
                     ]:
                         QMessageBox.warning(
-                            None, "Warning", "Layers are opened in QGis " "and can't be deleted"
+                            None, "Warning", "Layers are opened in QGis and can't be deleted"
                         )
                         return
 
@@ -338,7 +338,7 @@ def verif_values_exist(mdb, cur_scen, cur_param, lay):
     else:
         typ_var = "basin"
 
-    var_id = get_var_id(mdb, typ_var, D_PARAM[cur_param]["var_{}".format(lay)])
+    var_id = get_var_id(mdb, typ_var, D_PARAM[cur_param][f"var_{lay}"])
 
     cnt_val = 0
     if var_id is not None:
@@ -359,7 +359,7 @@ def verif_values_exist(mdb, cur_scen, cur_param, lay):
 def create_basins_shp(out_file, d_res, param, time, mdb):
     fld_val = param
     if time in ["min", "max"]:
-        fld_val = "{}_{}".format(fld_val, time)
+        fld_val = f"{fld_val}_{time}"
 
     schema = QgsFields()
     schema.append(QgsField("basinnum", QVariant.Int))
@@ -367,7 +367,7 @@ def create_basins_shp(out_file, d_res, param, time, mdb):
     schema.append(QgsField(fld_val, QVariant.Double, "double", 10, 2))
 
     geom_type = QgsWkbTypes.MultiPolygon
-    db_crs = QgsCoordinateReferenceSystem("POSTGIS:{}".format(mdb.SRID))
+    db_crs = QgsCoordinateReferenceSystem(f"POSTGIS:{mdb.SRID}")
     tc = QgsCoordinateTransformContext()
 
     options = QgsVectorFileWriter.SaveVectorOptions()
@@ -392,7 +392,7 @@ def create_basins_shp(out_file, d_res, param, time, mdb):
 def create_profiles_shp(out_file, d_res, param, time, mdb):
     fld_val = param
     if time in ["min", "max"]:
-        fld_val = "{}_{}".format(fld_val, time)
+        fld_val = f"{fld_val}_{time}"
 
     schema = QgsFields()
     schema.append(QgsField("branchnum", QVariant.Int))
@@ -401,7 +401,7 @@ def create_profiles_shp(out_file, d_res, param, time, mdb):
     schema.append(QgsField(fld_val, QVariant.Double, "double", 10, 2))
 
     geom_type = QgsWkbTypes.MultiLineString
-    db_crs = QgsCoordinateReferenceSystem("POSTGIS:{}".format(mdb.SRID))
+    db_crs = QgsCoordinateReferenceSystem(f"POSTGIS:{mdb.SRID}")
     tc = QgsCoordinateTransformContext()
 
     options = QgsVectorFileWriter.SaveVectorOptions()
@@ -453,7 +453,7 @@ def get_user_profiles(mdb, d_profil, user_lay, user_field):
     x_form = None
 
     lay_crs = user_lay.crs()
-    db_crs = QgsCoordinateReferenceSystem("POSTGIS:{}".format(mdb.SRID))
+    db_crs = QgsCoordinateReferenceSystem(f"POSTGIS:{mdb.SRID}")
     if db_crs != lay_crs:
         x_form = QgsCoordinateTransform(lay_crs, db_crs, QgsCoordinateTransformContext())
 
@@ -500,8 +500,8 @@ def get_db_profiles(mdb):
             "length": row_br[1],
             "pk_start": total_len,
             "lst_pk": dict(),
-            "pk_min": float(),
-            "pk_max": float(),
+            "pk_min": 0.0,
+            "pk_max": 0.0,
         }
 
         rows_pr = mdb.run_query(

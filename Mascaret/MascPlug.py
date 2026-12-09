@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,11 +16,12 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import importlib
 
-from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QApplication, QAction
 from qgis.PyQt.QtCore import Qt, qVersion
+from qgis.PyQt.QtGui import QIcon
+from qgis.PyQt.QtWidgets import QAction, QApplication
 
 from .MascPlugDialog import MascPlugDialog
 
@@ -46,7 +46,7 @@ class MascPlug:
         self.name_plug = "Mascaret"
 
     def initGui(self):
-        """initialisation GUI"""
+        """Initialisation GUI"""
         self.action = QAction(
             QIcon(self.icon_path),
             QApplication.translate(self.name_plug, self.name_plug),

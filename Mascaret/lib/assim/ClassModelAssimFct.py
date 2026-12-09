@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -149,7 +148,7 @@ class ModelAssimBase:
             ".liai_lis",
         }
         ignore_pre = ["model_idx"]
-        ignore_files = {"derror.pkl", "derror.pkl", "dico_obs.json", "Z_Q_assim.json"}
+        ignore_files = {"derror.pkl", "dico_obs.json", "Z_Q_assim.json"}
 
         source = Path(source_folder)
         target = Path(target_folder)

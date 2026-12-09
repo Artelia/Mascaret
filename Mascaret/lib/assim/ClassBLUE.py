@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,16 +16,18 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
-import numpy as np
+
 import sys
+
+import numpy as np
 
 try:
     from .ClassMatrix import ClassMatrix
 except ImportError:
     # print('Using non relative imports')
     from ClassMatrix import ClassMatrix
-import os
 import json
+import os
 
 
 def write_matrix_auto(f, matrix, decimals=5):
@@ -182,7 +183,6 @@ class classBLUE:
 
     def build_analysis(self):
         """Computes analysed state xa : x_a = x_b + K*misfit"""
-
         self.innovation = self.K @ self.matrixes.misfit
         self.analyse = self.matrixes.xb + self.innovation
 
@@ -199,7 +199,6 @@ class classBLUE:
 
     def clean_result_file(self):
         """Overwrites matrix file"""
-
         with open(os.path.join(self.base_folder, "blue_results.txt"), "w") as f:
             f.write("BLUE assimilation step results \n")
             f.write("--" * 50 + "\n")

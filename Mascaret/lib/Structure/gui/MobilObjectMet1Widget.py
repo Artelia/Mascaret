@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,11 +16,12 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 import traceback
 
-from qgis.PyQt.QtCore import QT_VERSION, QVariant, Qt, pyqtSignal
-from qgis.PyQt.QtGui import QStandardItemModel, QStandardItem, QKeySequence
+from qgis.PyQt.QtCore import QT_VERSION, Qt, QVariant, pyqtSignal
+from qgis.PyQt.QtGui import QKeySequence, QStandardItem, QStandardItemModel
 from qgis.PyQt.QtWidgets import (
     QButtonGroup,
     QDoubleSpinBox,
@@ -33,9 +33,9 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.PyQt.uic import loadUi
 
-from .FctDialog import ctrl_set_value, ctrl_get_value, fill_qcombobox
 from ...Function import data_to_float
 from ...Graphic.GraphCommon import GraphCommon
+from .FctDialog import ctrl_get_value, ctrl_set_value, fill_qcombobox
 
 
 class ClassMobilObjectMet1Widget(QWidget):
@@ -51,7 +51,7 @@ class ClassMobilObjectMet1Widget(QWidget):
         self.mgis = mgis
         self.mdb = self.mgis.mdb
         self.typ_obj = typ_obj
-        self.cur_obj = int()
+        self.cur_obj = 0
         self.filling_tab = False
         self.graph = None
 
@@ -234,8 +234,8 @@ class ClassMobilObjectMet1Widget(QWidget):
                 fill_qcombobox(
                     self.ui.cb_basin,
                     [
-                        [b_sta_id, "Start basin ({})".format(b_sta_name)],
-                        [b_end_id, "End basin ({})".format(b_end_name)],
+                        [b_sta_id, f"Start basin ({b_sta_name})"],
+                        [b_end_id, f"End basin ({b_end_name})"],
                     ],
                     val_def=b_sta_id,
                 )
@@ -313,7 +313,7 @@ class ClassMobilObjectMet1Widget(QWidget):
         Unload the current object and clear the table.
         :return: None
         """
-        self.cur_obj = int()
+        self.cur_obj = 0
         self.clear_table()
 
     def clear_table(self):
@@ -431,7 +431,7 @@ class ClassMobilObjectMet1Widget(QWidget):
             error_info = ""
             if self.mgis.DEBUG:
                 error_info = "\n" + traceback.format_exc()
-            self.mgis.add_info("Cancel of {0} information {1}".format(self.obj_table, error_info))
+            self.mgis.add_info(f"Cancel of {self.obj_table} information {error_info}")
 
     def cancel_input(self):
         """
@@ -532,7 +532,7 @@ class ClassMobilObjectMet1Widget(QWidget):
             mdl = self.ui.tab_sets.model()
             r = 0
 
-            with open(listf[0], "r") as filein:
+            with open(listf[0]) as filein:
                 for num_ligne, ligne in enumerate(filein):
                     if ligne[0] != "#":
                         liste = ligne.replace("\n", "").replace("\t", " ").split(";")
@@ -560,7 +560,7 @@ class ClassMobilObjectMet1Widget(QWidget):
             if not error:
                 self.update_courbe()
             else:
-                self.mgis.add_info("Import failed ({})".format(listf[0]), dbg=True)
+                self.mgis.add_info(f"Import failed ({listf[0]})", dbg=True)
 
     def on_tab_data_change(self, itm):
         """

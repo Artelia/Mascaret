@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,19 +16,19 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
-from lib.HydroLawsDialog import dico_typ_law
+
 from lib.db import MasObject as Maso
+from lib.HydroLawsDialog import dico_typ_law
 
 
 class ClassUpdate402:
-
     def __init__(self, check_tab):
         self.mdb = check_tab.mdb
         self.mgis = check_tab.mgis
         self.cht = check_tab
 
     def update402(self):
-        """add new table law and convert"""
+        """Add new table law and convert"""
         try:
             lst_tab = self.mdb.list_tables()
             if "laws" in lst_tab:
@@ -79,7 +78,7 @@ class ClassUpdate402:
                                 if val in [
                                     tmp["name"] for tmp in tab.values() if "name" == tmp.keys()
                                 ]:
-                                    tab[id]["name"] = val + "{}".format(cmpt)
+                                    tab[id]["name"] = val + f"{cmpt}"
                                     cmpt += 1
                                 else:
                                     tab[id]["name"] = val
@@ -142,5 +141,5 @@ class ClassUpdate402:
                             return False
             return True
         except Exception as e:
-            self.mgis.add_info("Error laws_to_new: {}".format(str(e)))
+            self.mgis.add_info(f"Error laws_to_new: {str(e)}")
             return False

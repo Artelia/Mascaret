@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret – CreatModelAssim façade
@@ -17,12 +16,13 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
-import sys
-import json
-from pathlib import Path
-import os
-import numpy as np
 
+import json
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
 
 try:
     from .ClassCtrlKS import CtrlKs
@@ -89,7 +89,7 @@ class CreatModelAssim(CtrlKs, CtrlLaw):
                     all_dt_obs.append(dt_obs)
             else:
                 raise FileNotFoundError(
-                    f'[ ERROR ]  File {c + ".loi"} is not found in Observation.'
+                    f"[ ERROR ]  File {c + '.loi'} is not found in Observation."
                 )
 
         with open(os.path.join(folder_obs, "dico_base_obs.json"), "w") as f:

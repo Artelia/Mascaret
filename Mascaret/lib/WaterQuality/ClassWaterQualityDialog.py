@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,8 +16,9 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
-import os
+
 import ast
+import os
 
 from qgis.PyQt.QtCore import Qt, qVersion
 from qgis.PyQt.QtWidgets import (
@@ -36,12 +36,12 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.PyQt.uic import loadUi
 
+from ...ui.custom_control import ScientificDoubleSpinBox
+from ..Function import str2bool
 from .ClassTableWQ import ClassTableWQ
 from .ClassTracerInitDialog import ClassTracerInitDialog
 from .MeteoDialog import ClassMeteoDialog
 from .PhysicalParamDialog import ClassPhysicalParamDialog
-from ..Function import str2bool
-from ...ui.custom_control import ScientificDoubleSpinBox
 
 QT_VERSION = [int(v) for v in qVersion().split(".")][0]
 
@@ -108,7 +108,7 @@ class ClassWaterQualityDialog(QDialog):
             self.ui.b_delete_line.setEnabled(False)
 
     def option_convection_changed(self, text):
-        """function when convection option is changed"""
+        """Function when convection option is changed"""
         if text == "FV":
             self.ui.ordreSchemaConvec.setEnabled(True)
             self.ordre_schema_convec_changed(self.ui.ordreSchemaConvec.currentText())
@@ -119,7 +119,7 @@ class ClassWaterQualityDialog(QDialog):
                 self.ordre_schema_convec_changed("0")
 
     def ordre_schema_convec_changed(self, text):
-        """change convection schema order"""
+        """Change convection schema order"""
         if text == "2":
             self.ui.LimitPente.setEnabled(True)
             self.ui.paramW.setEnabled(True)
@@ -132,14 +132,14 @@ class ClassWaterQualityDialog(QDialog):
             self.ui.label_paramW.setEnabled(False)
 
     def calcul_diffusion_changed(self, text):
-        """change state for diffusion"""
+        """Change state for diffusion"""
         if text == 0:
             self.ui.coeffDiffusion2.setEnabled(True)
         else:
             self.ui.coeffDiffusion2.setEnabled(False)
 
     def create_dico_para(self):
-        """creation of parameters dico"""
+        """Creation of parameters dico"""
         self.par = {}
         # requete pour recuperer les parametres dans la base
         rows = self.mdb.run_query(
@@ -160,7 +160,7 @@ class ClassWaterQualityDialog(QDialog):
                 self.par[param]["gui"] = str2bool(gui)
 
     def init_ui(self):
-        """initialisation GUI"""
+        """Initialisation GUI"""
         self.modeleQualiteEauBox = self.ui.modeleQualiteEau
         self.presenceTraceursBox = self.ui.presenceTraceurs
 
@@ -209,7 +209,7 @@ class ClassWaterQualityDialog(QDialog):
         self.modele_qualite_eau_changed(self.type)
 
     def modele_qualite_eau_changed(self, text):
-        """function to change water quality model"""
+        """Function to change water quality model"""
         self.type = text
         self.b_meteo_param.setEnabled(False)
 
@@ -237,7 +237,7 @@ class ClassWaterQualityDialog(QDialog):
         self.maj_tab()
 
     def maj_tab(self):
-        """updating table"""
+        """Updating table"""
         # self.mgis.add_info(condition)
         tab_tracer_name = self.mdb.select("tracer_name", where="type = %s", params=[self.type])
 
@@ -261,7 +261,7 @@ class ClassWaterQualityDialog(QDialog):
 
         # gui
         self.remplir_tab__tr(liste_tab)
-        self.ui.nbTraceur.setText("{}".format(self.table_Tr.rowCount()))
+        self.ui.nbTraceur.setText(f"{self.table_Tr.rowCount()}")
 
     def remplir_tab__tr(self, liste):
         """Fill items in the table"""
@@ -271,24 +271,24 @@ class ClassWaterQualityDialog(QDialog):
                 self.table_Tr.setItem(i, j, QTableWidgetItem(str(v)))
 
     def add_row_tr(self):
-        """add row"""
+        """Add row"""
         self.table_Tr.setRowCount(self.table_Tr.rowCount() + 1)
         self.table_Tr.setItem(self.table_Tr.rowCount() - 1, 0, QTableWidgetItem(""))
         self.table_Tr.setItem(
             self.table_Tr.rowCount() - 1,
             1,
-            QTableWidgetItem("TRA{}".format(self.table_Tr.rowCount())),
+            QTableWidgetItem(f"TRA{self.table_Tr.rowCount()}"),
         )
         self.table_Tr.setItem(
             self.table_Tr.rowCount() - 1,
             2,
-            QTableWidgetItem("Tracer {}".format(self.table_Tr.rowCount())),
+            QTableWidgetItem(f"Tracer {self.table_Tr.rowCount()}"),
         )
-        self.ui.nbTraceur.setText("{}".format(self.table_Tr.rowCount()))
+        self.ui.nbTraceur.setText(f"{self.table_Tr.rowCount()}")
         dtrac = {
             "id": "",
-            "sigle": "TRA{}".format(self.table_Tr.rowCount()),
-            "text": "Tracer{}".format(self.table_Tr.rowCount()),
+            "sigle": f"TRA{self.table_Tr.rowCount()}",
+            "text": f"Tracer{self.table_Tr.rowCount()}",
             "convec": True,
             "diffu": True,
         }
@@ -315,12 +315,8 @@ class ClassWaterQualityDialog(QDialog):
                     params=[
                         idmax,
                         self.type,
-                        table.item(row, 1).text() if table.item(row, 1) else "TRA{}".format(idmax),
-                        (
-                            table.item(row, 2).text()
-                            if table.item(row, 2)
-                            else "Tracer {}".format(idmax)
-                        ),
+                        table.item(row, 1).text() if table.item(row, 1) else f"TRA{idmax}",
+                        (table.item(row, 2).text() if table.item(row, 2) else f"Tracer {idmax}"),
                         self.dicoTrac[row]["convec"],
                         self.dicoTrac[row]["diffu"],
                     ],
@@ -374,7 +370,7 @@ class ClassWaterQualityDialog(QDialog):
                 )
 
     def delete_line(self, table_view, objnb_trac=None):
-        """delete line"""
+        """Delete line"""
         # delete line
         # self.mgis.add_info('fct delete_line')
         if table_view.rowCount() > 1:
@@ -388,7 +384,7 @@ class ClassWaterQualityDialog(QDialog):
                 table_view.removeRow(row)
                 del self.dicoTrac[row]
         if objnb_trac:
-            objnb_trac.setText("{}".format(table_view.rowCount()))
+            objnb_trac.setText(f"{table_view.rowCount()}")
 
     def stock_table_tr(self, table):
         """
@@ -490,7 +486,7 @@ class ClassWaterQualityDialog(QDialog):
         )
 
     def update_conv_diff(self, table):
-        """updating convection and diffusion parameters in database"""
+        """Updating convection and diffusion parameters in database"""
         if self.ui.WaterQ.currentIndex() == 2:
             self.on_change_tab(0)
 
@@ -542,7 +538,7 @@ class ClassWaterQualityDialog(QDialog):
         )
 
     def on_change_tab(self, idx):
-        """function when table state change"""
+        """Function when table state change"""
         if idx != 0:
             if QT_VERSION > 5:
                 qt_item_ena = Qt.ItemFlag.ItemIsEnabled
@@ -554,8 +550,8 @@ class ClassWaterQualityDialog(QDialog):
                 qt_alignc = Qt.AlignCenter
             self.table_conv_diff.setRowCount(0)
             for r in range(self.table_Tr.rowCount()):
-                self.dicoTrac[r]["sigle"] = "{}".format(self.table_Tr.item(r, 1).text())
-                self.dicoTrac[r]["text"] = "{}".format(self.table_Tr.item(r, 2).text())
+                self.dicoTrac[r]["sigle"] = f"{self.table_Tr.item(r, 1).text()}"
+                self.dicoTrac[r]["text"] = f"{self.table_Tr.item(r, 2).text()}"
 
                 self.table_conv_diff.insertRow(r)
                 self.table_conv_diff.setItem(r, 0, QTableWidgetItem(self.dicoTrac[r]["sigle"]))

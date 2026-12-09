@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,15 +16,15 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import os
 
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QButtonGroup, QComboBox, QTableWidgetItem, QWidget
-
 from qgis.PyQt.uic import loadUi
 
-from .FctDialog import ctrl_get_value, fill_qcombobox
 from ..ClassTableStructure import ClassTableStructure
+from .FctDialog import ctrl_get_value, fill_qcombobox
 
 
 class MetBradleyPcWidget(QWidget):
@@ -89,7 +88,7 @@ class MetBradleyPcWidget(QWidget):
 
         fill_qcombobox(
             self.cb_form_pil,
-            [[f, "Forme {}".format(f[0])] for f in self.dico_pile],
+            [[f, f"Forme {f[0]}"] for f in self.dico_pile],
             icn=os.path.join(
                 self.mgis.masplugPath, "lib", "Structure", "images", "piles", "pile{}.png"
             ),
@@ -133,7 +132,7 @@ class MetBradleyPcWidget(QWidget):
                 "col": [
                     {
                         "fld": "FORMPIL",
-                        "cb": [[f, "Forme {}".format(f[0])] for f in self.dico_pile],
+                        "cb": [[f, f"Forme {f[0]}"] for f in self.dico_pile],
                         "valdef": self.cb_form_pil,
                     },
                     {"fld": "LARGPIL", "cb": None, "valdef": self.dsb_larg_pil},

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,23 +16,23 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
-import os
 
-from qgis.PyQt import uic
-from qgis.PyQt.QtCore import pyqtSignal, Qt, QSize, qVersion
-from qgis.PyQt.QtGui import QIcon, QStandardItemModel, QStandardItem
-from qgis.PyQt.QtWidgets import QMessageBox
+import os
 
 from qgis.core import (
     QgsApplication,
-    QgsGeometry,
     QgsCoordinateReferenceSystem,
-    QgsRectangle,
-    QgsWkbTypes,
     QgsDistanceArea,
+    QgsGeometry,
     QgsProject,
+    QgsRectangle,
     QgsUnitTypes,
+    QgsWkbTypes,
 )
+from qgis.PyQt import uic
+from qgis.PyQt.QtCore import QSize, Qt, pyqtSignal, qVersion
+from qgis.PyQt.QtGui import QIcon, QStandardItem, QStandardItemModel
+from qgis.PyQt.QtWidgets import QMessageBox
 
 from .FunctionAssimDialog import reproject_geom_to_project
 from .tooltips.tooltips import apply_tooltips_from_json
@@ -59,7 +58,7 @@ class ClassAssimKsWidget(BASE, FORM_CLASS):
         :param iface: QGIS interface instance.
         :return: None.
         """
-        super(ClassAssimKsWidget, self).__init__()
+        super().__init__()
         self.setupUi(self)
         self.mgis = mgis
         apply_tooltips_from_json(self, "assim_ks_widget.json")
@@ -92,7 +91,7 @@ class ClassAssimKsWidget(BASE, FORM_CLASS):
             QMessageBox.warning(
                 None,
                 "Warning",
-                "Definition of some controls zone " "have been automatically upadated.",
+                "Definition of some controls zone have been automatically upadated.",
             )
 
         self.cur_zone_ks = None
@@ -458,7 +457,7 @@ class ClassAssimKsWidget(BASE, FORM_CLASS):
             QMessageBox.warning(
                 None,
                 "Warning",
-                "Definition of some controls zone " "have been automatically upadated.",
+                "Definition of some controls zone have been automatically upadated.",
             )
             self.load_zone_ks()
 

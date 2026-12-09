@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 /***************************************************************************
 Name                 : Mascaret
@@ -17,6 +16,7 @@ email                :
  *                                                                         *
  ***************************************************************************/
 """
+
 import json
 import os
 
@@ -112,7 +112,7 @@ class ClassTableStructure:
         self.dico_fg = {
             "VELOFG": {"name": "Temps de fonctionnement", "unit": "m/s"},
             "ZMAXFG": {"name": "Z bute de la vanne", "unit": "m"},
-            "ZINCRFG": {"name": "Z d" "increment de mouvement", "unit": "m"},
+            "ZINCRFG": {"name": "Z dincrement de mouvement", "unit": "m"},
             "DIRFG": {"name": "Sens de fermeture", "unit": None},
             "DTREG": {"name": "Pas de temps de régulation", "unit": "s"},
             "VREG": {"name": "variable de regulation", "unit": None},
@@ -150,7 +150,7 @@ def update_etat_struct(mdb):
         lst_prof = [var[0] for var in rows]
     except (IndexError, TypeError):
         return
-    sql = "SELECT DISTINCT id_prof_ori FROM {schema}.struct_config " "WHERE active "
+    sql = "SELECT DISTINCT id_prof_ori FROM {schema}.struct_config WHERE active "
     rows = mdb.run_query(sql, schema=True, fetch=True)
 
     try:
@@ -158,7 +158,7 @@ def update_etat_struct(mdb):
     except (IndexError, TypeError):
         prof_act = []
 
-    sql = "SELECT DISTINCT id_prof_ori FROM {schema}.struct_config " "WHERE active=false"
+    sql = "SELECT DISTINCT id_prof_ori FROM {schema}.struct_config WHERE active=false"
     rows = mdb.run_query(sql, schema=True, fetch=True)
     try:
         prof_d = [var[0] for var in rows]
@@ -193,6 +193,6 @@ def get_no_keep_break(file="no_keep_break.json"):
     path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "mascaret"))
     path = os.path.join(path, file)
     if os.path.isfile(path):
-        with open(path, "r") as file:
+        with open(path) as file:
             param = json.load(file)
     return param
