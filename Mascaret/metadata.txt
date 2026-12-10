@@ -21,7 +21,7 @@ qgisMinimumVersion=3.22
 qgisMaximumVersion=3.99
 
 
-version=7.0.9
+version=7.0.10
 
 author=Artelia
 email=mehdi-pierre.daou@arteliagroup.com
@@ -32,14 +32,13 @@ email=mehdi-pierre.daou@arteliagroup.com
 
 # Uncomment the following line and add your changelog:
 changelog=
-    7.0.9 : Improved DB robustness, task cancellation and results/profile performance.
+    7.0.10 :Improved DB robustness, task cancellation and results/profile performance.
             Fixed Top import with 2 SRIDs, project CRS update; added assimilation error messages.
-            Fixed DB updates 5.1.2, 5.1.5 and 6.2.0.
-            Fixed hydraulic structures: NULL CRITDTREG/DIRFG, mobile weir ZINITREG, ZMAXFG limit for "U" gates.
-            Fixed laws starting one hour late and numpy error saving topo (QGIS 3.44+).
-            Renamed "Delete run" to "Runs management".
             Fixed .lig file creation after the initialisation run with the Mascaret executable.
             "Initialisation with steady run" now forces "Presence of an init water level".
+    7.0.9 : Fixed hydraulic structures: NULL CRITDTREG/DIRFG, mobile weir ZINITREG, ZMAXFG limit for "U" gates.
+            Fixed laws starting one hour late and numpy error saving topo (QGIS 3.44+).
+            Renamed "Delete run" to "Runs management".
     7.0.8 : Fixed bug of Zbreak in hydraulic structures table.
             Fixed the limit code to 10 characters and add warning
     7.0.7 : Fixed multiple-observation handling for data assimilation.

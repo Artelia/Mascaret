@@ -116,6 +116,7 @@ class CheckTab:
             "7.0.7",
             "7.0.8",
             "7.0.9",
+            "7.0.10",
         ]
         self.dico_modif = {
             "3.0.0": {
@@ -338,6 +339,7 @@ class CheckTab:
                 ]
             },
             "7.0.9": {"fct": [lambda: self.update_version("709")]},
+            "7.0.10": {},
             # '3.0.x': { },
         }
 
