@@ -344,11 +344,12 @@ class ClassAssimKsWidget(BASE, FORM_CLASS):
                 "auto_del, lst_obs_h, lst_obs_q, active_min, std_min, val_inf_min, val_sup_min, "
                 "active_maj, std_maj, val_inf_maj, val_sup_maj) VALUES ({1})"
             )
-            self.mdb.run_query(
-                sql.format(self.mdb.SCHEMA, ", ".join(["%s"] * len(recs[0]))),
-                many=True,
-                list_many=recs,
-            )
+            if recs:
+                self.mdb.run_query(
+                    sql.format(self.mdb.SCHEMA, ", ".join(["%s"] * len(recs[0]))),
+                    many=True,
+                    list_many=recs,
+                )
 
             sql = (
                 "SELECT id_zone, branchnum, abs_min, abs_max, active, auto_del, "
@@ -409,11 +410,12 @@ class ClassAssimKsWidget(BASE, FORM_CLASS):
                 "auto_del, lst_obs_h, lst_obs_q, active_min, std_min, val_inf_min, val_sup_min, "
                 "active_maj, std_maj, val_inf_maj, val_sup_maj) VALUES ({1})"
             )
-            self.mdb.run_query(
-                sql.format(self.mdb.SCHEMA, ", ".join(["%s"] * len(recs[0]))),
-                many=True,
-                list_many=recs,
-            )
+            if recs:
+                self.mdb.run_query(
+                    sql.format(self.mdb.SCHEMA, ", ".join(["%s"] * len(recs[0]))),
+                    many=True,
+                    list_many=recs,
+                )
             ks_zones_updated = True
 
         sql = (
