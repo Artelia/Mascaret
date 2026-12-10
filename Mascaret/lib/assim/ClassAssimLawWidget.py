@@ -437,11 +437,12 @@ class ClassAssimLawWidget(BASE, FORM_CLASS):
                 "active, auto_del, lst_obs_h, lst_obs_q, val_min, val_max, "
                 "active_a, std_a, active_b, std_b) VALUES ({1})"
             )
-            self.mdb.run_query(
-                sql.format(self.mdb.SCHEMA, ", ".join(["%s"] * len(recs[0]))),
-                many=True,
-                list_many=recs,
-            )
+            if recs:
+                self.mdb.run_query(
+                    sql.format(self.mdb.SCHEMA, ", ".join(["%s"] * len(recs[0]))),
+                    many=True,
+                    list_many=recs,
+                )
 
             sql = (
                 "SELECT id_law, source_law, id_type, active, auto_del, lst_obs_h, lst_obs_q, "
@@ -486,11 +487,12 @@ class ClassAssimLawWidget(BASE, FORM_CLASS):
                 "lst_obs_h, lst_obs_q, val_min, val_max, active_a, std_a, active_b, std_b) "
                 "VALUES ({1})"
             )
-            self.mdb.run_query(
-                sql.format(self.mdb.SCHEMA, ", ".join(["%s"] * len(recs[0]))),
-                many=True,
-                list_many=recs,
-            )
+            if recs:
+                self.mdb.run_query(
+                    sql.format(self.mdb.SCHEMA, ", ".join(["%s"] * len(recs[0]))),
+                    many=True,
+                    list_many=recs,
+                )
 
             laws_updated = True
 
